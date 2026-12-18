@@ -1148,6 +1148,7 @@ body::-webkit-scrollbar { display:none; }
 .shelf-t{font-size:14px;font-weight:700;color:var(--c)}
 .shelf-n{font-size:11px;color:var(--text3)}
 .shelf-g{margin-left:auto;display:flex;align-items:center;gap:6px}
+.shelf-g svg.bt,.tp-lvl svg.bt{cursor:pointer;overflow:visible;flex-shrink:0}
 .shelf-g i{width:72px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .shelf-g em{display:block;height:100%;border-radius:3px}
 .shelf-g b{font-size:12.5px;font-weight:600;min-width:34px;text-align:right;color:#e8e8f0}
@@ -1914,6 +1915,149 @@ function setDNFilter(val) { filterDN=val; renderFilters(); renderAll(); }
 
 // ─── Frasco de vidro realista (SVG em camadas) — medidor de nível ────────────
 let _flaskN = 0;
+// ─── FRASCOS POR FAMÍLIA / NUANCE ───
+// Gerador de frascos (viewBox 60x80)
+let _bN=0;
+const _BT_RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const _brr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+const BT_MAT={
+ gold:['#4a3608','#c9a648','#fff3c4','#e6c66a','#8a6a1c','#5a420e','#d4b45a','#7a5c16'],
+ rose:['#5a2a22','#c98a72','#ffe1d4','#e6a890','#8a4e3c','#5a3026','#d49a84','#7a4232'],
+ silver:['#2c3036','#9aa3ad','#ffffff','#d5dbe2','#6b737c','#3c4249','#c4ccd4','#5d656e'],
+ black:['#050506','#1d1e22','#55585f','#2a2b30','#111214','#08090a','#3a3c42','#141518'],
+ copper:['#3a1a0a','#b0643a','#ffd2b0','#d88a5a','#7a3c1c','#4a220e','#c47a4a','#6a3418'],
+ wood:['#3a2412','#7a5230','#b8875a','#8e6038','#6a4424','#4a2e16','#9a6c42','#5a3a1c'],
+ cork:['#6a4c2c','#b08a5c','#e2c49a','#c8a474','#9a7a50','#7a5c38','#c09a6a','#8a6a44'],
+ white:['#b8b4ae','#e8e4de','#ffffff','#f4f1ec','#d6d2cc','#c4c0ba','#ece8e2','#cfcbc5'],
+ pearl:['#c8a6b4','#f2d8e2','#ffffff','#f8e6ee','#dcbcc8','#caa8b6','#f0dae4','#d6b6c4'],
+ leather:['#1a0e08','#4a2a18','#8a5634','#5c3620','#341c10','#22120a','#6a4028','#2c180c'],
+ cream:['#a8946c','#e8d8b4','#fffbec','#f2e6c8','#d0bc94','#b8a47c','#eadcb8','#c4b088'],
+ crystal:['#8fb8d8','#dceeff','#ffffff','#eef7ff','#b8d4ec','#9cc0e0','#e4f2ff','#a8c8e4'],
+ green:['#0e2a1a','#2e6a44','#8ad0a4','#4a8a62','#1e4a30','#123222','#5aa078','#1a3e2a'],
+ navy:['#06101e','#1a3458','#6a90c0','#2a4a74','#10243e','#081626','#3a5a88','#0e1e34'],
+};
+function bottleSvg(S,col,pct,w){
+ const id='bt'+(++_bN), h=Math.round(w*80/60);
+ const [x0,y0,x1,y1]=S.box, top=S.lt??(y0+5), bot=S.lb??(y1-2.5);
+ pct=Math.max(0,Math.min(100,pct)); const lvl=bot-(bot-top)*pct/100;
+ const m=BT_MAT[S.cap.m]||BT_MAT.gold, cm=S.collar?BT_MAT[S.collar]||m:m;
+ const grad=(gid,arr)=>`<linearGradient id="${gid}" x1="0" x2="1">${arr.map((c,i)=>`<stop offset="${[0,.16,.3,.42,.6,.82,.93,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ const tint=S.tint||null, frost=S.frost||0, W=x1-x0, cx=(x0+x1)/2;
+ let d=`<defs>
+ <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity="${.34+frost*.3}"/><stop offset=".08" stop-color="#fff" stop-opacity="${.1+frost*.35}"/><stop offset=".22" stop-color="#fff" stop-opacity="${.03+frost*.3}"/><stop offset=".62" stop-color="#fff" stop-opacity="${.02+frost*.25}"/><stop offset=".9" stop-color="#fff" stop-opacity="${.1+frost*.3}"/><stop offset="1" stop-color="#dff0ff" stop-opacity="${.38+frost*.3}"/></linearGradient>
+ <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${col}"/><stop offset=".14" stop-color="${col}" stop-opacity=".62"/><stop offset=".42" stop-color="${col}" stop-opacity=".8"/><stop offset=".78" stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="${col}"/></linearGradient>
+ <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+ <radialGradient id="${id}r" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+ ${grad(id+'c',m)}${grad(id+'n',cm)}
+ <radialGradient id="${id}sp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="${m[2]}"/><stop offset=".35" stop-color="${m[3]}"/><stop offset=".8" stop-color="${m[4]}"/><stop offset="1" stop-color="${m[0]}"/></radialGradient>
+ <clipPath id="${id}k"><path d="${S.body}"/></clipPath>
+ <filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <filter id="${id}s" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".55"/></filter></defs>`;
+ let g=`<ellipse cx="${cx}" cy="${y1+1.6}" rx="${W/2}" ry="2.2" fill="#000" opacity=".65" filter="url(#${id}f)"/>
+ <ellipse cx="${cx}" cy="${y1+.6}" rx="${W/3}" ry="2" fill="${col}" opacity="${pct?.45:0}" filter="url(#${id}f)"/>
+ <g clip-path="url(#${id}k)">
+  ${tint?`<rect x="0" y="0" width="60" height="80" fill="${tint}" opacity=".55"/>`:''}
+  <g class="slosh" data-cx="${cx}" data-cy="${lvl}"><g>${pct?`<animateTransform attributeName="transform" type="rotate" values="-1.4 ${cx} ${lvl};1.4 ${cx} ${lvl};-1.4 ${cx} ${lvl}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${(4.6+(_bN%5)*.35).toFixed(2)}s" repeatCount="indefinite"/>`:''}
+  <rect x="-10" y="${lvl}" width="80" height="${100-lvl}" fill="url(#${id}l)"/>
+  <rect x="-10" y="${lvl}" width="80" height="${100-lvl}" fill="url(#${id}d)"/>
+  <rect x="-10" y="${lvl}" width="80" height="${100-lvl}" fill="url(#${id}r)"/>
+  <ellipse cx="${cx}" cy="${lvl}" rx="${W/2+2}" ry="1.6" fill="${col}"><animate attributeName="ry" values="1.6;1.1;1.6" dur="3.3s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="${cx}" cy="${lvl-.3}" rx="${W/2-3}" ry=".9" fill="#fff" opacity=".4"><animate attributeName="opacity" values=".4;.22;.4" dur="3.3s" repeatCount="indefinite"/></ellipse>
+  ${pct?`<path d="M${x0-1} ${lvl-1.8} Q${x0+2.5} ${lvl-.2} ${x0+6} ${lvl} L${x1-6} ${lvl} Q${x1-2.5} ${lvl-.2} ${x1+1} ${lvl-1.8} L${x1+1} ${lvl+1.2} L${x0-1} ${lvl+1.2}Z" fill="${col}" opacity=".95"/><path d="M${x0-1} ${lvl-1.8} Q${x0+2.5} ${lvl-.2} ${x0+6} ${lvl} M${x1-6} ${lvl} Q${x1-2.5} ${lvl-.2} ${x1+1} ${lvl-1.8}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>`:''}</g></g>
+  <path d="M${cx+.6} ${y0-1} V${bot-2.2} q0 1.6 1.8 1.8" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".55"/><path d="M${cx+.2} ${y0-1} V${bot-2.4}" stroke="#000" stroke-opacity=".18" stroke-width=".3"/>
+  ${pct>0&&pct<35?[[.22,.28,.9],[.7,.18,.7],[.35,.1,.55],[.8,.36,.6],[.15,.5,.5]].map(([fx,fy,r])=>{const yy=top+(lvl-top)*fy*2.2; return yy<lvl-2?`<ellipse cx="${x0+W*fx}" cy="${yy}" rx="${r*.75}" ry="${r}" fill="${col}" opacity=".55"/><circle cx="${x0+W*fx-.2}" cy="${yy-.3}" r="${r*.3}" fill="#fff" opacity=".7"/>`:''}).join(''):''}
+  <path d="${S.body}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="3.2"/>
+  <circle cx="${cx+W*.18}" cy="${bot-6}" r=".9" fill="#fff" opacity="${pct>15?.45:0}"/><circle cx="${cx+W*.25}" cy="${bot-11}" r=".6" fill="#fff" opacity="${pct>25?.35:0}"/>
+  ${!S.base?`<rect x="0" y="${y1-3}" width="60" height="4" fill="#e8f4ff" opacity=".16"/><path d="M0 ${y1-3}H60" stroke="#fff" stroke-opacity=".3" stroke-width=".5"/>`:''}
+  ${S.base?`<rect x="0" y="${S.base}" width="60" height="${80-S.base}" fill="#e8f4ff" opacity=".14"/><path d="M0 ${S.base}H60" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/>`:''}
+  ${frost?`<rect x="0" y="0" width="60" height="80" fill="#fff" opacity="${frost*.16}"/>`:''}
+  <rect x="${x0+W*.08}" y="${y0}" width="${Math.max(1.6,W*.07)}" height="${y1-y0}" fill="#fff" opacity=".55" filter="url(#${id}s)"/>
+  <rect x="${x0+W*.2}" y="${y0+4}" width=".9" height="${(y1-y0)*.5}" fill="#fff" opacity=".4"/>
+  <rect x="${x1-W*.12}" y="${y0+3}" width="1.4" height="${(y1-y0)*.75}" fill="#fff" opacity=".3" filter="url(#${id}s)"/>
+  ${S.facets||''}
+ </g>
+ <path d="${S.body}" fill="url(#${id}g)" stroke="#eaf4ff" stroke-opacity=".5" stroke-width=".85"/>
+ <path d="${S.body}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".5" transform="translate(${cx} ${(y0+y1)/2}) scale(.93) translate(${-cx} ${-(y0+y1)/2})"/>
+ ${S.lbl?(()=>{const lw=Math.min(W*.5,20),ly=y0+(y1-y0)*.4;return `<rect x="${cx-lw/2}" y="${ly-5}" width="${lw}" height="10" rx="2" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".28" stroke-width=".4"/><text x="${cx}" y="${ly+2.6}" text-anchor="middle" font-family="Georgia,serif" font-size="7.4" font-style="italic" fill="#fff" fill-opacity=".62">${S.lbl}</text>`})():''}
+ ${S.deco||''}`;
+ // pescoço + tampa
+let capS='';
+ const nk=S.neck||{w:9,h:3}, ny=y0-nk.h; 
+ capS+=`<rect x="${cx-nk.w/2}" y="${ny}" width="${nk.w}" height="${nk.h+.6}" rx=".8" fill="url(#${id}n)"/>`;
+ const c=S.cap, cy=ny; // base da tampa
+ const C=`url(#${id}c)`, SP=`url(#${id}sp)`;
+ const sheen=(x,y,w,h)=>`<rect x="${x+w*.18}" y="${y+1}" width="${Math.max(.8,w*.08)}" height="${h-2}" rx=".4" fill="#fff" opacity=".45"/>`;
+ switch(c.t){
+  case 'cyl': capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h}" width="${c.w}" height="${c.h}" rx="${c.r??1.6}" fill="${C}"/>${sheen(cx-c.w/2,cy-c.h,c.w,c.h)}`; if(c.ring) capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h*.32}" width="${c.w}" height="1.2" fill="${BT_MAT.gold[3]}" opacity=".9"/>`; if(c.ribs) for(let i=1;i<c.w/1.6;i++) capS+=`<line x1="${cx-c.w/2+i*1.6}" y1="${cy-c.h+.6}" x2="${cx-c.w/2+i*1.6}" y2="${cy-.6}" stroke="#000" stroke-opacity=".22" stroke-width=".35"/>`; break;
+  case 'grain': capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h}" width="${c.w}" height="${c.h}" rx="${c.r??1.4}" fill="${C}"/>`+[.25,.45,.7].map(f=>`<path d="M${cx-c.w/2+1} ${cy-c.h*f} q${c.w*.25} -1.2 ${c.w*.5} 0 t${c.w*.5-2} 0" fill="none" stroke="#2a180a" stroke-opacity=".45" stroke-width=".4"/>`).join('')+sheen(cx-c.w/2,cy-c.h,c.w,c.h); break;
+  case 'stitch': capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h}" width="${c.w}" height="${c.h}" rx="1.2" fill="${C}"/><rect x="${cx-c.w/2+1.2}" y="${cy-c.h+1.2}" width="${c.w-2.4}" height="${c.h-2.4}" rx=".8" fill="none" stroke="#e8c79a" stroke-width=".45" stroke-dasharray="1 .8" opacity=".85"/>`; break;
+  case 'sphere': capS+=`<circle cx="${cx}" cy="${cy-c.r}" r="${c.r}" fill="${SP}"/><ellipse cx="${cx-c.r*.35}" cy="${cy-c.r*1.35}" rx="${c.r*.28}" ry="${c.r*.18}" fill="#fff" opacity=".7"/>`; if(c.leaf) capS+=`<path d="M${cx+1} ${cy-c.r*2} q4 -4 8 -2 q-4 4 -8 2z" fill="#4caf50"/><path d="M${cx+1} ${cy-c.r*2} l7 -2" stroke="#2e7d32" stroke-width=".4"/>`; break;
+  case 'dome': capS+=`<path d="M${cx-c.w/2} ${cy} V${cy-c.h*.45} Q${cx-c.w/2} ${cy-c.h} ${cx} ${cy-c.h} Q${cx+c.w/2} ${cy-c.h} ${cx+c.w/2} ${cy-c.h*.45} V${cy}Z" fill="${C}"/>${sheen(cx-c.w/2,cy-c.h,c.w,c.h)}`; break;
+  case 'disk': capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h}" width="${c.w}" height="${c.h}" rx="${c.h/2}" fill="${C}"/><ellipse cx="${cx}" cy="${cy-c.h+.8}" rx="${c.w/2-1.5}" ry=".7" fill="#fff" opacity=".5"/>`; break;
+  case 'facet': { const w2=c.w/2,hh=c.h; capS+=`<path d="M${cx-w2*.55} ${cy} L${cx-w2} ${cy-hh*.35} L${cx-w2*.7} ${cy-hh} L${cx+w2*.7} ${cy-hh} L${cx+w2} ${cy-hh*.35} L${cx+w2*.55} ${cy}Z" fill="${C}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/><path d="M${cx-w2} ${cy-hh*.35}H${cx+w2} M${cx-w2*.25} ${cy-hh}L${cx-w2*.4} ${cy-hh*.35}L${cx-w2*.2} ${cy} M${cx+w2*.25} ${cy-hh}L${cx+w2*.4} ${cy-hh*.35}L${cx+w2*.2} ${cy}" stroke="#fff" stroke-opacity=".45" stroke-width=".35" fill="none"/>`; break; }
+  case 'cube': capS+=`<rect x="${cx-c.w/2}" y="${cy-c.h}" width="${c.w}" height="${c.h}" rx=".6" fill="${C}"/><path d="M${cx-c.w/2} ${cy-c.h+.4}H${cx+c.w/2}" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>${sheen(cx-c.w/2,cy-c.h,c.w,c.h)}`; break;
+  case 'tear': capS+=`<path d="M${cx} ${cy-c.h} C${cx+c.w*.7} ${cy-c.h*.45} ${cx+c.w*.4} ${cy} ${cx} ${cy} C${cx-c.w*.4} ${cy} ${cx-c.w*.7} ${cy-c.h*.45} ${cx} ${cy-c.h}Z" fill="${C}" opacity=".9" stroke="#fff" stroke-opacity=".6" stroke-width=".4"/><path d="M${cx-1.2} ${cy-c.h*.6} q-.8 2.5 .2 4.5" stroke="#fff" stroke-opacity=".7" stroke-width=".6" fill="none"/>`; break;
+  case 'bulb': capS+=`<rect x="${cx-2.5}" y="${cy-4}" width="5" height="4" rx=".6" fill="${C}"/><path d="M${cx+2.5} ${cy-2.5} q6 0 8 -3" fill="none" stroke="#c9a648" stroke-width=".7"/><ellipse cx="${cx+12}" cy="${cy-9}" rx="4.2" ry="5.4" fill="${SP}"/><path d="M${cx+12} ${cy-3.6} v6" stroke="${m[3]}" stroke-width=".6"/>`+[ -1,-.4,.2,.8,1.4].map(o=>`<line x1="${cx+12+o*.4}" y1="${cy+2.4}" x2="${cx+12+o*1.1}" y2="${cy+7}" stroke="${m[3]}" stroke-width=".45"/>`).join(''); break;
+  case 'pyr': capS+=`<path d="M${cx-c.w/2} ${cy} L${cx} ${cy-c.h} L${cx+c.w/2} ${cy}Z" fill="${C}"/><path d="M${cx} ${cy-c.h}L${cx+c.w*.12} ${cy}" stroke="#fff" stroke-opacity=".4" stroke-width=".5"/>`; break;
+  case 'flower': for(let k=0;k<5;k++){const a=k*72*Math.PI/180;capS+=`<ellipse cx="${cx+Math.sin(a)*3.4}" cy="${cy-6-Math.cos(a)*3.4}" rx="2.6" ry="3.4" transform="rotate(${k*72} ${cx+Math.sin(a)*3.4} ${cy-6-Math.cos(a)*3.4})" fill="${SP}" opacity=".92"/>`;} capS+=`<circle cx="${cx}" cy="${cy-6}" r="1.6" fill="${BT_MAT.gold[3]}"/>`; break;
+ }
+ const capTopY=ny-({sphere:2*(c.r||6)+(c.leaf?4:0),bulb:12,flower:10}[c.t]??(c.h||10))-1;
+ g+=`<mask id="${id}m"><g class="mk">${capS}</g></mask>`+capS+
+  `<g mask="url(#${id}m)"><g><animateTransform attributeName="transform" type="translate" values="-26 0;-26 0;26 0" keyTimes="0;.72;1" dur="${(6.5+(_bN%4)*.6).toFixed(1)}s" repeatCount="indefinite"/><rect x="${cx-2}" y="${capTopY-2}" width="4" height="${ny+nk.h-capTopY+4}" fill="#fff" opacity=".7" transform="skewX(-22)" style="transform-box:fill-box;transform-origin:center"/></g></g>`;
+ const capH={sphere:2*(c.r||6)+(c.leaf?4:0),bulb:12,flower:10}[c.t]??(c.h||10);
+ const T=(y1-y0)+nk.h+capH, sc=Math.min(72/T,46/W,1.5);
+ const tx=30-cx*sc, ty=78-(y1+1)*sc;
+ const _out=`<svg class="bt" width="${w}" height="${h}" viewBox="0 0 60 80" aria-hidden="true"><style>.mk *{fill:#fff!important;stroke:#fff!important;opacity:1!important;fill-opacity:1!important}</style>${d}<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${sc.toFixed(3)})">${g}</g></svg>`;
+ return _BT_RM ? _out.replace(/<animate(Transform)?\b[^>]*\/>/g,'') : _out;
+}
+// ---- Catálogo ----
+const BT_SHAPES={
+ geral:{box:[6.4,22,53.6,76],body:_brr(6.4,22,47.2,54,11),cap:{t:'cyl',m:'gold',w:16,h:11,ribs:1},neck:{w:10,h:3}},
+ // famílias
+ ambar:{box:[8,30,52,76],body:'M8 70 Q8 33 30 30 Q52 33 52 70 Q52 76 46 76 L14 76 Q8 76 8 70Z',lt:36,cap:{t:'facet',m:'gold',w:18,h:12},neck:{w:8,h:3},
+   deco:'<path d="M14 40 Q30 34 46 40" fill="none" stroke="#e6c66a" stroke-opacity=".5" stroke-width=".7"/>'},
+ amadeirado:{box:[9,24,51,76],body:_brr(9,24,42,52,3),lb:66,base:68,cap:{t:'grain',m:'wood',w:20,h:12},neck:{w:9,h:2.5}},
+ aromatico:{box:[12,20,48,76],body:'M15 20 H45 Q47 20 47.2 22 L48 74 Q48 76 46 76 H14 Q12 76 12 74 L12.8 22 Q13 20 15 20Z',cap:{t:'cube',m:'black',w:18,h:12},neck:{w:8,h:2.5}},
+ citrico:{box:[17,18,43,76],body:_brr(17,18,26,58,5),cap:{t:'cyl',m:'silver',w:14,h:13,ribs:1},neck:{w:8,h:2.5}},
+ floral:{box:[10,26,50,76],body:'M22 26 Q12 34 10 56 Q9 76 30 76 Q51 76 50 56 Q48 34 38 26 Z',lt:32,cap:{t:'sphere',m:'pearl',r:8},neck:{w:7,h:2.5},collar:'rose'},
+ chipre:{box:[8,30,52,76],body:'M14 30 L46 30 L52 36 L52 70 L46 76 L14 76 L8 70 L8 36 Z',cap:{t:'bulb',m:'gold'},neck:{w:6,h:2},
+   facets:'<path d="M14 30 L14 76 M46 30 L46 76" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/>'},
+ couro:{box:[10,26,50,76],body:_brr(10,26,40,50,2),tint:'#1a0d06',cap:{t:'stitch',m:'leather',w:22,h:11},neck:{w:9,h:2.5}},
+ // nuances
+ n_especiado:{box:[10,24,50,76],body:'M30 24 L50 31 L50 69 L30 76 L10 69 L10 31 Z',lt:30,lb:72,cap:{t:'cyl',m:'copper',w:14,h:10,ring:1},neck:{w:7,h:2},
+   facets:'<path d="M30 24 V76" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>'},
+ n_aromatico:{box:[9,29,51,75],body:'M30 29 C44 29 51 38 51 52 C51 66 44 75 30 75 C16 75 9 66 9 52 C9 38 16 29 30 29Z',lt:33,cap:{t:'cyl',m:'green',w:11,h:9},neck:{w:6,h:2.5}},
+ n_fougere:{box:[10,28,50,76],body:'M10 74 L10 36 Q10 28 18 28 L42 28 Q50 28 50 36 L50 74 Q50 76 48 76 L12 76 Q10 76 10 74Z',cap:{t:'cyl',m:'navy',w:16,h:10,ring:1},neck:{w:9,h:2.5},collar:'silver'},
+ n_aquatico:{box:[9,22,51,76],body:'M30 22 C46 34 52 50 50 62 Q48 76 30 76 Q12 76 10 62 C8 50 14 34 30 22Z',lt:36,frost:.5,cap:{t:'dome',m:'white',w:10,h:9},neck:{w:6,h:2},collar:'silver'},
+ n_verde:{box:[15,20,45,76],body:_brr(15,20,30,56,7),cap:{t:'cyl',m:'cork',w:13,h:12,r:2.5},neck:{w:9,h:2},collar:'cork'},
+ n_frutado:{box:[8,31,52,75],body:'M30 34 C36 29 52 30 52 50 C52 68 42 76 30 74 C18 76 8 68 8 50 C8 30 24 29 30 34Z',lt:38,cap:{t:'sphere',m:'rose',r:5.5,leaf:1},neck:{w:6,h:2.5}},
+ n_floral:{box:[12,24,48,76],body:'M30 24 C42 24 48 40 48 54 C48 68 42 76 30 76 C18 76 12 68 12 54 C12 40 18 24 30 24Z',lt:32,cap:{t:'flower',m:'pearl'},neck:{w:6,h:3},collar:'rose'},
+ n_amadeirado:{box:[8,28,52,76],body:_brr(8,28,44,48,2),lb:67,base:69,cap:{t:'cube',m:'wood',w:16,h:14},neck:{w:8,h:2.5}},
+ n_gourmand:{box:[9,32,51,76],body:_brr(9,32,42,44,16),lt:38,cap:{t:'sphere',m:'rose',r:7.5},neck:{w:10,h:2.5},collar:'gold'},
+ n_baunilha:{box:[12,30,48,76],body:'M12 75 L12 40 Q12 30 30 30 Q48 30 48 40 L48 75 Q48 76 47 76 L13 76 Q12 76 12 75Z',lt:36,cap:{t:'dome',m:'cream',w:16,h:12},neck:{w:8,h:2},collar:'gold'},
+ n_almiscarado:{box:[9,28,51,76],body:_brr(9,28,42,48,14),frost:.8,cap:{t:'sphere',m:'white',r:7},neck:{w:8,h:2.5},collar:'silver'},
+ n_atalcado:{box:[9,30,51,76],body:_brr(9,30,42,46,18),lt:36,frost:.6,cap:{t:'disk',m:'pearl',w:26,h:7},neck:{w:10,h:2}},
+ n_citrico:{box:[19,14,41,76],body:_brr(19,14,22,62,4),cap:{t:'cyl',m:'gold',w:12,h:9},neck:{w:7,h:2.5}},
+ n_ambar:{box:[8,22,52,76],body:'M19 22 Q6 34 8 56 Q10 76 30 76 Q50 76 52 56 Q54 34 41 22 Z',lt:30,cap:{t:'sphere',m:'gold',r:6.5},neck:{w:8,h:3},
+   deco:'<path d="M10 50 H50" stroke="#e6c66a" stroke-opacity=".55" stroke-width=".8"/>'},
+ n_couro:{box:[11,28,49,76],body:_brr(11,28,38,48,1.5),tint:'#120804',cap:{t:'stitch',m:'black',w:20,h:12},neck:{w:9,h:2.5}},
+ n_tabaco:{box:[8,30,52,76],body:'M10 30 L50 30 L52 32 L52 74 L50 76 L10 76 L8 74 L8 32 Z',lb:70,base:72,tint:'#3a2008',cap:{t:'cyl',m:'wood',w:14,h:8,ring:1},neck:{w:8,h:3},collar:'gold',
+   facets:'<path d="M8 40 L18 30 M52 40 L42 30" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>'},
+ n_chipre:{box:[10,26,50,76],body:'M16 26 L44 26 L50 32 L50 72 L46 76 L14 76 L10 72 L10 32 Z',cap:{t:'tear',m:'crystal',w:12,h:15},neck:{w:6,h:3},collar:'gold'},
+ n_aldeidico:{box:[10,30,50,76],body:_brr(10,30,40,46,1),cap:{t:'facet',m:'crystal',w:20,h:9},neck:{w:9,h:2},collar:'silver'},
+};
+
+function sloshAt(svg){const gs=svg.querySelectorAll('.slosh');const t0=performance.now();
+ (function f(t){const e=(t-t0)/1000, a=e<2.4?7*Math.exp(-e/.55)*Math.sin(2*Math.PI*e/.62):0;
+  gs.forEach(g=>g.setAttribute('transform',`rotate(${a.toFixed(2)} ${g.dataset.cx} ${g.dataset.cy})`)); if(e<2.4) requestAnimationFrame(f);})(t0);}
+if(!_BT_RM) document.addEventListener('click',ev=>{const s=ev.target.closest&&ev.target.closest('svg.bt'); if(s) sloshAt(s);});
+
+function bottleFor(kind, key){ // kind: 'fam' | 'nu' | 'geral'
+  if (kind==='fam' && BT_SHAPES[key]) return BT_SHAPES[key];
+  if (kind==='nu' && BT_SHAPES['n_'+key]) return BT_SHAPES['n_'+key];
+  return BT_SHAPES.geral;
+}
+
 function realFlaskSvg(col, pct, w) {
   const id = 'fk' + (++_flaskN);
   pct = Math.max(0, Math.min(100, pct || 0));
@@ -2062,7 +2206,7 @@ function renderDashboard() {
   const dia = items.filter(x => dnOf(x.it).includes('dia')).length, noite = items.filter(x => dnOf(x.it).includes('noite')).length;
   const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
   const summary = `<div class="tp-sum">
-    <div class="tp-sum-c tp-lvl">${realFlaskSvg('#1fd1c9', tot, 40)}<div><span>Nível geral</span><b>${tot}%</b></div></div>
+    <div class="tp-sum-c tp-lvl">${bottleSvg(BT_SHAPES.geral,'#1fd1c9', tot, 46)}<div><span>Nível geral</span><b>${tot}%</b></div></div>
     <div class="tp-sum-c tp-dn"><div><i>☀️</i><b style="color:#fbbf24">${dia}</b><small>dia</small></div><em></em><div><i>🌙</i><b style="color:#93b4ff">${noite}</b><small>noite</small></div></div>
   </div>`;
 
@@ -2075,7 +2219,7 @@ function renderDashboard() {
     const L = lvl(g.list), lc = dashboardLevelColor(L);
     return `<div class="shelf" style="--c:${g.color}">
       <div class="shelf-h"><span class="shelf-t">${g.emoji ? g.emoji + ' ' : ''}${_esc(g.label)}</span><span class="shelf-n">${g.list.length}</span>
-        <span class="shelf-g" title="Nível médio">${realFlaskSvg(g.color, L, 24)}<b>${L}%</b></span></div>
+        <span class="shelf-g" title="Nível médio">${bottleSvg(bottleFor(sm, g.k), g.color, L, 30)}<b>${L}%</b></span></div>
       <div class="shelf-wall"><div class="shelf-row">${g.list.map(x => _shelfThumb(x.it, x.idx, g.color)).join('')}</div></div>
       <div class="shelf-plank"></div>
     </div>`;
