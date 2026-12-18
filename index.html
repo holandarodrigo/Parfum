@@ -1072,6 +1072,34 @@ body::-webkit-scrollbar { display:none; }
   <link rel="icon" type="image/png" href="/Parfum/icon.png">
 
   <script src="notas-icones.js"></script>
+<style id="detail-compact">
+.detail-overlay { padding:10px; }
+.detail-modal { max-height:96vh; }
+.detail-hero { padding:10px 14px 10px; }
+.detail-headrow { display:flex; align-items:center; gap:8px; }
+.btn-detail-top { width:32px; height:32px; border-radius:9px; font-size:14px; background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.14); }
+.detail-original { font-size:18px; margin-bottom:1px; }
+.detail-casa { font-size:11.5px; margin-bottom:2px; }
+.detail-badges { margin-top:5px; gap:5px; }
+.detail-cat-badge, .detail-dn-badge { font-size:9.5px; padding:3px 7px; }
+.bottle-detail-img { height:84px; max-width:110px; }
+.detail-body { padding:8px 12px 12px; gap:7px; }
+.detail-block { padding:8px 11px; border-radius:11px; }
+.detail-block-title { margin-bottom:4px; }
+.btn-flask-lg { width:34px; height:34px; border-radius:9px; font-size:18px; }
+.flask-detail { height:14px; }
+.flask-detail-label { font-size:12px; }
+.ct-name { font-size:13.5px; }
+.ct-casa { font-size:10.5px; }
+.pv2-row { grid-template-columns:54px minmax(0,1fr); gap:8px; padding:7px 0; }
+.pv2-lbl { padding-top:6px; font-size:9.5px; }
+.pv2-lbl small { font-size:9.5px; }
+.pv2-notes { gap:7px 2px; padding-left:8px; }
+.pv2-n { width:54px; font-size:10px; }
+.pv2-n svg { width:32px; height:32px; margin-bottom:2px; }
+.pv2-sub { margin:10px 0 6px; }
+.pv2-bar { height:20px; font-size:11.5px; margin-bottom:2px; }
+</style>
 </head>
 <body>
 <!-- SPLASH SCREEN -->
@@ -2159,7 +2187,7 @@ function renderDetailModal() {
   }).join('') : '<div class="ct-empty">Nenhum contratipo cadastrado</div>';
 
   const qtyBlock = key==='estoque' ? `
-    <div class="flask-detail-wrap" style="margin-top:8px">
+    <div class="flask-detail-wrap">
       <div class="flask-detail" style="${flaskBorderStyle(item)}"><div class="flask-detail-fill" style="width:${q.w}%;${flaskFill(item)}"></div></div>
       <span class="flask-detail-label" style="color:${dashboardLevelColor(q.pct)}">${q.label}</span>
       <div class="flask-detail-controls">
@@ -2168,7 +2196,7 @@ function renderDetailModal() {
       </div>
     </div>` : '';
 
-  const pyramidBlock = `<div class="detail-block" id="pyramid-block" style="margin-top:8px">
+  const pyramidBlock = `<div class="detail-block" id="pyramid-block">
     <div class="detail-block-title">Pirâmide Olfativa</div>
     <div class="pyramid-wrap" id="pyramid-content">
     </div>
@@ -2177,15 +2205,15 @@ function renderDetailModal() {
   const isArquivo = key === 'arquivo';
   const archiveBtnHtml = !isArquivo ? `
     <button onclick="promptArchiveFromDetail()" style="
-      flex:1;padding:12px;border-radius:11px;
+      flex:1;padding:9px;border-radius:10px;
       background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.25);
-      color:#f5c842;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+      color:#f5c842;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;
       cursor:pointer;transition:0.15s ease;display:flex;align-items:center;justify-content:center;gap:6px;
     ">📦 Arquivar</button>` : `
     <button onclick="promptRestoreFromDetail()" style="
-      flex:1;padding:12px;border-radius:11px;
+      flex:1;padding:9px;border-radius:10px;
       background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);
-      color:#4ade80;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+      color:#4ade80;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;
       cursor:pointer;transition:0.15s ease;display:flex;align-items:center;justify-content:center;gap:6px;
     ">↩ Recuperar</button>`;
 
@@ -2195,16 +2223,18 @@ function renderDetailModal() {
 
   document.getElementById('detail-content').innerHTML=`
     ${catBar}
-    <div class="detail-top-bar">
-      <button class="btn-detail-top btn-detail-top-edit" onclick="openEditFromDetail()" title="Editar">✎</button>
-      <button class="btn-detail-top btn-detail-top-close" onclick="closeDetail()" title="Fechar">✕</button>
-    </div>
-    ${_dBottle ? '' : ''}
-    <div class="detail-hero" style="padding-top:8px">
-      <div style="display:flex;align-items:flex-start;gap:10px">
-        ${_dBottle ? `<div class="bottle-detail-wrap" style="flex-shrink:0;margin-bottom:0"><img class="bottle-detail-img" src="${_dBottle}" alt="${item.original}"></div>` : ''}
+    <div class="detail-hero">
+      <div class="detail-headrow">
+        <div class="detail-rank-badge" style="margin:0"><span class="rank-tag-c ${rankTierClass(i)}" style="position:static;border-radius:8px;font-size:10px;padding:3px 9px">${i+1}°</span> <span style="color:var(--text2);font-size:11px">${cfg.label}</span></div>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          <button class="btn-detail-top" onclick="triggerBottleUpload('${key}',${i})" title="Adicionar foto" aria-label="Adicionar foto">📷${_nPhotos>1?'<small style="font-size:9px;margin-left:1px">'+_nPhotos+'</small>':''}</button>
+          <button class="btn-detail-top" onclick="openEditFromDetail()" title="Editar" aria-label="Editar">✎</button>
+          <button class="btn-detail-top" onclick="closeDetail()" title="Fechar" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-top:6px">
+        ${_dBottle ? `<div class="bottle-detail-wrap" style="flex-shrink:0;margin:0;padding:0"><img class="bottle-detail-img" src="${_dBottle}" alt="${item.original}"></div>` : ''}
         <div style="flex:1;min-width:0">
-          <div class="detail-rank-badge"><span class="rank-tag-c ${rankTierClass(i)}" style="position:static;border-radius:8px;font-size:10px;padding:4px 10px">${i+1}°</span> <span style="color:var(--text2);font-size:11px">${cfg.label}</span></div>
           <div class="detail-original">${item.original} ${concBadge}</div>
           ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
           <div class="detail-badges">
@@ -2213,40 +2243,16 @@ function renderDetailModal() {
           </div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-        <button style="
-          flex:1;display:flex;align-items:center;gap:5px;justify-content:center;
-          padding:7px 12px;border-radius:8px;font-size:11px;font-weight:600;
-          font-family:'Inter',sans-serif;letter-spacing:0.3px;cursor:pointer;
-          background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
-          color:var(--text2);transition:0.15s ease;
-        " onclick="triggerBottleUpload('${key}',${i})"
-           onmouseover="this.style.borderColor='rgba(255,255,255,0.2)'"
-           onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
-          <span style="font-size:13px">📷</span> Adicionar foto${_nPhotos>1?' ('+_nPhotos+')':''}
-        </button>
-        ${_dBottle ? `<button style="
-          padding:7px 10px;border-radius:8px;font-size:12px;cursor:pointer;
-          background:transparent;border:1px solid rgba(248,113,113,0.2);
-          color:rgba(248,113,113,0.5);transition:0.15s ease;
-        " onclick="removeBottleForItem('${key}',${i})" title="Remover foto exibida"
-           onmouseover="this.style.color='#f87171';this.style.borderColor='rgba(248,113,113,0.4)'"
-           onmouseout="this.style.color='rgba(248,113,113,0.5)';this.style.borderColor='rgba(248,113,113,0.2)'">✕</button>` : ''}
-      </div>
       <input type="file" id="bottle-file-input" accept="image/*" style="display:none" onchange="handleBottleUpload(event)">
     </div>
-    <div class="detail-body" style="padding-top:8px;flex:1;overflow-y:auto;min-height:0">
+    <div class="detail-body" style="flex:1;overflow-y:auto;min-height:0">
       ${qtyBlock}
-      <div class="detail-block" style="margin-top:8px">
-        <div class="detail-block-title">Contratipo</div>
-        ${ctBlock}
-      </div>
+      ${allCts.length ? `<div class="detail-block"><div class="detail-block-title">Contratipo</div>${ctBlock}</div>` : ''}
       ${pyramidBlock}
-    </div>
-    <div style="padding:10px 16px 20px;display:flex;gap:8px;border-top:1px solid var(--border);flex-shrink:0">
+    <div style="display:flex;gap:8px;margin-top:2px">
       ${archiveBtnHtml}
       <button onclick="promptDeleteFromDetail()" style="
-        flex:1;padding:11px;border-radius:10px;
+        flex:1;padding:9px;border-radius:10px;
         background:transparent;border:1px solid rgba(248,113,113,0.18);
         color:rgba(248,113,113,0.6);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
         cursor:pointer;transition:0.15s ease;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:0.2px;
@@ -2254,6 +2260,7 @@ function renderDetailModal() {
          onmouseout="this.style.color='rgba(248,113,113,0.6)';this.style.borderColor='rgba(248,113,113,0.18)'">
         Excluir perfume
       </button>
+    </div>
     </div>`;
 
   // Load pyramid after DOM update
