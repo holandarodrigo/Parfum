@@ -1082,7 +1082,16 @@ body::-webkit-scrollbar { display:none; }
 .detail-casa { font-size:11.5px; margin-bottom:2px; }
 .detail-badges { margin-top:5px; gap:5px; }
 .detail-cat-badge, .detail-dn-badge { font-size:9.5px; padding:3px 7px; }
-.bottle-detail-img { height:84px; max-width:110px; }
+.bottle-detail-img { height:96px; max-width:78px; object-fit:contain; }
+.dq-wrap { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:6px 8px; margin-top:8px; }
+.dq-wrap .flask-detail { height:12px; }
+.dq-wrap .flask-detail-label { min-width:34px; text-align:right; }
+.dq-wrap .btn-flask-lg { width:30px; height:30px; font-size:17px; border-radius:8px; }
+.dq-wrap .flask-detail-controls { gap:5px; }
+.dq-range { grid-column:1 / -1; width:100%; height:22px; margin:0; accent-color:#7c6af7; }
+.qs-row { display:flex; align-items:center; gap:10px; }
+.qs-row .dq-range { flex:1; }
+.qs-lbl { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; min-width:46px; text-align:right; color:#c4bcff; }
 .detail-body { padding:8px 12px 12px; gap:7px; }
 .detail-block { padding:8px 11px; border-radius:11px; }
 .detail-block-title { margin-bottom:4px; }
@@ -1397,13 +1406,14 @@ window.addEventListener('load', function() {
 
   <div class="sheet-field" id="qty-field">
     <label class="sheet-label">Quantidade inicial</label>
-    <div class="qty-selector">
+    <div class="qty-selector" style="display:none">
       <div class="qty-opt" data-val="0" onclick="selectQty(this)">0%<br>Vazio</div>
       <div class="qty-opt" data-val="1" onclick="selectQty(this)">25%</div>
       <div class="qty-opt" data-val="2" onclick="selectQty(this)">50%</div>
       <div class="qty-opt" data-val="3" onclick="selectQty(this)">75%</div>
       <div class="qty-opt selected" data-val="4" onclick="selectQty(this)">100%<br>Cheio</div>
     </div>
+    <div class="qs-row"><input type="range" id="qty-range" class="dq-range" min="0" max="100" step="10" value="100" oninput="document.getElementById('qty-range-lbl').textContent=this.value==0?'Vazio':this.value+'%'"><span id="qty-range-lbl" class="qs-lbl">100%</span></div>
   </div>
 
   <div class="sheet-actions">
@@ -1628,7 +1638,7 @@ function renderCatFilterCards() {
   const avgQty = {};
   Object.keys(CAT).forEach(c => {
     const inCat = items.filter(it => it.cat===c);
-    avgQty[c] = inCat.length ? Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length) : 0;
+    avgQty[c] = inCat.length ? Math.round(inCat.reduce((s,it)=>s+qPct(it),0)/inCat.length) : 0;
   });
 
   let html = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:10px 16px 8px">';
@@ -1751,6 +1761,22 @@ const QTY_MAP = {
   3:{ w:75,  label:'75%',   pct:75  },
   4:{ w:100, label:'100%',  pct:100 },
 };
+// Nível em % (passos de 5). item.pct é a fonte; item.qty (0–4) fica sincronizado
+// para compatibilidade. Se uma versão antiga mexeu só no qty, ele prevalece.
+function qPct(item) {
+  if (!item) return 100;
+  const q = (typeof item.qty === 'number') ? Math.min(4, Math.max(0, item.qty)) : 4;
+  if (typeof item.pct === 'number' && isFinite(item.pct) && Math.round(item.pct / 25) === q) return Math.min(100, Math.max(0, item.pct));
+  return q * 25;
+}
+function setPct(item, v) {
+  v = Math.min(100, Math.max(0, Math.round((+v || 0) / 10) * 10));
+  item.pct = v; item.qty = Math.round(v / 25);
+  return v;
+}
+// passo de 10%: valores antigos fora da grade (25, 75) encaixam no próximo múltiplo de 10
+function stepPct(p, dir) { return dir > 0 ? Math.floor(p / 10) * 10 + 10 : Math.ceil(p / 10) * 10 - 10; }
+function qInfo(item) { const p = qPct(item); return { w: p, pct: p, label: p === 0 ? 'Vazio' : p + '%' }; }
 
 // Color scheme by fill percentage (independent of category)
 // 75.001–100  → lilás  #a78bfa
@@ -1767,14 +1793,14 @@ function qtyColor(pct) {
 }
 
 function flaskFill(item) {
-  const pct = QTY_MAP[item.qty].pct;
+  const pct = qPct(item);
   const color = qtyColor(pct);
   if (!color) return 'background:transparent;'; // 0% handled by border
   return `background:${color};`;
 }
 
 function flaskBorderStyle(item) {
-  const pct = QTY_MAP[item.qty].pct;
+  const pct = qPct(item);
   if (pct < 10) return 'border-color:#f87171;'; // red border when near empty/empty
   return '';
 }
@@ -1819,7 +1845,7 @@ function moveRank(key, i, dir) {
 
 function changeQty(key,i,dir) {
   if (!lists[key] || lists[key][i] === undefined) return;
-  lists[key][i].qty = Math.min(4, Math.max(0, lists[key][i].qty + dir));
+  setPct(lists[key][i], stepPct(qPct(lists[key][i]), dir));
   save(key, lists[key]);
   renderSection(key);
   renderDashboard();
@@ -1865,7 +1891,7 @@ function passesFilter(item) {
   }
   const dn = Array.isArray(item.dn) ? item.dn : (item.dn ? [item.dn] : []);
   const dnOk  = filterDN==='todos' || dn.includes(filterDN);
-  const reporOk = !filterRepor || item.qty === 0;
+  const reporOk = !filterRepor || qPct(item) === 0;
   const nuOk = !filterNu.size || filterNu.has(item.cat2);
   const notesOk = !filterNotes.size || [...filterNotes].every(n => _itemHasNote(item, n));
   const textOk = !filterText || _itemText(item).includes(_norm(filterText));
@@ -2030,7 +2056,7 @@ function renderDashboard() {
   const tabs = `<div class="tp-tabs">${tab('fam', 'Família', filterCats.size)}${tab('nu', 'Nuance', filterNu.size)}${tab('notas', 'Notas', filterNotes.size)}</div>${panel ? `<div class="tp-row tp-panel">${panel}</div>` : ''}`;
 
   // resumo
-  const lvl = arr => arr.length ? Math.round(arr.reduce((s, x) => s + (x.it.qty / 4) * 100, 0) / arr.length) : 0;
+  const lvl = arr => arr.length ? Math.round(arr.reduce((s, x) => s + qPct(x.it), 0) / arr.length) : 0;
   const tot = lvl(items), totCol = dashboardLevelColor(tot);
   const dnOf = it => Array.isArray(it.dn) ? it.dn : (it.dn ? [it.dn] : []);
   const dia = items.filter(x => dnOf(x.it).includes('dia')).length, noite = items.filter(x => dnOf(x.it).includes('noite')).length;
@@ -2104,12 +2130,12 @@ function renderSection(key) {
     html += `<div style="display:flex;flex-direction:column;gap:0">`;
     items.forEach((item) => {
       const ri = allItems.indexOf(item);
-      const isEmpty = key==='estoque' && item.qty===0;
-      const q = QTY_MAP[item.qty] || QTY_MAP[4];
+      const isEmpty = key==='estoque' && qPct(item)===0;
+      const q = qInfo(item);
       const cat = item.cat ? CAT[item.cat] : null;
       const catClass = item.cat ? 'cat-'+item.cat : '';
       const fillColor = cat ? cat.color : '#7c6af7';
-      const isRepor = key==='estoque' && item.qty === 0;
+      const isRepor = key==='estoque' && qPct(item) === 0;
       html += `<div class="line-card ${catClass}${isEmpty?' empty-card':''}" onclick="openDetail('${key}',${ri})"  style="
         display:flex;align-items:center;gap:10px;padding:10px 14px;
         border-bottom:1px solid var(--border);cursor:pointer;
@@ -2140,8 +2166,8 @@ function renderSection(key) {
     html += `<div class="card-grid">`;
     items.forEach((item) => {
       const ri = allItems.indexOf(item);
-      const isEmpty = key==='estoque' && item.qty===0;
-      const q = QTY_MAP[item.qty] || QTY_MAP[4];
+      const isEmpty = key==='estoque' && qPct(item)===0;
+      const q = qInfo(item);
       const cat = item.cat ? CAT[item.cat] : null;
       const catClass = item.cat ? 'cat-'+item.cat : '';
       const fillColor = cat ? cat.color : '#7c6af7';
@@ -2171,8 +2197,8 @@ function renderSection(key) {
     // List view (original)
     items.forEach((item) => {
       const ri = allItems.indexOf(item);
-      const isEmpty = key==='estoque' && item.qty===0;
-      const q=QTY_MAP[item.qty]||QTY_MAP[4];
+      const isEmpty = key==='estoque' && qPct(item)===0;
+      const q=qInfo(item);
       const bc=badgeClass(item.badge);
       const cat=item.cat?CAT[item.cat]:null;
       const cat2=item.cat2?nuanceOf(item.cat2):null;
@@ -2214,8 +2240,8 @@ function renderSection(key) {
           <div onclick="event.stopPropagation()" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex-shrink:0;gap:6px">
             <span></span>
             ${key==='estoque'?`<div style="display:flex;flex-direction:column;gap:5px;margin-top:auto">
-              <button type="button" onclick="event.stopPropagation();changeQty('${key}',${ri},1)" ${item.qty>=4?'disabled':''} style="width:26px;height:26px;border-radius:7px;background:rgba(74,222,128,0.18);border:none;color:#4ade80;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">+</button>
-              <button type="button" onclick="event.stopPropagation();changeQty('${key}',${ri},-1)" ${item.qty<=0?'disabled':''} style="width:26px;height:26px;border-radius:7px;background:rgba(248,113,113,0.18);border:none;color:#f87171;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">−</button>
+              <button type="button" onclick="event.stopPropagation();changeQty('${key}',${ri},1)" ${qPct(item)>=100?'disabled':''} style="width:26px;height:26px;border-radius:7px;background:rgba(74,222,128,0.18);border:none;color:#4ade80;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">+</button>
+              <button type="button" onclick="event.stopPropagation();changeQty('${key}',${ri},-1)" ${qPct(item)<=0?'disabled':''} style="width:26px;height:26px;border-radius:7px;background:rgba(248,113,113,0.18);border:none;color:#f87171;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">−</button>
             </div>`:''}
           </div>
         </div>
@@ -2250,7 +2276,7 @@ function renderDetailModal() {
   const key=detailKey, i=detailIdx;
   const item=lists[key][i];
   const cfg=CFG[key];
-  const q=QTY_MAP[item.qty]||QTY_MAP[4];
+  const q=qInfo(item);
   const bc=badgeClass(item.badge);
   const cat=item.cat?CAT[item.cat]:null;
   const cat2=item.cat2?nuanceOf(item.cat2):null;
@@ -2294,12 +2320,12 @@ function renderDetailModal() {
   }).join('') : '<div class="ct-empty">Nenhum contratipo cadastrado</div>';
 
   const qtyBlock = key==='estoque' ? `
-    <div class="flask-detail-wrap">
+    <div class="flask-detail-wrap dq-wrap">
       <div class="flask-detail" style="${flaskBorderStyle(item)}"><div class="flask-detail-fill" style="width:${q.w}%;${flaskFill(item)}"></div></div>
       <span class="flask-detail-label" style="color:${dashboardLevelColor(q.pct)}">${q.label}</span>
       <div class="flask-detail-controls">
-        <button class="btn-flask-lg btn-minus" onclick="changeQtyDetail('${key}',${i},-1)" ${item.qty<=0?'disabled':''}>−</button>
-        <button class="btn-flask-lg btn-plus" onclick="changeQtyDetail('${key}',${i},1)" ${item.qty>=4?'disabled':''}>+</button>
+        <button class="btn-flask-lg btn-minus" onclick="changeQtyDetail('${key}',${i},-1)" ${qPct(item)<=0?'disabled':''}>−</button>
+        <button class="btn-flask-lg btn-plus" onclick="changeQtyDetail('${key}',${i},1)" ${qPct(item)>=100?'disabled':''}>+</button>
       </div>
     </div>` : '';
 
@@ -2346,14 +2372,14 @@ function renderDetailModal() {
           ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
           <div class="detail-badges">
             ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?'<span class="detail-cat-badge" style="color:#f5c842;background:rgba(245,200,66,0.1)" title="Classificação convertida das categorias antigas — cole a Fragrantica para a real">⚠️ provisório</span>':item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadge}
-            ${item.qty===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
+            ${qPct(item)===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
           </div>
+          ${qtyBlock}
         </div>
       </div>
       <input type="file" id="bottle-file-input" accept="image/*" style="display:none" onchange="handleBottleUpload(event)">
     </div>
     <div class="detail-body" style="flex:1;overflow-y:auto;min-height:0">
-      ${qtyBlock}
       ${allCts.length ? `<div class="detail-block"><div class="detail-block-title">Contratipo</div>${ctBlock}</div>` : ''}
       ${pyramidBlock}
     <div style="display:flex;gap:8px;margin-top:2px">
@@ -2374,7 +2400,14 @@ function renderDetailModal() {
   setTimeout(() => loadPyramid(key, i), 50);
 }
 
-function changeQtyDetail(key,i,dir) { lists[key][i].qty=Math.min(4,Math.max(0,lists[key][i].qty+dir)); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
+function changeQtyDetail(key,i,dir) { setPct(lists[key][i], stepPct(qPct(lists[key][i]), dir)); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
+function setQtyDetail(key,i,v) { setPct(lists[key][i], v); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
+function previewQtyDetail(el) {
+  const v = Math.round(+el.value/5)*5, w = el.closest('.dq-wrap'); if (!w) return;
+  const f = w.querySelector('.flask-detail-fill'), l = w.querySelector('.flask-detail-label');
+  if (f) { f.style.width = v + '%'; const c = qtyColor(v); f.style.background = c || 'transparent'; }
+  if (l) { l.textContent = v === 0 ? 'Vazio' : v + '%'; l.style.color = dashboardLevelColor(v); }
+}
 
 // ─── DETAIL ACTION PROMPTS ────────────────────────────────────────────────────
 function promptDeleteFromDetail() {
@@ -2415,7 +2448,7 @@ function promptRestoreFromDetail() {
 function confirmRestoreFromDetail(targetKey) {
   const i = detailIdx;
   const item = lists.arquivo.splice(i, 1)[0];
-  if (targetKey === 'estoque') item.qty = 4;
+  if (targetKey === 'estoque') setPct(item, 100);
   lists[targetKey].push(item);
   save('arquivo', lists.arquivo);
   save(targetKey, lists[targetKey]);
@@ -2457,7 +2490,7 @@ function openSheet(key) {
   document.querySelectorAll('#add-cat-sel .cat-opt').forEach(el=>el.className='cat-opt');
   document.querySelectorAll('#add-cat2-sel .cat-opt').forEach(el=>el.className='cat-opt');
   document.querySelectorAll('#add-dn-sel .dn-opt').forEach(el=>el.className='dn-opt');
-  document.querySelectorAll('.qty-opt').forEach(el=>{el.classList.remove('selected');if(el.dataset.val==='4')el.classList.add('selected');});
+  document.querySelectorAll('.qty-opt').forEach(el=>{el.classList.remove('selected');if(el.dataset.val==='4')el.classList.add('selected');});{const _r=document.getElementById('qty-range');if(_r){_r.value=100;document.getElementById('qty-range-lbl').textContent='100%';}}
   document.getElementById('overlay').classList.add('active');
   document.getElementById('sheet').classList.add('active');
   setTimeout(()=>document.getElementById('inp-original').focus(),350);
@@ -2605,9 +2638,9 @@ function confirmAdd() {
   const dnEls = document.querySelectorAll('#add-dn-sel .dn-opt[class*="sel-"]');
   const dn = Array.from(dnEls).map(e => e.dataset.val);
   const qtyEl=document.querySelector('.qty-opt.selected');
-  const qty=qtyEl?parseInt(qtyEl.dataset.val):4;
+  const _qr=document.getElementById('qty-range');const pct=_qr?Math.round(+_qr.value/10)*10:(qtyEl?parseInt(qtyEl.dataset.val)*25:100);const qty=Math.round(pct/25);
   const badge = 'O'; // badge always O (field removed)
-  lists[activeSheetKey].push({id:uid(),original,casa,ctCasa,ctNome,ct2Casa,ct2Nome,extraCts,badge,qty,cat,cat2,catV:2,classSrc:(cat||cat2)?'manual':'',conc,dn});
+  lists[activeSheetKey].push({id:uid(),original,casa,ctCasa,ctNome,ct2Casa,ct2Nome,extraCts,badge,qty,pct,cat,cat2,catV:2,classSrc:(cat||cat2)?'manual':'',conc,dn});
   save(activeSheetKey,lists[activeSheetKey]);
   renderSection(activeSheetKey); renderDashboard(); closeSheet();
 
@@ -2741,7 +2774,7 @@ function confirmEdit() {
 // ─── MOVE HELPERS ─────────────────────────────────────────────────────────────
 function moveItemToEstoque(fromKey, i) {
   const item = lists[fromKey].splice(i, 1)[0];
-  item.qty = 4;
+  setPct(item, 100);
   lists.estoque.push(item);
   save(fromKey, lists[fromKey]);
   save('estoque', lists.estoque);
@@ -2849,7 +2882,7 @@ function hideRestorePicker(i) {
 
 function restoreItemTo(i, targetKey) {
   const item = lists.arquivo.splice(i, 1)[0];
-  if (targetKey === 'estoque') item.qty = 4;
+  if (targetKey === 'estoque') setPct(item, 100);
   lists[targetKey].push(item);
   save('arquivo', lists.arquivo);
   save(targetKey, lists[targetKey]);
@@ -2922,7 +2955,7 @@ function closeConfirm() {
 function doDelete() {
   if (pendingAction === 'demote') {
     const item = lists.estoque.splice(pendingDemoteIdx, 1)[0];
-    item.qty = 4;
+    setPct(item, 100);
     lists.comprar.push(item);
     save('estoque', lists.estoque);
     save('comprar', lists.comprar);
@@ -3750,7 +3783,7 @@ function exportarPDF() {
     const catInfo = CAT[catKey] || { label: 'Sem categoria', color: '#888' };
     rows += `<tr style="background:${catInfo.color}22"><td colspan="5" style="padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${catInfo.color}">${catInfo.label}</td></tr>`;
     catGroups[catKey].forEach((it, idx) => {
-      const q = QTY_MAP[it.qty] || QTY_MAP[4];
+      const q = qInfo(it);
       const pctW = q.w;
       const color = qtyColor(pctW) || '#f87171';
       rows += `
