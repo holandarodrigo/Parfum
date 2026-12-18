@@ -377,6 +377,361 @@ marinho: { n: 'Notas marinhas / aquáticas', f: 'aquatico', s: `
   <g fill="#cfeaff" stroke="#124a7a" stroke-width="1"><circle cx="48" cy="18" r="2.6"/><circle cx="54" cy="24" r="1.8"/><circle cx="45" cy="10" r="1.5"/></g>` },
 };
 
+// ═══════════════════════════ LOTE 2 ═══════════════════════════
+const _FR = (cx, cy, rx, ry, fill, shade, ol) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${ol}" stroke-width="1.6"/><path d="M${cx + rx * .55} ${cy - ry * .75}c${rx * .55} ${ry * .5} ${rx * .55} ${ry * 1.2} ${-rx * .25} ${ry * 1.65} ${rx * .85} ${-ry * .25} ${rx * 1.05} ${-ry * 1.2} ${rx * .25} ${-ry * 1.65}z" fill="${shade}" opacity=".8"/>`;
+const _RESIN = (fills, ol) => `<g stroke="${ol}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 46c-1-7 4-12 10-12 6 1 9 6 8 11-1 6-6 9-11 8-4 0-7-3-7-7z" fill="${fills[0]}"/><path d="M30 52c-1-6 3-10 9-10 5 0 9 4 8 9-1 5-5 7-10 7-4 0-7-2-7-6z" fill="${fills[1]}"/><path d="M28 30c-1-5 3-9 8-9s8 4 7 8c0 5-4 7-8 7s-7-2-7-6z" fill="${fills[2]}"/></g><g fill="#fff" opacity=".45"><ellipse cx="18" cy="40" rx="2.4" ry="1.3"/><ellipse cx="36" cy="47" rx="2.2" ry="1.2"/><ellipse cx="33" cy="25" rx="2" ry="1.1"/></g>`;
+const _STEM = (d, c = '#3f7a2a', w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const _P5 = (cx, cy, r, pr, fill, ol, rot = 0) => [0, 1, 2, 3, 4].map(i => { const a = (i * 72 + rot - 90) * Math.PI / 180; return `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${pr}" fill="${fill}" stroke="${ol}" stroke-width="1.2"/>`; }).join('');
+
+Object.assign(NOTE_ICONS, {
+// ─── Cítricos ───
+laranja_amarga: { n: 'Laranja amarga', f: 'citrico', s: `
+  ${_FR(26, 36, 17, 17, '#e0701a', '#a8520e', '#6a2c04')}
+  <path d="M16 26c3-3 7-4 10-3" fill="none" stroke="#8aa030" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  ${_LEAF('M27 20c2-7 10-11 16-9-2 7-10 10-16 9z', '#3f8a32', '#1f4a14', 'M29 19c4-3 8-5 12-7')}
+  <circle cx="47" cy="46" r="11" fill="#f6c27a" stroke="#6a2c04" stroke-width="1.5"/><circle cx="47" cy="46" r="8.5" fill="#f2953a"/>
+  <g stroke="#f6c27a" stroke-width="1.2"><path d="M47 46v-8.5M47 46l6 6M47 46l-6 6M47 46l8.5-2M47 46l-8.5-2"/></g>
+  ${_HL(19, 29, 4, 2.4)}` },
+yuzu: { n: 'Yuzu', f: 'citrico', s: `
+  <path d="M32 18c-8 0-16 6-17 15-1 4 0 8 2 11 3 6 9 9 15 9s12-3 15-9c2-3 3-7 2-11-1-9-9-15-17-15z" fill="#f4d43a" stroke="#806208" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M42 22c5 5 6 14 2 22 6-5 8-17-2-22z" fill="#d8b41e" opacity=".8"/>
+  <g fill="none" stroke="#c9a418" stroke-width="1.2" stroke-linecap="round"><path d="M20 30c1-1 2-1 3 0M28 26c1 0 2 1 2 2M38 33c1 0 2 1 2 2M24 41c1 0 2 1 2 2M34 44h2"/></g>
+  <path d="M31 18c0-2 1-4 3-4" fill="none" stroke="#3a4a12" stroke-width="2" stroke-linecap="round"/>
+  ${_LEAF('M34 15c5-6 13-6 17-2-4 6-12 6-17 2z', '#4f9a3a', '#2a5a1c', 'M36 14c4-1 9-2 13-1')}
+  ${_HL(23, 25, 4.5, 2.4)}` },
+petitgrain: { n: 'Petitgrain', f: 'citrico', s: `
+  ${_STEM('M8 52c10-6 22-14 34-30', '#6a4a22', 2.6)}
+  ${_LEAF('M20 44c-3-8 0-15 7-18 2 8-1 15-7 18z', '#3f8a32', '#1f4a14', 'M21 42c1-5 3-10 5-14')}
+  ${_LEAF('M26 38c6-4 14-4 18 0-5 4-13 4-18 0z', '#4f9a3a', '#1f4a14', 'M28 38h14')}
+  ${_LEAF('M34 30c-2-8 2-14 9-16 1 8-3 14-9 16z', '#5aa340', '#1f4a14', 'M35 28c2-5 4-9 7-13')}
+  ${_LEAF('M42 22c6-3 13-1 16 3-6 3-13 2-16-3z', '#3f8a32', '#1f4a14')}
+  <circle cx="14" cy="40" r="6" fill="#7ab83a" stroke="#2f5e12" stroke-width="1.4"/><circle cx="12" cy="38" r="1.6" fill="#fff" opacity=".5"/>` },
+
+// ─── Flores ───
+lirio_do_vale: { n: 'Lírio-do-vale (muguet)', f: 'floral', s: `
+  ${_LEAF('M14 60c-4-14-2-30 8-40 4 14 1 30-8 40z', '#4f9a3a', '#1f4a14', 'M15 57c1-12 3-24 6-34')}
+  ${_LEAF('M50 60c4-14 2-30-8-40-4 14-1 30 8 40z', '#3f8a32', '#1f4a14', 'M49 57c-1-12-3-24-6-34')}
+  ${_STEM('M30 60c0-20 4-34 16-44', '#3f7a2a', 1.8)}
+  <g stroke="#3f7a2a" stroke-width="1.4"><path d="M32 40l-4 3M35 30l-4 3M40 22l-3 4M44 18l1 4"/></g>
+  <g fill="#fffdf4" stroke="#9a957f" stroke-width="1.3" stroke-linejoin="round">
+  <path d="M23 44c0-4 2-6 5-6s5 2 5 6l-1.5-1-1.5 1.5-2-1.5-2 1.5-1.5-1.5z"/><path d="M26 34c0-4 2-6 5-6s5 2 5 6l-1.5-1-1.5 1.5-2-1.5-2 1.5-1.5-1.5z"/><path d="M32 26c0-3.5 2-5 4.5-5s4.5 1.5 4.5 5l-1.3-1-1.3 1.3-1.9-1.3-1.9 1.3-1.3-1.3z"/><path d="M42 26c0-3 1.6-4.5 3.6-4.5s3.6 1.5 3.6 4.5l-1.2-.9-1.2 1.1-1.2-1.1-1.2 1.1z"/></g>` },
+lirio: { n: 'Lírio', f: 'floral', s: `
+  ${_STEM('M32 40v20', '#3f7a2a', 2.2)}
+  <g fill="#fff6f4" stroke="#a07070" stroke-width="1.4" stroke-linejoin="round">
+  <path d="M32 34c-3-9-2-20 1-26 3 7 3 17-1 26z"/><path d="M33 35c7-6 17-7 23-4-5 5-14 7-23 4z"/><path d="M33 37c5 7 7 16 4 21-4-4-6-12-4-21z"/>
+  <path d="M31 37c-5 7-7 16-4 21 4-4 6-12 4-21z"/><path d="M31 35c-7-6-17-7-23-4 5 5 14 7 23 4z"/><path d="M32 34c-6-5-9-13-8-18 5 4 8 11 8 18z" fill="#fbe6e6"/></g>
+  <g fill="none" stroke="#e8708a" stroke-width="1.6" stroke-linecap="round"><path d="M33 26v4M44 33l-4 1M38 48l-2-4M26 48l2-4M20 33l4 1"/></g>
+  <g stroke="#7a5a2a" stroke-width="1.1"><path d="M32 35l-6-12M32 35l6-12M32 35l1-14" fill="none"/></g>
+  <g fill="#c8601a"><ellipse cx="26" cy="22.5" rx="1.4" ry="2.4"/><ellipse cx="38" cy="22.5" rx="1.4" ry="2.4"/><ellipse cx="33" cy="20.5" rx="1.4" ry="2.4"/></g>` },
+magnolia: { n: 'Magnólia', f: 'floral', s: `
+  ${_STEM('M32 46v14', '#5a3a1a', 3)}
+  ${_LEAF('M32 50c-9 1-16-3-18-9 8-2 14 1 18 9z', '#3f7a32', '#1f4a14', 'M30 49c-4-2-9-4-13-6')}
+  <g stroke="#9a5a78" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M32 46c-10-2-17-10-17-20 8 2 14 10 17 20z" fill="#f2c6d8"/><path d="M32 46c10-2 17-10 17-20-8 2-14 10-17 20z" fill="#f2c6d8"/>
+  <path d="M32 46c-6-6-8-18-4-30 5 10 6 22 4 30z" fill="#fbe6ee"/><path d="M32 46c6-6 8-18 4-30-5 10-6 22-4 30z" fill="#f8dce8"/></g>
+  <path d="M19 30c3 5 7 9 12 12M45 30c-3 5-7 9-12 12" fill="none" stroke="#d88aa8" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M29 20c-1 6 0 12 2 17" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>` },
+gardenia: { n: 'Gardênia', f: 'floral', s: `
+  ${_LEAF('M12 52c2-10 10-15 20-13-3 9-11 14-20 13z', '#2f6b2a', '#143a12', 'M14 51c6-4 11-7 17-11')}
+  ${_LEAF('M52 52c-2-10-10-15-20-13 3 9 11 14 20 13z', '#3a7a32', '#143a12', 'M50 51c-6-4-11-7-17-11')}
+  <g fill="#fffdf2" stroke="#9a957f" stroke-width="1.4" stroke-linejoin="round">
+  ${[0, 60, 120, 180, 240, 300].map(a => `<path d="M32 30c-2-8 2-16 9-18 1 8-3 15-9 18z" transform="rotate(${a} 32 30)"/>`).join('')}</g>
+  <g fill="#fbf4dc" stroke="#9a957f" stroke-width="1.2" stroke-linejoin="round">
+  ${[30, 120, 210, 300].map(a => `<path d="M32 30c-1-5 1-10 5-11 1 5-1 9-5 11z" transform="rotate(${a} 32 30)"/>`).join('')}</g>
+  <circle cx="32" cy="30" r="2.4" fill="#f2e0a0" stroke="#a88a38" stroke-width="1"/>` },
+osmanthus: { n: 'Osmanthus', f: 'floral', s: `
+  ${_STEM('M8 50c14-6 28-16 44-34', '#6a4a22', 2.6)}
+  ${_LEAF('M14 48c-2-9 2-16 10-18 1 9-3 16-10 18z', '#3a7a32', '#1a3a14')}
+  ${_LEAF('M44 24c4-7 12-9 17-6-4 7-11 9-17 6z', '#4a8a3a', '#1a3a14')}
+  ${[[26, 40], [33, 34], [38, 28], [30, 28], [40, 38], [46, 30], [22, 34]].map(([x, y]) => _P5(x, y, 2.6, 2.4, '#f6a23a', '#9a5208', 45).replace(/circle/g, 'circle')).join('')}
+  <g fill="#fbe2a8">${[[26, 40], [33, 34], [38, 28], [30, 28], [40, 38], [46, 30], [22, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2"/>`).join('')}</g>` },
+heliotropo: { n: 'Heliotrópio', f: 'floral', s: `
+  ${_LEAF('M30 60c-8-4-12-12-9-20 8 4 11 12 9 20z', '#3f7a32', '#1a3a14', 'M29 58c-2-6-4-11-7-16')}
+  ${_LEAF('M34 60c8-4 12-12 9-20-8 4-11 12-9 20z', '#4a8a3a', '#1a3a14')}
+  <path d="M10 34c0-12 10-22 22-22s22 10 22 22c-6 5-14 7-22 7s-16-2-22-7z" fill="#6a4aa8" stroke="#2e1a62" stroke-width="1.5"/>
+  ${[[18, 28], [26, 22], [34, 18], [42, 22], [47, 29], [22, 34], [30, 30], [38, 30], [44, 35], [16, 35], [32, 38]].map(([x, y]) => _P5(x, y, 2, 2.1, '#a888e8', '#4a2e8a')).join('')}
+  <g fill="#f8f0c0">${[[18, 28], [26, 22], [34, 18], [42, 22], [47, 29], [22, 34], [30, 30], [38, 30], [44, 35], [16, 35], [32, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9"/>`).join('')}</g>` },
+orquidea: { n: 'Orquídea', f: 'floral', s: `
+  ${_STEM('M50 60c0-16-4-28-14-36', '#3f7a2a', 2)}
+  <g stroke="#7a2a6a" stroke-width="1.4" stroke-linejoin="round">
+  <path d="M30 30c-4-8-2-17 3-21 4 6 3 15-3 21z" fill="#e8a8d8"/>
+  <path d="M28 32c-9-1-16 3-18 10 8 2 15-3 18-10z" fill="#e8a8d8"/><path d="M34 32c9-1 16 3 18 10-8 2-15-3-18-10z" fill="#e8a8d8"/>
+  <path d="M29 31c-8-6-17-6-20-3 4 5 12 6 20 3z" fill="#f2c2e4"/><path d="M33 31c8-6 17-6 20-3-4 5-12 6-20 3z" fill="#f2c2e4"/>
+  <path d="M31 34c-5 2-7 9-4 14 3 2 7 2 9-1 3-5 0-12-5-13z" fill="#b8327a"/></g>
+  <path d="M29 40c1 2 3 3 5 2" fill="none" stroke="#f2d24a" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="31" cy="33" r="2" fill="#f8e8a0" stroke="#7a2a6a" stroke-width="1"/>` },
+frangipani: { n: 'Frangipani (plumeria)', f: 'floral', s: `
+  <g stroke="#9a8a5a" stroke-width="1.4" stroke-linejoin="round">
+  ${[0, 72, 144, 216, 288].map(a => `<path d="M32 32c-2-6-1-14 4-19 6 1 9 6 7 11-2 4-6 7-11 8z" fill="#fffaf0" transform="rotate(${a} 32 32)"/>`).join('')}</g>
+  <g fill="#f6cf4a" opacity=".9">${[0, 72, 144, 216, 288].map(a => `<path d="M32 32c-1-3 0-7 2-9 2 2 1 6-2 9z" transform="rotate(${a} 32 32)"/>`).join('')}</g>
+  <circle cx="32" cy="32" r="2.6" fill="#f2a01a" stroke="#9a5a08" stroke-width="1"/>` },
+mimosa: { n: 'Mimosa', f: 'floral', s: `
+  ${_STEM('M10 56c12-10 26-22 42-40', '#5a7a2a', 2)}
+  <g fill="none" stroke="#6a9a4a" stroke-width="1.3" stroke-linecap="round">
+  ${[[18, 48], [26, 41], [34, 33], [42, 25]].map(([x, y]) => `<path d="M${x} ${y}l-6-6M${x + 2} ${y - 2}l-5-7M${x} ${y}l6 4M${x + 2} ${y - 2}l7 3"/>`).join('')}</g>
+  <g fill="#f8d92a" stroke="#9a7a08" stroke-width="1">${[[14, 40], [22, 34], [30, 26], [38, 20], [46, 14], [28, 44], [36, 37], [44, 30], [50, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
+  <g fill="#fdf2a8">${[[14, 40], [22, 34], [30, 26], [38, 20], [46, 14], [28, 44], [36, 37], [44, 30], [50, 22]].map(([x, y]) => `<circle cx="${x - 1.2}" cy="${y - 1.2}" r="1.3"/>`).join('')}</g>` },
+flor_cerejeira: { n: 'Flor de cerejeira', f: 'floral', s: `
+  <g fill="#f8c0d4" stroke="#b05a7a" stroke-width="1.4" stroke-linejoin="round">
+  ${[0, 72, 144, 216, 288].map(a => `<path d="M32 32c-6-3-8-10-5-15 1 2 3 3 5 2 2 1 4 0 5-2 3 5 1 12-5 15z" transform="rotate(${a} 32 32)"/>`).join('')}</g>
+  <g stroke="#d0607e" stroke-width="1.1" stroke-linecap="round">${[0, 72, 144, 216, 288].map(a => `<path d="M32 32v-8" transform="rotate(${a + 36} 32 32)"/>`).join('')}</g>
+  <g fill="#e8505e">${[0, 72, 144, 216, 288].map(a => `<circle cx="32" cy="23.5" r="1.2" transform="rotate(${a + 36} 32 32)"/>`).join('')}</g>
+  <circle cx="32" cy="32" r="2.4" fill="#f8e0a0" stroke="#b05a7a" stroke-width="1"/>` },
+
+// ─── Aromáticos ───
+salvia: { n: 'Sálvia', f: 'aromatico', s: `
+  ${_STEM('M32 60V14', '#5a7a4a', 2.2)}
+  ${[[-1, 44, 0], [1, 44, 1], [-1, 30, 0], [1, 30, 1]].map(([s, y]) => `<g transform="translate(32 ${y}) scale(${s} 1)"><path d="M0 0c-6 2-16 0-20-6 6-5 16-4 20 6z" fill="#9ab890" stroke="#3e5a34" stroke-width="1.4" stroke-linejoin="round"/><path d="M0 0c-6-2-12-4-18-6" fill="none" stroke="#3e5a34" stroke-width="1"/><g fill="#c8dcc0"><circle cx="-8" cy="-3" r=".8"/><circle cx="-13" cy="-4" r=".8"/><circle cx="-10" cy="-6" r=".7"/></g></g>`).join('')}
+  <path d="M32 16c-4-4-4-9 0-12 4 3 4 8 0 12z" fill="#a8c49c" stroke="#3e5a34" stroke-width="1.4"/>` },
+alecrim: { n: 'Alecrim', f: 'aromatico', s: `
+  ${_STEM('M20 60C24 42 32 24 46 6', '#6a5a3a', 2.2)}
+  <g fill="#3e7a4a" stroke="#1a3a22" stroke-width="1">${Array.from({ length: 11 }, (_, i) => { const t = i / 10, x = 21 + t * 24, y = 56 - t * 48; return `<path d="M${x} ${y}c-5-1-9-4-10-7 4 0 8 3 10 7z"/><path d="M${x + 1} ${y - 1}c5 0 9-2 11-5-4-1-8 1-11 5z"/>`; }).join('')}</g>
+  <g fill="#9ab8e8"><circle cx="40" cy="20" r="2"/><circle cx="30" cy="36" r="1.8"/></g>` },
+manjericao: { n: 'Manjericão', f: 'aromatico', s: `
+  ${_STEM('M32 60V30', '#3f7a2a', 2.2)}
+  ${_LEAF('M31 50c-11 2-19-3-20-11 9-3 17 2 20 11z', '#3fae4a', '#1a5a22', 'M29 49c-5-3-10-5-15-8')}
+  ${_LEAF('M33 50c11 2 19-3 20-11-9-3-17 2-20 11z', '#4cbf56', '#1a5a22', 'M35 49c5-3 10-5 15-8')}
+  ${_LEAF('M31 36c-10 0-16-6-16-13 9-1 15 5 16 13z', '#4cbf56', '#1a5a22', 'M30 35c-4-3-8-7-12-10')}
+  ${_LEAF('M33 36c10 0 16-6 16-13-9-1-15 5-16 13z', '#3fae4a', '#1a5a22', 'M34 35c4-3 8-7 12-10')}
+  ${_LEAF('M32 30c-5-5-6-14-1-20 6 5 6 14 1 20z', '#5ccc66', '#1a5a22', 'M32 28c0-5 0-10-1-16')}
+  ${_HL(22, 44, 3, 1.4, 20)}` },
+tomilho: { n: 'Tomilho', f: 'aromatico', s: `
+  <g fill="none" stroke="#6a5a3a" stroke-width="1.8" stroke-linecap="round"><path d="M32 60c-2-16-8-30-18-42"/><path d="M32 60c1-18 6-32 16-44"/><path d="M32 60c0-16 0-30 0-46"/></g>
+  <g fill="#6a9a5a" stroke="#2e4a24" stroke-width=".9">${[[14, 18], [17, 23], [20, 29], [23, 35], [26, 42], [48, 16], [45, 22], [42, 28], [39, 35], [36, 42], [32, 14], [32, 21], [32, 28], [32, 35], [32, 42]].map(([x, y], i) => `<ellipse cx="${x - 2.5}" cy="${y}" rx="2.4" ry="1.4" transform="rotate(${-30 + i * 7} ${x - 2.5} ${y})"/><ellipse cx="${x + 2.5}" cy="${y}" rx="2.4" ry="1.4" transform="rotate(${30 - i * 7} ${x + 2.5} ${y})"/>`).join('')}</g>` },
+estragao: { n: 'Estragão', f: 'aromatico', s: `
+  ${_STEM('M32 60V8', '#4a7a32', 2)}
+  ${[52, 42, 32, 22].map((y, i) => `<path d="M32 ${y}c-6-4-14-8-20-8 5 4 13 7 20 8z" fill="#5aa344" stroke="#1f4a14" stroke-width="1.2" stroke-linejoin="round"/><path d="M32 ${y - 4}c6-4 14-8 20-8-5 4-13 7-20 8z" fill="#4f9a3a" stroke="#1f4a14" stroke-width="1.2" stroke-linejoin="round"/>`).join('')}
+  <path d="M32 12c-2-3-2-6 0-8 2 2 2 5 0 8z" fill="#6ab84a" stroke="#1f4a14" stroke-width="1.1"/>` },
+artemisia: { n: 'Artemísia / Absinto', f: 'aromatico', s: `
+  ${_STEM('M32 60V12', '#7a8a6a', 2)}
+  <g fill="#b8c8b0" stroke="#4a5a42" stroke-width="1.1" stroke-linejoin="round">
+  ${[50, 38, 26].map(y => `<path d="M32 ${y}c-4-1-6-4-10-4 0 2 2 3 3 3-3 1-6 0-9-2 1 3 4 5 7 5-2 2-5 2-7 2 3 2 8 1 12-1z"/><path d="M32 ${y - 3}c4-1 6-4 10-4 0 2-2 3-3 3 3 1 6 0 9-2-1 3-4 5-7 5 2 2 5 2 7 2-3 2-8 1-12-1z"/>`).join('')}</g>
+  <g fill="#e8e0a0" stroke="#8a7a3a" stroke-width=".8"><circle cx="32" cy="12" r="2"/><circle cx="29" cy="16" r="1.6"/><circle cx="35" cy="16" r="1.6"/></g>` },
+eucalipto: { n: 'Eucalipto', f: 'aromatico', s: `
+  ${_STEM('M30 60c2-18 4-34 2-52', '#8a6a5a', 2)}
+  <g stroke="#3a5a62" stroke-width="1.3">${[[22, 52], [40, 46], [20, 38], [40, 32], [22, 24], [38, 18], [30, 10]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${7 - i * .4}" ry="${6 - i * .35}" fill="${i % 2 ? '#8ab8b8' : '#9ac8c4'}"/>`).join('')}</g>
+  <g fill="#fff" opacity=".35">${[[20, 50], [38, 44], [18, 36]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.3"/>`).join('')}</g>` },
+zimbro: { n: 'Zimbro (juniper)', f: 'aromatico', s: `
+  ${_STEM('M8 22c16 4 32 12 48 26', '#6a5a3a', 2)}
+  <g stroke="#3a6a4a" stroke-width="1.6" stroke-linecap="round">${Array.from({ length: 9 }, (_, i) => { const x = 12 + i * 5, y = 23 + i * 2.6; return `<path d="M${x} ${y}l-3-8M${x} ${y}l4-7"/>`; }).join('')}</g>
+  <g stroke="#1e2a52" stroke-width="1.3">${[[22, 36], [30, 40], [26, 46], [36, 46], [32, 52], [42, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#4a5a9a"/>`).join('')}</g>
+  <g fill="#c8d4f4" opacity=".6">${[[22, 36], [30, 40], [26, 46], [36, 46], [32, 52], [42, 52]].map(([x, y]) => `<circle cx="${x - 1.6}" cy="${y - 1.6}" r="1.4"/>`).join('')}</g>` },
+
+// ─── Especiarias ───
+cominho: { n: 'Cominho', f: 'especiado', s: `
+  <g stroke="#5a3e1a" stroke-width="1.3">${[[18, 22, -30], [34, 18, 20], [46, 30, -50], [22, 40, 40], [38, 40, -20], [28, 52, 60], [48, 50, 10], [14, 52, -10]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="3.2" ry="8" fill="#a8803e"/><path d="M${x} ${y - 7}v14M${x - 1.6} ${y - 6}v12" stroke="#6e4e1e" stroke-width=".9"/></g>`).join('')}</g>` },
+coentro: { n: 'Coentro', f: 'especiado', s: `
+  ${_LEAF('M8 24c2-6 6-8 10-6-1-4 3-7 7-5 3 3 1 8-3 9-2 4-8 5-14 2z', '#4cae44', '#1f5a1c', 'M10 23c4-1 8-3 11-6')}
+  <g stroke="#6a4a1a" stroke-width="1.3">${[[26, 34], [38, 30], [46, 40], [32, 46], [20, 48], [42, 52], [52, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#c89a58"/><path d="M${x - 5} ${y}h10M${x} ${y - 5.5}v11" stroke="#9a6e30" stroke-width=".8"/>`).join('')}</g>
+  <g fill="#fff" opacity=".35">${[[26, 34], [38, 30], [46, 40], [32, 46]].map(([x, y]) => `<circle cx="${x - 2}" cy="${y - 2}" r="1.3"/>`).join('')}</g>` },
+
+// ─── Madeiras ───
+pinheiro: { n: 'Pinheiro / Agulhas de pinho', f: 'amadeirado', s: `
+  <g fill="none" stroke="#2f6b45" stroke-width="1.6" stroke-linecap="round">${Array.from({ length: 9 }, (_, i) => `<path d="M32 14l${-20 + i * 5} -10"/>`).join('')}</g>
+  <path d="M32 14v6" stroke="#6a4a22" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M32 20c-10 4-14 14-12 24 2 9 7 14 12 16 5-2 10-7 12-16 2-10-2-20-12-24z" fill="#9a6a3a" stroke="#3e2410" stroke-width="1.6"/>
+  <g fill="#b8844a" stroke="#3e2410" stroke-width="1.1">${[[26, 28], [38, 28], [32, 26], [24, 36], [32, 34], [40, 36], [26, 44], [34, 42], [40, 46], [30, 51], [36, 52]].map(([x, y]) => `<path d="M${x - 4} ${y}c1-3 3-4 4-4s3 1 4 4c-2 1-6 1-8 0z"/>`).join('')}</g>` },
+cipreste: { n: 'Cipreste', f: 'amadeirado', s: `
+  <rect x="30" y="50" width="4" height="10" rx="1" fill="#6a4a22" stroke="#3e2410" stroke-width="1.2"/>
+  <path d="M32 4c-6 8-10 20-10 32 0 8 4 14 10 15 6-1 10-7 10-15 0-12-4-24-10-32z" fill="#2e5a3a" stroke="#14301e" stroke-width="1.6"/>
+  <path d="M32 4c4 10 6 22 6 32 0 7-2 12-6 15 6-1 10-7 10-15 0-12-4-24-10-32z" fill="#234a30"/>
+  <g fill="none" stroke="#4f8a5a" stroke-width="1.2" stroke-linecap="round"><path d="M28 16l3 2M26 26l4 2M25 36l4 2M26 45l4 1"/></g>` },
+betula: { n: 'Bétula', f: 'amadeirado', s: `
+  <path d="M22 60V20c0-3 2-5 5-5h6c3 0 5 2 5 5v40z" fill="#f4f0e6" stroke="#6a665a" stroke-width="1.6"/>
+  <g fill="#2a2622">${[[22, 26, 6], [30, 32, 8], [22, 40, 5], [30, 48, 7], [24, 54, 6]].map(([x, y, w]) => `<path d="M${x} ${y}c${w / 2} 1 ${w} 1 ${w} 0v2c-${w / 2} 1-${w} 1-${w} 0z"/>`).join('')}</g>
+  <path d="M38 30l10-8M38 38l12-4" stroke="#6a665a" stroke-width="1.8" stroke-linecap="round"/>
+  ${_LEAF('M48 22c2-6 8-8 12-6-2 6-8 8-12 6z', '#8ac84a', '#3a6a1a')}
+  ${_LEAF('M50 34c4-4 10-4 12-1-4 4-9 4-12 1z', '#7ab83a', '#3a6a1a')}
+  <path d="M24 22v34" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>` },
+musgo_carvalho: { n: 'Musgo de carvalho', f: 'amadeirado', s: `
+  <path d="M6 50c4-4 10-6 16-4 6-6 14-6 20-2 6-3 12-2 16 2v10H6z" fill="#7a5a3a" stroke="#3e2410" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="#8aa87a" stroke="#3a5a2e" stroke-width="1.2" stroke-linejoin="round">
+  <path d="M14 46c-4-6-2-14 4-16 2 4 0 8-1 10 3-4 7-6 10-4-2 5-7 9-13 10z"/><path d="M30 42c-3-8 1-16 8-18 1 4-1 8-3 10 4-3 9-3 11 0-3 5-9 8-16 8z"/><path d="M46 46c0-6 4-11 9-11 0 4-2 6-4 7 3 0 6 1 7 3-4 3-8 3-12 1z"/></g>
+  <g fill="none" stroke="#c4d8b4" stroke-width="1.1" stroke-linecap="round"><path d="M18 36c1 3 0 6-2 8M36 30c0 4-1 8-4 11M54 38c-1 3-3 5-5 6"/></g>` },
+cashmere_wood: { n: 'Madeira de cashmere / Cashmeran', f: 'amadeirado', s: `
+  <path d="M10 44l6-18h36l-6 18z" fill="#c8a07a" stroke="#5a3a1e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M10 44h36v8H10zM46 44l6-18v8l-6 18z" fill="#a07a54" stroke="#5a3a1e" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#a8825a" stroke-width="1.1"><path d="M18 30h26M16 36h26"/></g>
+  <path d="M20 26c-4-2-4-8 1-9 1-4 6-5 9-2 3-3 8-2 9 2 5 0 6 6 2 9z" fill="#f2ece6" stroke="#9a8a7a" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M24 22c2 1 5 1 7 0M33 21c2 1 4 1 6 0" fill="none" stroke="#c8b8a8" stroke-width="1.1" stroke-linecap="round"/>` },
+bambu: { n: 'Bambu', f: 'verde', s: `
+  <g stroke="#3a6a1a" stroke-width="1.5">
+  <rect x="18" y="6" width="9" height="54" rx="3" fill="#8ac84a"/><rect x="34" y="12" width="9" height="48" rx="3" fill="#7ab83a"/></g>
+  <g stroke="#3a6a1a" stroke-width="2" stroke-linecap="round"><path d="M17 22h11M17 40h11M33 28h11M33 46h11"/></g>
+  <path d="M21 9v10M21 25v13M37 15v11" stroke="#c4e8a0" stroke-width="1.6" stroke-linecap="round"/>
+  ${_LEAF('M43 28c4-6 11-8 16-6-4 6-11 8-16 6z', '#6ab83a', '#2a5a14', 'M45 27c4-2 8-3 12-4')}
+  ${_LEAF('M18 40c-5-5-12-5-15-2 4 5 11 5 15 2z', '#5aa830', '#2a5a14')}` },
+carvalho: { n: 'Carvalho', f: 'amadeirado', s: `
+  <path d="M30 6c-3 3-6 2-7 5 0 3 3 4 1 6-3 1-6 0-7 3 0 3 4 4 3 7-2 2-6 1-6 4 1 3 5 3 6 6l9 12 9-12c1-3 5-3 6-6 0-3-4-2-6-4-1-3 3-4 3-7-1-3-4-2-7-3-2-2 1-3 1-6-1-3-4-2-7-5z" fill="#6a9a3a" stroke="#2a4a14" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M30 8v40M30 18l-6-3M30 18l6-3M30 28l-8-3M30 28l8-3M30 37l-7-3M30 37l7-3" fill="none" stroke="#2a4a14" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M44 46c0-4 3-6 6-6s6 2 6 6z" fill="#7a5a2a" stroke="#3e2410" stroke-width="1.3"/>
+  <path d="M45 46c0 6 2 10 5 10s5-4 5-10z" fill="#b8843a" stroke="#3e2410" stroke-width="1.3"/>
+  <path d="M50 40v-3" stroke="#3e2410" stroke-width="1.4" stroke-linecap="round"/>` },
+
+// ─── Resinas ───
+opopanax: { n: 'Opopanax', f: 'resinoso', s: `${_RESIN(['#c8822a', '#d8962e', '#b8721e'], '#5a3008')}
+  <path d="M44 22c-3-3 3-5 0-9M50 26c-2-2 2-4 0-7" fill="none" stroke="#a8a0b0" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>` },
+elemi: { n: 'Elemi', f: 'resinoso', s: `${_RESIN(['#f4f0d0', '#ece6c0', '#f8f4dc'], '#8a8450')}
+  <circle cx="48" cy="20" r="8" fill="#f6e04a" stroke="#806a08" stroke-width="1.4"/><circle cx="48" cy="20" r="5.6" fill="#fbf0a0"/>
+  <g stroke="#f6e04a" stroke-width="1"><path d="M48 20v-5.6M48 20l4 4M48 20l-4 4M48 20h5.6M48 20h-5.6"/></g>` },
+
+// ─── Gourmand ───
+chocolate: { n: 'Chocolate', f: 'gourmand', s: `
+  <path d="M12 14h40v32l-6 6-6-6-6 8-6-6-6 6-4-4H12z" fill="#5a2e18" stroke="#24100a" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="#6e3a20" stroke="#24100a" stroke-width="1.2">${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${15 + c * 12.4}" y="${17 + r * 9.5}" width="10" height="7.5" rx="1.2"/>`).join('')).join('')}</g>
+  <g fill="#9a5a3a" opacity=".6">${[0, 1, 2].map(c => `<rect x="${16 + c * 12.4}" y="18" width="8" height="1.6" rx=".8"/>`).join('')}</g>` },
+amendoa: { n: 'Amêndoa', f: 'gourmand', s: `
+  <g stroke="#5a3418" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M20 54c-8-4-10-16-4-28 4-8 10-14 14-14-2 6 2 18 0 28-2 8-5 14-10 14z" fill="#b8784a"/>
+  <path d="M42 56c-6-2-10-12-8-24 2-8 6-14 10-16 2 6 6 14 6 24 0 10-3 16-8 16z" fill="#c8885a"/></g>
+  <g fill="none" stroke="#8a5430" stroke-width="1" stroke-linecap="round"><path d="M18 46c2-6 4-14 8-22M22 50c2-6 3-12 6-20M40 50c1-6 2-14 4-22M44 52c1-6 2-12 3-18"/></g>
+  ${_HL(22, 30, 2, 5, 20)}` },
+coco: { n: 'Coco', f: 'gourmand', s: `
+  <path d="M8 34c0 13 11 22 24 22s24-9 24-22z" fill="#7a4a24" stroke="#3a1e0a" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#5a3418" stroke-width="1" stroke-linecap="round"><path d="M14 40l4 3M22 46l3 3M34 49l3-1M44 44l3-3M50 38l2-2"/></g>
+  <ellipse cx="32" cy="34" rx="24" ry="6" fill="#fffaf0" stroke="#3a1e0a" stroke-width="1.6"/>
+  <ellipse cx="32" cy="34" rx="19" ry="4" fill="#f4ece0"/>
+  <path d="M40 22c3-7 10-11 16-9-2 6-9 10-16 9z" fill="#fffaf0" stroke="#3a1e0a" stroke-width="1.4"/>
+  <path d="M38 24l2-2" stroke="#3a1e0a" stroke-width="1.2"/>` },
+leite: { n: 'Leite / Notas lácteas', f: 'gourmand', s: `
+  <path d="M22 8h20v6l4 8v32c0 3-2 5-5 5H23c-3 0-5-2-5-5V22l4-8z" fill="#f4f8fc" stroke="#7a8a9a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M18 30h28v24c0 3-2 5-5 5H23c-3 0-5-2-5-5z" fill="#ffffff" stroke="#7a8a9a" stroke-width="1.6"/>
+  <path d="M18 30c4 3 8 3 12 0s9-3 16 0" fill="none" stroke="#c8d8e8" stroke-width="1.6"/>
+  <rect x="21" y="5" width="22" height="5" rx="1.6" fill="#5aa0e0" stroke="#2a5a8a" stroke-width="1.3"/>
+  <path d="M22 34v18" stroke="#e0ecf6" stroke-width="2.4" stroke-linecap="round"/>` },
+rum: { n: 'Rum', f: 'gourmand', s: `
+  <path d="M26 4h12v10c6 3 8 8 8 14v26c0 3-2 6-6 6H24c-4 0-6-3-6-6V28c0-6 2-11 8-14z" fill="#8a3a12" stroke="#3a1206" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M38 16c5 3 6 8 6 12v24c0 2-1 4-3 4" fill="none" stroke="#5a1e08" stroke-width="3" opacity=".6"/>
+  <rect x="25" y="2" width="14" height="5" rx="1.4" fill="#2a1a10" stroke="#120804" stroke-width="1.2"/>
+  <rect x="20" y="30" width="24" height="16" rx="2" fill="#f2e4c4" stroke="#7a5a2a" stroke-width="1.3"/>
+  <path d="M25 36h14M27 40h10" stroke="#8a3a12" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M22 20c1-3 3-5 5-6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>` },
+conhaque: { n: 'Conhaque / Whisky', f: 'gourmand', s: `
+  <path d="M16 18c0 14 6 24 16 24s16-10 16-24z" fill="#eef4f8" fill-opacity=".25" stroke="#8a9aa8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M17 28c2 8 7 13 15 13s13-5 15-13c-4 2-9 3-15 3s-11-1-15-3z" fill="#c8761a" stroke="#6a3a08" stroke-width="1.3"/>
+  <path d="M32 42v12M22 58h20" stroke="#8a9aa8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M20 22c1 6 3 10 6 13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>
+  <path d="M22 31c4 1 8 2 13 1" fill="none" stroke="#f2b25a" stroke-width="1.4" stroke-linecap="round"/>` },
+avela: { n: 'Avelã / Praliné', f: 'gourmand', s: `
+  <path d="M32 14c-12 0-20 10-20 22 0 12 9 20 20 20s20-8 20-20c0-12-8-22-20-22z" fill="#a8683a" stroke="#4a2410" stroke-width="1.6"/>
+  <path d="M14 30c4-4 10-6 18-6s14 2 18 6c-2-10-9-16-18-16s-16 6-18 16z" fill="#d8b48a" stroke="#4a2410" stroke-width="1.4"/>
+  <g fill="none" stroke="#7a441e" stroke-width="1.1" stroke-linecap="round"><path d="M22 36c1 6 4 11 8 14M42 36c-1 6-4 11-8 14"/></g>
+  <g fill="#b8946a"><circle cx="24" cy="20" r=".9"/><circle cx="32" cy="18" r=".9"/><circle cx="40" cy="20" r=".9"/></g>
+  ${_HL(22, 40, 3, 1.6, -60)}` },
+marshmallow: { n: 'Marshmallow', f: 'gourmand', s: `
+  <g stroke="#a87a8a" stroke-width="1.5">
+  <rect x="8" y="30" width="22" height="22" rx="8" fill="#fbe0ea"/><rect x="34" y="34" width="22" height="20" rx="8" fill="#fffaf8"/><rect x="20" y="12" width="22" height="20" rx="8" fill="#fffaf8"/></g>
+  <g fill="#fff" opacity=".8"><rect x="12" y="33" width="10" height="3" rx="1.5"/><rect x="24" y="15" width="10" height="3" rx="1.5"/><rect x="38" y="37" width="10" height="3" rx="1.5"/></g>
+  <path d="M30 34c2-1 3-1 4 0" stroke="#a87a8a" stroke-width="1.2" fill="none"/>` },
+acucar: { n: 'Açúcar / Notas doces', f: 'gourmand', s: `
+  <g stroke="#8a8a9a" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M10 40l12-5 12 5v14l-12 5-12-5z" fill="#ffffff"/><path d="M10 40l12 5 12-5" fill="none"/><path d="M22 45v14" fill="none"/>
+  <path d="M30 26l12-5 12 5v14l-12 5-12-5z" fill="#fbfbff"/><path d="M30 26l12 5 12-5M42 31v14" fill="none"/></g>
+  <g fill="#e0e0ec"><path d="M22 45l12-5v14l-12 5z"/><path d="M42 31l12-5v14l-12 5z"/></g>
+  <g fill="#c8c8d8"><circle cx="16" cy="46" r=".8"/><circle cx="18" cy="51" r=".8"/><circle cx="36" cy="32" r=".8"/><circle cx="38" cy="37" r=".8"/></g>
+  <g fill="#fff" stroke="#b8b8c8" stroke-width=".8"><path d="M48 12l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/></g>` },
+
+// ─── Frutas ───
+pera: { n: 'Pera', f: 'frutado', s: `
+  <path d="M32 14c-5 0-7 5-7 10 0 4-2 6-6 11-4 6-3 15 3 19 6 4 14 4 20 0 6-4 7-13 3-19-4-5-6-7-6-11 0-5-2-10-7-10z" fill="#c8d84a" stroke="#5a6a12" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M40 30c6 6 7 16 0 22 9-2 11-14 0-22z" fill="#a8b832" opacity=".8"/>
+  <path d="M32 14c0-4 1-7 3-9" fill="none" stroke="#5a3a1a" stroke-width="2.2" stroke-linecap="round"/>
+  ${_LEAF('M35 9c4-4 10-4 13-1-4 4-10 4-13 1z', '#5aa340', '#2a5a1c')}
+  <g fill="#e8a83a" opacity=".5"><circle cx="24" cy="42" r="4"/></g>
+  ${_HL(26, 30, 2.4, 5, 15)}` },
+pessego: { n: 'Pêssego', f: 'frutado', s: `
+  <path d="M32 18c-10-4-20 2-21 14-1 12 9 22 21 22s22-10 21-22c-1-12-11-18-21-14z" fill="#f8a46a" stroke="#8a3a14" stroke-width="1.6"/>
+  <path d="M40 18c8 4 12 12 10 22-2 6-6 10-12 12 12-2 18-14 14-24-2-6-6-9-12-10z" fill="#e8604a" opacity=".75"/>
+  <path d="M32 18c-3 8-3 20 1 34" fill="none" stroke="#c8603a" stroke-width="1.8" stroke-linecap="round"/>
+  ${_LEAF('M33 17c3-7 11-10 17-7-3 7-11 9-17 7z', '#5aa340', '#2a5a1c', 'M35 16c4-2 9-4 13-5')}
+  ${_HL(20, 28, 4, 2.4)}` },
+ameixa: { n: 'Ameixa', f: 'frutado', s: `
+  ${_FR(32, 37, 18, 17, '#6a2a7a', '#4a1a58', '#2a0a3a')}
+  <path d="M30 21c-2 10-2 22 2 32" fill="none" stroke="#4a1a58" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M32 20c0-4 1-7 4-9" fill="none" stroke="#5a3a1a" stroke-width="2.2" stroke-linecap="round"/>
+  ${_LEAF('M36 12c4-4 11-4 14-1-4 4-11 4-14 1z', '#5aa340', '#2a5a1c')}
+  <path d="M18 30c2-5 6-8 10-9" fill="none" stroke="#c8a8e0" stroke-width="2" stroke-linecap="round" opacity=".7"/>` },
+cereja: { n: 'Cereja', f: 'frutado', s: `
+  <path d="M38 6c-6 8-14 22-16 34M38 6c2 10 4 24 10 36" fill="none" stroke="#5a6a2a" stroke-width="2" stroke-linecap="round"/>
+  ${_LEAF('M38 6c4-4 11-4 14 0-4 4-11 4-14 0z', '#5aa340', '#2a5a1c', 'M40 6h10')}
+  <circle cx="21" cy="47" r="11" fill="#c8102e" stroke="#5a0410" stroke-width="1.6"/><circle cx="47" cy="48" r="10.5" fill="#b00a28" stroke="#5a0410" stroke-width="1.6"/>
+  <path d="M27 40c4 5 3 12-3 16 7-1 10-10 3-16zM52 41c4 5 3 12-3 16 7-1 10-10 3-16z" fill="#8a0018" opacity=".7"/>
+  ${_HL(16, 42, 3.4, 2)}${_HL(42, 43, 3.2, 1.8)}` },
+framboesa: { n: 'Framboesa', f: 'frutado', s: `
+  <g fill="#4f9a3a" stroke="#1f4a14" stroke-width="1.2" stroke-linejoin="round">${[0, 72, 144, 216, 288].map(a => `<path d="M32 18l-3-8 3 2 3-2z" transform="rotate(${a} 32 18)"/>`).join('')}</g>
+  <g stroke="#7a0a2a" stroke-width="1.1">${[[24, 26], [32, 24], [40, 26], [20, 34], [28, 32], [36, 32], [44, 34], [22, 42], [30, 40], [38, 40], [42, 44], [26, 48], [34, 48], [30, 54], [38, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#e0285a"/>`).join('')}</g>
+  <g fill="#f8a0b8" opacity=".8">${[[24, 26], [32, 24], [40, 26], [20, 34], [28, 32], [36, 32], [44, 34], [22, 42], [30, 40], [38, 40], [26, 48], [34, 48]].map(([x, y]) => `<circle cx="${x - 1.6}" cy="${y - 1.6}" r="1.2"/>`).join('')}</g>` },
+morango: { n: 'Morango', f: 'frutado', s: `
+  <path d="M32 18c-12 0-20 6-20 14 0 12 10 22 20 26 10-4 20-14 20-26 0-8-8-14-20-14z" fill="#e8283a" stroke="#6a0410" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M42 22c8 4 9 14 2 26 10-6 12-20-2-26z" fill="#b80a24" opacity=".7"/>
+  <g fill="#4f9a3a" stroke="#1f4a14" stroke-width="1.2" stroke-linejoin="round"><path d="M32 22l-14-4 8-2-6-6 10 4 2-8 2 8 10-4-6 6 8 2z"/></g>
+  <g fill="#f8e070">${[[22, 30], [30, 30], [38, 30], [44, 34], [18, 36], [26, 38], [34, 38], [42, 42], [22, 44], [30, 46], [38, 48], [30, 54], [26, 52]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1" ry="1.5"/>`).join('')}</g>
+  ${_HL(20, 32, 2.4, 1.4)}` },
+cassis: { n: 'Groselha preta (cassis)', f: 'frutado', s: `
+  ${_STEM('M10 10c10 4 18 12 22 22M32 32c4-4 10-6 16-6M32 32c-2 6-2 12 0 18', '#5a6a2a', 1.8)}
+  ${_LEAF('M10 10c-2-6 2-10 8-8 0 6-4 9-8 8z', '#4f9a3a', '#1f4a14')}
+  <g stroke="#14081e" stroke-width="1.3">${[[18, 20], [25, 27], [32, 34], [44, 26], [50, 30], [27, 44], [32, 52], [38, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#3a1a4a"/>`).join('')}</g>
+  <g fill="#a888c8" opacity=".6">${[[18, 20], [25, 27], [32, 34], [44, 26], [50, 30], [27, 44], [32, 52], [38, 42]].map(([x, y]) => `<circle cx="${x - 2}" cy="${y - 2}" r="1.4"/>`).join('')}</g>` },
+manga: { n: 'Manga', f: 'frutado', s: `
+  <path d="M20 14c-10 6-12 22-4 34 8 12 24 14 34 6 8-6 6-18-2-24-6-4-10-8-12-12-4-6-10-8-16-4z" fill="#f4b02a" stroke="#7a4a08" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M20 14c-10 6-12 22-4 34 2 3 5 5 8 7-8-10-8-26-4-41z" fill="#8ab83a" opacity=".85"/>
+  <path d="M42 32c6 6 8 14 4 20 8-4 8-14-4-20z" fill="#e8601a" opacity=".7"/>
+  <path d="M24 12c0-4 2-6 4-7" fill="none" stroke="#5a3a1a" stroke-width="2.2" stroke-linecap="round"/>
+  ${_LEAF('M28 6c5-3 12-2 15 2-5 3-11 2-15-2z', '#4f9a3a', '#1f4a14')}
+  ${_HL(30, 24, 4, 2.2, 30)}` },
+figo: { n: 'Figo', f: 'frutado', s: `
+  <path d="M20 10c-2 6-12 12-12 26 0 10 6 18 14 18s12-8 12-18c0-14-10-20-12-26z" fill="#6a3a6a" stroke="#2e0e2e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M20 10c0-3 1-5 3-6" fill="none" stroke="#5a6a2a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M42 18c-2 6-10 12-10 22 0 9 5 16 12 16s12-7 12-16c0-10-8-16-10-22z" fill="#7a4a7a" stroke="#2e0e2e" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M44 24c-1 5-7 10-7 17 0 6 3 11 7 11s7-5 7-11c0-7-6-12-7-17z" fill="#e85a6a"/>
+  <g fill="#f8e0a0">${[[42, 36], [46, 36], [40, 42], [44, 42], [48, 42], [42, 48], [46, 48]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.4"/>`).join('')}</g>
+  <path d="M44 25c1 4 0 9-2 13" fill="none" stroke="#fbd0d4" stroke-width="1.2" stroke-linecap="round"/>
+  ${_HL(15, 30, 2.4, 4.4, 10)}` },
+maracuja: { n: 'Maracujá', f: 'frutado', s: `
+  <circle cx="32" cy="34" r="22" fill="#6a2a5a" stroke="#2a0a22" stroke-width="1.6"/>
+  <circle cx="32" cy="34" r="18" fill="#f8f0d8"/><circle cx="32" cy="34" r="15.5" fill="#f6c21a"/>
+  <g fill="#2a1a0a">${[[26, 28], [34, 26], [40, 32], [38, 40], [30, 42], [24, 36], [32, 34], [28, 33], [36, 35]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.5" ry="2"/>`).join('')}</g>
+  <g fill="#fbe48a" opacity=".8">${[[24, 30], [38, 28], [42, 38], [26, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>` },
+
+// ─── Aquáticos ───
+sal_marinho: { n: 'Sal marinho', f: 'aquatico', s: `
+  <path d="M8 54c4-10 14-16 24-16s20 6 24 16z" fill="#eef4f8" stroke="#6a8aa0" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="#ffffff" stroke="#7a9ab0" stroke-width="1.1" stroke-linejoin="round">${[[24, 46], [32, 42], [40, 46], [30, 50], [18, 50], [44, 51]].map(([x, y]) => `<path d="M${x - 3} ${y}l3-3 3 3-3 3z"/>`).join('')}</g>
+  <path d="M10 22c6-6 12-6 17 0s11 6 17 0 9-4 12-2" fill="none" stroke="#3a8fd0" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M14 30c5-4 10-4 14 0s9 4 14 0" fill="none" stroke="#7cc4f0" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#cfeaff" stroke="#3a6a9a" stroke-width=".9"><path d="M50 8l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>` },
+ozonio: { n: 'Notas ozônicas / Ar', f: 'aquatico', s: `
+  <g fill="none" stroke-linecap="round"><path d="M8 24h30c6 0 8-8 2-9-4-1-6 3-4 5" stroke="#7cc4f0" stroke-width="2.6"/><path d="M8 34h40c7 0 9 9 2 10-5 1-7-4-5-6" stroke="#a8d8f4" stroke-width="2.6"/><path d="M14 44h22c5 0 6 6 1 7-3 0-5-2-4-4" stroke="#5aaae0" stroke-width="2.4"/></g>
+  <g fill="#e6f4ff" stroke="#5a8ab0" stroke-width="1"><path d="M50 14l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4zM20 10l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/></g>` },
+algas: { n: 'Algas marinhas', f: 'aquatico', s: `
+  <path d="M6 58h52" stroke="#c8b88a" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#1f5a3a" stroke-width="1.4" stroke-linejoin="round">
+  <path d="M18 58c-4-8 4-12 0-20s4-12 0-20c6 4 8 12 4 20s4 12 0 20z" fill="#3a8a5a"/>
+  <path d="M34 58c-3-10 5-14 2-24s3-14 0-22c6 6 7 14 4 22s5 14 0 24z" fill="#4a9a4a"/>
+  <path d="M48 58c-3-6 3-10 0-16s2-8 0-12c5 3 6 9 3 14s4 8 1 14z" fill="#2f7a4a"/></g>
+  <g fill="#cfeaff" stroke="#3a6a9a" stroke-width=".9"><circle cx="28" cy="16" r="2"/><circle cx="26" cy="9" r="1.4"/><circle cx="44" cy="22" r="1.6"/></g>` },
+
+// ─── Outros ───
+aldeidos: { n: 'Aldeídos', f: 'molecula', s: `
+  <path d="M22 8h20l-2 22c-1 5-4 8-8 8s-7-3-8-8z" fill="#f8f0c8" fill-opacity=".5" stroke="#a89a6a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M23 16h18l-1 13c-1 4-4 7-8 7s-7-3-8-7z" fill="#f6e08a"/>
+  <path d="M32 38v14M24 56h16" stroke="#a89a6a" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#c8b46a" stroke-width=".8"><circle cx="29" cy="28" r="1.4"/><circle cx="34" cy="22" r="1.2"/><circle cx="31" cy="19" r="1"/><circle cx="35" cy="30" r="1"/></g>
+  <g fill="#fffbe0" stroke="#b8a050" stroke-width="1"><path d="M50 12l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6zM12 22l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2zM50 36l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/></g>` },
+camurca: { n: 'Camurça', f: 'couro', s: `
+  <path d="M10 18c8-4 36-4 44 0 2 10 2 24 0 32-8 4-36 4-44 0-2-8-2-22 0-32z" fill="#c8946a" stroke="#5a3418" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M10 18c8-4 36-4 44 0l-6 8c-6-2-26-2-32 0z" fill="#d8a87e"/>
+  <g fill="none" stroke="#a8744a" stroke-width="1.2" stroke-linecap="round" opacity=".9"><path d="M16 32c6 2 12 2 18 0M22 40c6 2 14 2 20 0M18 46c4 1 8 1 12 0M38 30c4 1 8 1 10 0"/></g>
+  <path d="M14 22c10-2 26-2 36 0" fill="none" stroke="#f2d0b0" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>` },
+atalcado: { n: 'Atalcado / Pó', f: 'almiscarado', s: `
+  <ellipse cx="30" cy="42" rx="20" ry="8" fill="#f4e0ea" stroke="#9a7a8a" stroke-width="1.6"/>
+  <path d="M10 42c0-10 9-16 20-16s20 6 20 16c-4 4-12 6-20 6s-16-2-20-6z" fill="#fbeef4" stroke="#9a7a8a" stroke-width="1.6"/>
+  <path d="M24 26c0-4 3-6 6-6s6 2 6 6" fill="none" stroke="#c8a0b4" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#ffffff" opacity=".9">${[[46, 18, 3], [52, 26, 2.4], [40, 12, 2], [54, 14, 1.6], [48, 30, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+  <g fill="none" stroke="#d8c0cc" stroke-width="1"><circle cx="46" cy="18" r="3"/><circle cx="52" cy="26" r="2.4"/></g>
+  <path d="M16 38c4-4 10-6 16-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>` },
+});
+
 // Família → ícone de reserva (para notas sem desenho próprio)
 const NOTE_FAMILY_FALLBACK = {
   citrico: 'limao', floral: 'rosa', aromatico: 'lavanda', especiado: 'canela', amadeirado: 'sandalo',
