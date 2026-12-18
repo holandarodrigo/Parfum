@@ -1181,6 +1181,22 @@ body::-webkit-scrollbar { display:none; }
 .tp-tab.on{background:#7c6af7!important;border-color:#b3a8ff!important;color:#fff!important;box-shadow:0 0 14px rgba(124,106,247,.55)}
 .tp-tab.on b{color:#fff3c4}
 .shelf-mode button.on{background:#c9b27a!important;border-color:#f2e2b8!important;color:#15110a!important;font-weight:700;box-shadow:0 0 12px rgba(201,178,122,.45)}
+
+/* v3: abas arredondadas grandes; demais compactas e uniformes */
+.tp-tab{border-radius:10px!important}
+.tp-chip,.shelf-mode button,.fbtn2{border-radius:5px!important}
+.tp-chip{height:28px;box-sizing:border-box;padding:0 9px;font-size:11px;gap:4px;min-width:0}
+.tp-chip b{font-size:10px}
+.tp-chip svg{width:15px;height:15px}
+.tp-chip .tp-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:left}
+.shelf-mode button{height:28px;padding:0 10px;font-size:11px}
+.tp-panel{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tp-panel-notas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tp-panel .tp-chip{width:100%}
+.tp-panel .tp-empty{grid-column:1/-1}
+.tp-tabs{padding-top:14px!important}
+.tp-tabs + .tp-row{padding-top:12px}
+.tp-sum{padding-top:14px!important}
 </style>
 </head>
 <body>
@@ -2214,11 +2230,11 @@ function renderDashboard() {
   const cntBy = (fn) => { const o = {}; lists.estoque.forEach(it => { const k = fn(it); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
   const famCnt = cntBy(it => it.cat), nuCnt = cntBy(it => it.cat2);
   let panel = '';
-  if (topTab === 'fam') panel = Object.entries(CAT).map(([k, v]) => `<button class="tp-chip ${filterCats.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleCatFilter('${k}')" ${famCnt[k] ? '' : 'data-zero'}>${v.emoji || ''} ${_esc(v.label)} <b>${famCnt[k] || 0}</b></button>`).join('');
-  if (topTab === 'nu') panel = Object.entries(NUANCE).map(([k, v]) => `<button class="tp-chip ${filterNu.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleNuFilter('${k}')" ${nuCnt[k] ? '' : 'data-zero'}>${_esc(v.label)} <b>${nuCnt[k] || 0}</b></button>`).join('');
-  if (topTab === 'notas') panel = notes.length ? notes.slice(0, 40).map(x => `<button class="tp-chip ${filterNotes.has(x.n) ? 'on' : ''}" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(x.n))})">${noteIconSvg(x.n, 18)} ${_esc(x.n)} <b>${x.c}</b></button>`).join('') : '<div class="tp-empty">As notas aparecem aqui conforme você cola as pirâmides da Fragrantica.</div>';
+  if (topTab === 'fam') panel = Object.entries(CAT).map(([k, v]) => `<button class="tp-chip ${filterCats.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleCatFilter('${k}')" ${famCnt[k] ? '' : 'data-zero'}>${v.emoji || ''}<span class="tp-l">${_esc(v.label)}</span><b>${famCnt[k] || 0}</b></button>`).join('');
+  if (topTab === 'nu') panel = Object.entries(NUANCE).map(([k, v]) => `<button class="tp-chip ${filterNu.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleNuFilter('${k}')" ${nuCnt[k] ? '' : 'data-zero'}><span class="tp-l">${_esc(v.label)}</span><b>${nuCnt[k] || 0}</b></button>`).join('');
+  if (topTab === 'notas') panel = notes.length ? notes.slice(0, 40).map(x => `<button class="tp-chip ${filterNotes.has(x.n) ? 'on' : ''}" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(x.n))})">${noteIconSvg(x.n, 18)}<span class="tp-l">${_esc(x.n)}</span><b>${x.c}</b></button>`).join('') : '<div class="tp-empty">As notas aparecem aqui conforme você cola as pirâmides da Fragrantica.</div>';
   const tab = (id, lbl, n) => `<button class="tp-tab ${topTab === id ? 'on' : ''}" onclick="setTopTab('${id}')">${lbl}${n ? ` <b>${n}</b>` : ''}</button>`;
-  const tabs = `<div class="tp-tabs">${tab('fam', 'Família', filterCats.size)}${tab('nu', 'Nuance', filterNu.size)}${tab('notas', 'Notas', filterNotes.size)}</div>${panel ? `<div class="tp-row tp-panel">${panel}</div>` : ''}`;
+  const tabs = `<div class="tp-tabs">${tab('fam', 'Família', filterCats.size)}${tab('nu', 'Nuance', filterNu.size)}${tab('notas', 'Notas', filterNotes.size)}</div>${panel ? `<div class="tp-row tp-panel tp-panel-${topTab}">${panel}</div>` : ''}`;
 
   // resumo
   const lvl = arr => arr.length ? Math.round(arr.reduce((s, x) => s + qPct(x.it), 0) / arr.length) : 0;
