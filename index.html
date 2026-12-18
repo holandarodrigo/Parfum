@@ -553,6 +553,16 @@ body::-webkit-scrollbar { display:none; }
 .section-divider { height:1px; background:var(--border); margin:8px 14px 0; }
 
 /* ─── OLFACTIVE PYRAMID ─── */
+.pv2-tl { margin-top:2px; }
+.pv2-row { display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; align-items:start; padding:10px 0; border-top:1px solid rgba(255,255,255,0.06); }
+.pv2-row:first-child { border-top:none; padding-top:4px; }
+.pv2-lbl { font-size:10px; font-weight:700; letter-spacing:.14em; color:#c9b27a; padding-top:8px; }
+.pv2-lbl small { display:block; letter-spacing:0; font-weight:500; color:var(--text3); font-size:10px; margin-top:3px; }
+.pv2-notes { display:flex; flex-wrap:wrap; gap:10px 4px; border-left:1px solid rgba(201,178,122,0.28); padding-left:10px; }
+.pv2-n { width:62px; display:flex; flex-direction:column; align-items:center; text-align:center; font-size:10.5px; line-height:1.2; color:var(--text2); }
+.pv2-n svg { width:38px; height:38px; margin-bottom:4px; }
+.pv2-sub { font-size:10px; font-weight:700; letter-spacing:.14em; color:#c9b27a; margin:14px 0 8px; text-transform:uppercase; }
+.pv2-bar { height:24px; border-radius:0 10px 10px 0; font-size:12.5px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-bottom:3px; white-space:nowrap; overflow:hidden; padding:0 6px; }
 .pyramid-wrap { margin-top:4px; }
 .pyramid-loading { color:var(--text3); font-size:12px; font-style:italic; padding:8px 0; text-align:center; }
 .pyramid-error { color:#f87171; font-size:12px; padding:8px 0; text-align:center; }
@@ -1021,6 +1031,7 @@ body::-webkit-scrollbar { display:none; }
   <link rel="apple-touch-icon" sizes="512x512" href="/Parfum/icon.png">
   <link rel="icon" type="image/png" href="/Parfum/icon.png">
 
+  <script src="notas-icones.js"></script>
 </head>
 <body>
 <!-- SPLASH SCREEN -->
@@ -1258,7 +1269,7 @@ window.addEventListener('load', function() {
     </div>
   </div>
   <div class="sheet-field">
-    <label class="sheet-label">Categoria principal</label>
+    <label class="sheet-label">Família olfativa</label>
     <div class="cat-selector" id="add-cat-sel">
       <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'add-cat-sel')">💧 Fresco</div>
       <div class="cat-opt" data-val="verde" onclick="selectCat(this,'add-cat-sel')">🌿 Aromático</div>
@@ -1270,7 +1281,7 @@ window.addEventListener('load', function() {
     </div>
   </div>
   <div class="sheet-field">
-    <label class="sheet-label">Categoria secundária <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
+    <label class="sheet-label">Nuance <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
     <div class="cat-selector" id="add-cat2-sel">
       <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'add-cat2-sel')">💧 Fresco</div>
       <div class="cat-opt" data-val="verde" onclick="selectCat(this,'add-cat2-sel')">🌿 Aromático</div>
@@ -1365,7 +1376,7 @@ window.addEventListener('load', function() {
   </div>
 
   <div class="sheet-field">
-    <label class="sheet-label">Categoria principal</label>
+    <label class="sheet-label">Família olfativa</label>
     <div class="cat-selector" id="edit-cat-sel">
       <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'edit-cat-sel')">💧 Fresco</div>
       <div class="cat-opt" data-val="verde" onclick="selectCat(this,'edit-cat-sel')">🌿 Aromático</div>
@@ -1377,7 +1388,7 @@ window.addEventListener('load', function() {
     </div>
   </div>
   <div class="sheet-field">
-    <label class="sheet-label">Categoria secundária <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
+    <label class="sheet-label">Nuance <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
     <div class="cat-selector" id="edit-cat2-sel">
       <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'edit-cat2-sel')">💧 Fresco</div>
       <div class="cat-opt" data-val="verde" onclick="selectCat(this,'edit-cat2-sel')">🌿 Aromático</div>
@@ -1418,14 +1429,67 @@ window.addEventListener('load', function() {
 // ─── CATEGORIES ──────────────────────────────────────────────────────────────
 // ─── CATEGORIES ──────────────────────────────────────────────────────────────
 const CAT = {
-  fresco:     { label:'Fresco',     color:'#38bdf8', bg:'rgba(56,189,248,0.12)'  },
-  verde:      { label:'Aromático',  color:'#4ade80', bg:'rgba(74,222,128,0.12)'  },
-  amadeirado: { label:'Amadeirado', color:'#d97706', bg:'rgba(161,98,7,0.15)'    },
-  doce:       { label:'Doce',       color:'#b91c1c', bg:'rgba(185,28,28,0.12)'  },
-  especiado:  { label:'Especiado',  color:'#c084fc', bg:'rgba(168,85,247,0.12)'  },
-  especiais:  { label:'Ambarado',   color:'#f0f0f5', bg:'rgba(240,240,245,0.07)'  },
-  floral:     { label:'Frutado',    color:'#f5c842', bg:'rgba(245,200,66,0.10)'  },
+  ambar:      { label:'Âmbar',      emoji:'🟠', color:'#f08a2c', bg:'rgba(240,138,44,0.13)'  },
+  amadeirado: { label:'Amadeirado', emoji:'🪵', color:'#c08a52', bg:'rgba(192,138,82,0.15)'  },
+  aromatico:  { label:'Aromático',  emoji:'🌿', color:'#4ade80', bg:'rgba(74,222,128,0.12)'  },
+  citrico:    { label:'Cítrico',    emoji:'🍋', color:'#facc15', bg:'rgba(250,204,21,0.12)'  },
+  floral:     { label:'Floral',     emoji:'🌸', color:'#f472b6', bg:'rgba(244,114,182,0.12)' },
+  chipre:     { label:'Chipre',     emoji:'🍂', color:'#8fbf9a', bg:'rgba(143,191,154,0.13)' },
+  couro:      { label:'Couro',      emoji:'🟤', color:'#c0705a', bg:'rgba(192,112,90,0.15)'  },
 };
+// Nuance (classificação secundária) — 2ª parte do grupo olfativo da Fragrantica
+const NUANCE = {
+  especiado:{label:'Especiado',color:'#c084fc'}, aromatico:{label:'Aromático',color:'#4ade80'}, fougere:{label:'Fougère',color:'#6ee7b7'},
+  aquatico:{label:'Aquático',color:'#38bdf8'}, verde:{label:'Verde',color:'#22c55e'}, frutado:{label:'Frutado',color:'#fb7185'},
+  floral:{label:'Floral',color:'#f472b6'}, amadeirado:{label:'Amadeirado',color:'#c08a52'}, gourmand:{label:'Gourmand',color:'#f43f5e'},
+  baunilha:{label:'Baunilha',color:'#fde68a'}, almiscarado:{label:'Almiscarado',color:'#e9d5ff'}, atalcado:{label:'Atalcado',color:'#f5d0e0'},
+  citrico:{label:'Cítrico',color:'#facc15'}, ambar:{label:'Âmbar',color:'#f08a2c'}, couro:{label:'Couro',color:'#c0705a'},
+  tabaco:{label:'Tabaco',color:'#c8923e'}, chipre:{label:'Chipre',color:'#8fbf9a'}, aldeidico:{label:'Aldeídico',color:'#e2e8f0'},
+};
+function nuanceOf(k) { const n = NUANCE[k]; return n ? { label: n.label, color: n.color, bg: n.color + '1f' } : null; }
+
+// Migração única das 7 categorias antigas → família + nuance (marcadas como provisórias)
+const _OLD_FAM = { fresco:'citrico', verde:'aromatico', amadeirado:'amadeirado', doce:'ambar', especiado:'amadeirado', especiais:'ambar', floral:'floral', frutado:'floral' };
+const _OLD_NU  = { fresco:'aquatico', verde:'aromatico', amadeirado:'amadeirado', doce:'gourmand', especiado:'especiado', especiais:'ambar', floral:'frutado', frutado:'frutado' };
+const _OLD_IMPLIED = { doce:'gourmand', especiado:'especiado', floral:'frutado', frutado:'frutado', fresco:'aquatico' };
+function migrateCatV2(it) {
+  if (!it || it.catV === 2) return false;
+  const oc = it.cat || '', oc2 = it.cat2 || '';
+  it.catOld = [oc, oc2];
+  const fam = _OLD_FAM[oc] || '';
+  let nu = _OLD_NU[oc2] || _OLD_IMPLIED[oc] || '';
+  if (nu === fam) nu = (oc2 && _OLD_IMPLIED[oc] && _OLD_IMPLIED[oc] !== fam) ? _OLD_IMPLIED[oc] : '';
+  it.cat = fam; it.cat2 = nu; it.catV = 2;
+  if (fam || nu) it.classSrc = 'provisorio';
+  return true;
+}
+let _migratingCats = false;
+function _migrateAllCats() {
+  if (_migratingCats || typeof lists === 'undefined') return;
+  _migratingCats = true;
+  let any = false;
+  ['estoque','comprar','experimentar','arquivo'].forEach(k => {
+    let ch = false;
+    (lists[k] || []).forEach(it => { if (migrateCatV2(it)) ch = true; });
+    if (ch) { any = true; localStorage.setItem('parfum_' + k, JSON.stringify(lists[k])); }
+  });
+  if (any) { clearTimeout(window._syncTimer); window._syncTimer = setTimeout(() => window.syncToCloud && window.syncToCloud(), 800); }
+  _migratingCats = false;
+}
+function _catOptsHtml(dict, selId) {
+  return Object.entries(dict).map(([k, v]) => `<div class="cat-opt" data-val="${k}" onclick="selectCat(this,'${selId}')">${v.emoji ? v.emoji + ' ' : ''}${v.label}</div>`).join('');
+}
+function buildCatSelectors() {
+  [['add-cat-sel', CAT], ['edit-cat-sel', CAT], ['add-cat2-sel', NUANCE], ['edit-cat2-sel', NUANCE]].forEach(([id, d]) => {
+    const el = document.getElementById(id); if (el) el.innerHTML = _catOptsHtml(d, id);
+  });
+  if (!document.getElementById('cat-v2-style')) {
+    const st = document.createElement('style'); st.id = 'cat-v2-style';
+    const all = { ...NUANCE, ...CAT };
+    st.textContent = Object.entries(all).map(([k, v]) => `.cat-opt.sel-${k}{color:${v.color};border-color:${v.color}8c;background:${v.color}1a}`).join('\n');
+    document.head.appendChild(st);
+  }
+}
 
 
 // ─── STATE ───────────────────────────────────────────────────────────────────
@@ -1483,7 +1547,7 @@ function renderCatFilterCards() {
   Object.keys(CAT).forEach(c => counts[c] = 0);
   items.forEach(it => {
     if (it.cat  && CAT[it.cat])  counts[it.cat]++;
-    if (it.cat2 && CAT[it.cat2]) counts[it.cat2]++;
+    
   });
   const totalCount = items.length || 1;
   const hasCats = Object.values(counts).some(v => v > 0);
@@ -1493,7 +1557,7 @@ function renderCatFilterCards() {
   // compute avg qty % per cat
   const avgQty = {};
   Object.keys(CAT).forEach(c => {
-    const inCat = items.filter(it => it.cat===c || it.cat2===c);
+    const inCat = items.filter(it => it.cat===c);
     avgQty[c] = inCat.length ? Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length) : 0;
   });
 
@@ -1600,12 +1664,10 @@ const lists = {
     if (!('conc' in it)) it.conc = '';
     if (!('dn' in it)) it.dn = [];
     if (typeof it.dn === 'string') it.dn = it.dn ? [it.dn] : [];
-    // Normalize legacy category keys
-    if (it.cat  === 'frutado') it.cat  = 'floral';
-    if (it.cat2 === 'frutado') it.cat2 = 'floral';
-    const _validCats = ['fresco','verde','amadeirado','doce','especiado','especiais','floral'];
-    if (it.cat  && !_validCats.includes(it.cat))  it.cat  = '';
-    if (it.cat2 && !_validCats.includes(it.cat2)) it.cat2 = '';
+    // Categorias antigas → família + nuance (v2)
+    migrateCatV2(it);
+    if (it.cat  && !CAT[it.cat])  it.cat  = '';
+    if (it.cat2 && !NUANCE[it.cat2]) it.cat2 = '';
   });
   save(k, lists[k]);
 });
@@ -1728,7 +1790,7 @@ function passesFilter(item) {
   // cat filter: if any cats selected, item must participate in ALL selected cats
   let catOk = true;
   if (filterCats.size > 0) {
-    catOk = [...filterCats].every(c => item.cat === c || item.cat2 === c);
+    catOk = [...filterCats].some(c => item.cat === c);
   }
   const dn = Array.isArray(item.dn) ? item.dn : (item.dn ? [item.dn] : []);
   const dnOk  = filterDN==='todos' || dn.includes(filterDN);
@@ -1766,7 +1828,7 @@ function renderDashboard() {
   // category stats — cat and cat2 both count
   const catStats = {};
   Object.keys(CAT).forEach(c => {
-    const inCat = items.filter(it => it.cat===c || it.cat2===c);
+    const inCat = items.filter(it => it.cat===c);
     catStats[c] = inCat.length
       ? { avg: Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length), count: inCat.length }
       : { avg:0, count:0 };
@@ -1777,7 +1839,7 @@ function renderDashboard() {
   Object.keys(CAT).forEach(c => pieCounts[c] = 0);
   items.forEach(it => {
     if (it.cat && CAT[it.cat])   pieCounts[it.cat]  += 1;
-    if (it.cat2 && CAT[it.cat2]) pieCounts[it.cat2] += 1;
+    
   });
   const totalFrascos = Object.values(pieCounts).reduce((s,v)=>s+v, 0);
 
@@ -1834,7 +1896,7 @@ function renderDashboard() {
     // cat grid buttons (clicam o filtro)
     const avgQtyDash = {};
     catKeys.forEach(c => {
-      const inCat = items.filter(it => it.cat===c || it.cat2===c);
+      const inCat = items.filter(it => it.cat===c);
       avgQtyDash[c] = inCat.length ? Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length) : 0;
     });
     let catGridHtml = '';
@@ -1881,7 +1943,7 @@ const CFG = {
   arquivo:      { label:'Arquivo',           dot:'#3a3a52', showQty:false, emptyIcon:'📦', emptyMsg:'Nenhum perfume arquivado'   },
 };
 
-function renderAll() { renderDashboard(); ['estoque','comprar','experimentar','arquivo'].forEach(k=>renderSection(k)); }
+function renderAll() { _migrateAllCats(); renderDashboard(); ['estoque','comprar','experimentar','arquivo'].forEach(k=>renderSection(k)); }
 
 // Badge helpers
 function badgeTextColor(col) {
@@ -1987,7 +2049,7 @@ function renderSection(key) {
       const q=QTY_MAP[item.qty]||QTY_MAP[4];
       const bc=badgeClass(item.badge);
       const cat=item.cat?CAT[item.cat]:null;
-      const cat2=item.cat2?CAT[item.cat2]:null;
+      const cat2=item.cat2?nuanceOf(item.cat2):null;
       const catClass=item.cat?'cat-'+item.cat:'';
 
       // Badge text color helpers (defined outside loop for perf)
@@ -2065,7 +2127,7 @@ function renderDetailModal() {
   const q=QTY_MAP[item.qty]||QTY_MAP[4];
   const bc=badgeClass(item.badge);
   const cat=item.cat?CAT[item.cat]:null;
-  const cat2=item.cat2?CAT[item.cat2]:null;
+  const cat2=item.cat2?nuanceOf(item.cat2):null;
   const catBar=cat?`<div class="detail-cat-bar" style="background:linear-gradient(90deg,${cat.color},${cat.color}33)"></div>`:'<div class="detail-cat-bar" style="background:var(--border)"></div>';
   const catBadge=cat?`<span class="detail-cat-badge" style="color:${cat.color};background:${cat.bg}">${cat.label}</span>`:'';
   const cat2Badge=cat2?`<span class="detail-cat-badge" style="color:${cat2.color};background:${cat2.bg};opacity:0.75">${cat2.label}</span>`:'';
@@ -2155,7 +2217,7 @@ function renderDetailModal() {
           <div class="detail-original">${item.original} ${concBadge}</div>
           ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
           <div class="detail-badges">
-            ${catBadge}${cat2Badge}${dnBadge}
+            ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?'<span class="detail-cat-badge" style="color:#f5c842;background:rgba(245,200,66,0.1)" title="Classificação convertida das categorias antigas — cole a Fragrantica para a real">⚠️ provisório</span>':item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadge}
             ${item.qty===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
           </div>
         </div>
@@ -2440,7 +2502,7 @@ function confirmAdd() {
   const qtyEl=document.querySelector('.qty-opt.selected');
   const qty=qtyEl?parseInt(qtyEl.dataset.val):4;
   const badge = 'O'; // badge always O (field removed)
-  lists[activeSheetKey].push({id:uid(),original,casa,ctCasa,ctNome,ct2Casa,ct2Nome,extraCts,badge,qty,cat,cat2,conc,dn});
+  lists[activeSheetKey].push({id:uid(),original,casa,ctCasa,ctNome,ct2Casa,ct2Nome,extraCts,badge,qty,cat,cat2,catV:2,classSrc:(cat||cat2)?'manual':'',conc,dn});
   save(activeSheetKey,lists[activeSheetKey]);
   renderSection(activeSheetKey); renderDashboard(); closeSheet();
 
@@ -2543,9 +2605,12 @@ function confirmEdit() {
   const concEl2=document.querySelector('#edit-conc-sel .badge-opt.selected-gold');
   item.conc=concEl2?concEl2.dataset.val:'';
   const catEl=document.querySelector('#edit-cat-sel .cat-opt[class*="sel-"]');
+  const _prevCats=(item.cat||'')+'|'+(item.cat2||'');
   item.cat=catEl?catEl.dataset.val:'';
   const cat2El=document.querySelector('#edit-cat2-sel .cat-opt[class*="sel-"]');
   item.cat2=cat2El?cat2El.dataset.val:'';
+  item.catV=2;
+  if(((item.cat||'')+'|'+(item.cat2||''))!==_prevCats) item.classSrc=(item.cat||item.cat2)?'manual':'';
   const dnEls2 = document.querySelectorAll('#edit-dn-sel .dn-opt[class*="sel-"]');
   item.dn = Array.from(dnEls2).map(e => e.dataset.val);
 
@@ -2849,12 +2914,193 @@ function parseFragranticaNotes(text) {
   return res;
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PIRÂMIDE v2 — acordes, grupo olfativo, ícones de notas
+// ═══════════════════════════════════════════════════════════════════════════
+const _norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const _esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Acordes da Fragrantica: [chave em inglês (como no link "Buscar por acordes"), nome PT, cor, outros nomes]
+const ACCORDS = [
+  ['citrus', 'cítrico', '#f9ff52'], ['woody', 'amadeirado', '#774414'], ['sweet', 'doce', '#ee363b'],
+  ['warm spicy', 'quente especiado', '#cc3300', 'especiado quente'], ['fresh spicy', 'fresco especiado', '#83c928', 'especiado fresco'],
+  ['soft spicy', 'especiado suave', '#d07a50', 'suave especiado'], ['aromatic', 'aromático', '#37a089'], ['floral', 'floral', '#ff5f8d'],
+  ['fruity', 'frutado', '#fc4b29'], ['musky', 'almiscarado', '#e5d5f1'], ['powdery', 'atalcado', '#eed6b4'],
+  ['amber', 'âmbar', '#bc4d10'], ['leather', 'couro', '#7f3f24'], ['tobacco', 'tabaco', '#a07041'],
+  ['vanilla', 'baunilha', '#fffee4'], ['earthy', 'terroso', '#544838'], ['green', 'verde', '#0e8c1d'],
+  ['fresh', 'fresco', '#9be5ed'], ['aquatic', 'aquático', '#6ad1df'], ['marine', 'marinho', '#3dc9ce'],
+  ['ozonic', 'ozônico', '#cce6f0'], ['smoky', 'defumado', '#8e7f75', 'fumado'], ['balsamic', 'balsâmico', '#b18f4a'],
+  ['animalic', 'animálico', '#8b4513'], ['rose', 'rosa', '#fe016b'], ['white floral', 'floral branco', '#edf2fb'],
+  ['yellow floral', 'floral amarelo', '#ffe24d'], ['tuberose', 'tuberosa', '#f8d0e2'], ['iris', 'íris', '#b8a1d8'],
+  ['violet', 'violeta', '#9e5fd4'], ['lavender', 'lavanda', '#b19ee8'], ['herbal', 'herbal', '#6b8c3b', 'herbáceo'],
+  ['bitter', 'amargo', '#8a9a3a'], ['sour', 'ácido', '#c4d82a', 'azedo'], ['aldehydic', 'aldeídico', '#edf0f5'],
+  ['cacao', 'cacau', '#5b3319'], ['chocolate', 'chocolate', '#4a2410'], ['coffee', 'café', '#683b20'],
+  ['caramel', 'caramelo', '#c47a2b'], ['honey', 'mel', '#f8b801'], ['rum', 'rum', '#8b3a1a'],
+  ['whiskey', 'uísque', '#b86b19', 'whisky'], ['wine', 'vinho', '#6a0a2a'], ['champagne', 'champanhe', '#f6dc7a'],
+  ['coconut', 'coco', '#f5ebd5'], ['tropical', 'tropical', '#ffb52b'], ['cherry', 'cereja', '#a50020'],
+  ['nutty', 'amendoado', '#b5824a', 'nozes'], ['almond', 'amêndoa', '#f2d6b6'], ['lactonic', 'lactônico', '#fffbea'],
+  ['metallic', 'metálico', '#a8b4bb'], ['mineral', 'mineral', '#9aa5a8'], ['salty', 'salgado', '#e6f2f5'],
+  ['soapy', 'ensaboado', '#e8f4f8', 'sabão'], ['oud', 'oud', '#3d2a22'], ['patchouli', 'patchouli', '#6f5c38'],
+  ['cinnamon', 'canela', '#a9562b'], ['mossy', 'musgoso', '#5a7a3a'], ['cannabis', 'cannabis', '#4a7a2a', 'cânhamo'],
+  ['anis', 'anis', '#d8c8a0'], ['beeswax', 'cera de abelha', '#f0c040'], ['conifer', 'conífera', '#2f6b45'],
+  ['camphor', 'cânfora', '#d8eef0'], ['rubber', 'borracha', '#3a3a40'], ['plastic', 'plástico', '#c8d0e0'],
+  ['vinyl', 'vinil', '#b0b8c0'], ['sand', 'areia', '#e0c898'], ['alcohol', 'alcoólico', '#e8e0c8'],
+];
+const _ACC_BY = {};
+ACCORDS.forEach(([en, pt, color, alt]) => { const a = { k: en, n: pt, c: color }; [en, pt, alt].filter(Boolean).forEach(x => _ACC_BY[_norm(x)] = a); });
+function accordInfo(nameOrKey) { return _ACC_BY[_norm(nameOrKey)] || null; }
+function _accTextColor(hex) {
+  const h = (hex || '#888').replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1a1a1a' : '#ffffff';
+}
+
+// Link "Buscar por acordes": ...?citrus=100&fresh+spicy=63...
+function parseAccordsFromUrl(text) {
+  const m = /https?:\/\/\S*?\?(\S+)/i.exec(text || '');
+  if (!m) return [];
+  const out = [];
+  m[1].split(/[&#]/).forEach(pair => {
+    const [k, v] = pair.split('=');
+    if (!k || v == null) return;
+    const val = parseFloat(v); if (!isFinite(val) || val <= 0) return;
+    let key; try { key = decodeURIComponent(k.replace(/\+/g, ' ')); } catch (e) { key = k.replace(/\+/g, ' '); }
+    const info = accordInfo(key);
+    if (!info && !/^[a-z ]{2,24}$/i.test(key)) return;
+    out.push({ k: info ? info.k : key.toLowerCase(), n: info ? info.n : key.toLowerCase(), v: Math.round(Math.min(100, val)) });
+  });
+  return out.sort((a, b) => b.v - a.v).slice(0, 15);
+}
+const _ACC_DEFAULT_W = [100, 78, 70, 63, 57, 52, 48, 44, 41, 38, 35, 33];
+// Bloco "Principais Acordes" do texto copiado (sem larguras: ficam em ordem decrescente)
+function parseAccordsFromText(text) {
+  const m = /principais\s+acordes|main\s+accords/i.exec(text || '');
+  if (!m) return [];
+  const out = [];
+  for (let line of text.slice(m.index + m[0].length).split(/\n|,/)) {
+    line = line.trim(); if (!line) continue;
+    const info = accordInfo(line);
+    if (info) { if (!out.some(o => o.k === info.k)) out.push({ k: info.k, n: info.n, v: 0 }); }
+    else if (out.length) break;
+    else if (line.length > 30) break;
+    if (out.length >= 12) break;
+  }
+  out.forEach((a, i) => a.v = _ACC_DEFAULT_W[i] || 30);
+  return out;
+}
+
+// Grupo olfativo: "é um perfume Amadeirado Especiado masculino" / "is a Woody Spicy fragrance"
+const _FAM_WORDS = { ambar: ['ambar', 'oriental', 'amber'], amadeirado: ['amadeirado', 'amadeirada', 'woody'], aromatico: ['aromatico', 'aromatica', 'aromatic'], citrico: ['citrico', 'citrica', 'citrus'], floral: ['floral'], chipre: ['chipre', 'chypre'], couro: ['couro', 'leather'] };
+const _NU_WORDS = { especiado: ['especiado', 'especiada', 'spicy'], fougere: ['fougere'], aquatico: ['aquatico', 'aquatica', 'aquatic'], verde: ['verde', 'green'], frutado: ['frutado', 'frutada', 'fruity'], floral: ['floral'], amadeirado: ['amadeirado', 'amadeirada', 'woody'], gourmand: ['gourmand'], baunilha: ['baunilha', 'vanilla'], almiscarado: ['almiscarado', 'almiscarada', 'musky'], atalcado: ['atalcado', 'atalcada', 'powdery'], citrico: ['citrico', 'citrica', 'citrus'], aromatico: ['aromatico', 'aromatica', 'aromatic'], ambar: ['ambar', 'oriental', 'amber'], couro: ['couro', 'leather'], tabaco: ['tabaco', 'tobacco'], chipre: ['chipre', 'chypre'], aldeidico: ['aldeidico', 'aldehydic'] };
+function parseFragranticaGroup(text) {
+  const t = text || '';
+  const m = /(?:^|\s)(?:e|é)\s+uma?\s+(?:perfume|fragr[aâ]ncia)\s+(?:do\s+grupo\s+(?:olfativo\s+)?)?(.{3,60}?)\s+(?:masculin|feminin|compartilh|unissex|para\s)/i.exec(t)
+         || /\bis\s+an?\s+(.{3,60}?)\s+fragrance/i.exec(t);
+  if (!m) return null;
+  const words = _norm(m[1]).split(' ');
+  let fam = '', nu = '', famIdx = -1;
+  for (let i = 0; i < words.length && !fam; i++) for (const [k, ws] of Object.entries(_FAM_WORDS)) if (ws.includes(words[i])) { fam = k; famIdx = i; break; }
+  if (!fam) return null;
+  for (let i = famIdx + 1; i < words.length && !nu; i++) for (const [k, ws] of Object.entries(_NU_WORDS)) if (ws.includes(words[i]) && k !== fam) { nu = k; break; }
+  return { fam, nu, raw: m[1].trim() };
+}
+
+// ─── Ícone de cada nota ──────────────────────────────────────
+const NOTE_ALIASES = [
+  ['guaiac', 'guaiaco'], ['gaiac', 'guaiaco'], ['guaiaco', 'guaiaco'], ['agarwood', 'oud'], ['agar', 'oud'], ['ambrox', 'ambroxan'], ['ambrofix', 'ambroxan'], ['cetalox', 'ambroxan'],
+  ['vanilla', 'baunilha'], ['bergamot', 'bergamota'], ['lemon', 'limao'], ['orange', 'laranja'], ['mandarin', 'mandarina'], ['tangerine', 'mandarina'], ['clementina', 'mandarina'], ['tangerina', 'mandarina'],
+  ['grapefruit', 'toranja'], ['pomelo', 'toranja'], ['lime', 'lima'], ['citron', 'cidra'], ['orange blossom', 'neroli'], ['flor de laranjeira', 'neroli'], ['rose', 'rosa'], ['jasmine', 'jasmim'], ['sambac', 'jasmim'],
+  ['lavender', 'lavanda'], ['lavandin', 'lavanda'], ['orris', 'raiz_iris'], ['orris root', 'raiz_iris'], ['violet', 'violeta'], ['violet leaf', 'folha_violeta'], ['tuberose', 'tuberosa'], ['geranium', 'geranio'], ['peony', 'peonia'],
+  ['cinnamon', 'canela'], ['cassia', 'canela'], ['cardamom', 'cardamomo'], ['black pepper', 'pimenta_preta'], ['pimenta negra', 'pimenta_preta'], ['pepper', 'pimenta_preta'], ['pimenta', 'pimenta_preta'],
+  ['pink pepper', 'pimenta_rosa'], ['nutmeg', 'noz_moscada'], ['clove', 'cravo'], ['cloves', 'cravo'], ['ginger', 'gengibre'], ['saffron', 'acafrao'], ['star anise', 'anis'], ['anise', 'anis'],
+  ['sandalwood', 'sandalo'], ['cedar', 'cedro'], ['cedarwood', 'cedro'], ['incense', 'olibano'], ['frankincense', 'olibano'], ['incenso', 'olibano'], ['amber', 'ambar'], ['benzoin', 'benjoim'],
+  ['labdanum', 'labdano'], ['cistus', 'labdano'], ['myrrh', 'mirra'], ['tonka', 'tonka'], ['tonka bean', 'tonka'], ['coffee', 'cafe'], ['cacao', 'cacau'], ['cocoa', 'cacau'], ['honey', 'mel'], ['caramel', 'caramelo'],
+  ['musk', 'almiscar'], ['musks', 'almiscar'], ['white musk', 'almiscar_branco'], ['leather', 'couro'], ['tobacco', 'tabaco'], ['folha de tabaco', 'tabaco'], ['black tea', 'cha_preto'], ['tea', 'cha_preto'], ['cha', 'cha_preto'],
+  ['mint', 'menta'], ['hortela', 'menta'], ['peppermint', 'menta'], ['apple', 'maca'], ['green apple', 'maca_verde'], ['pineapple', 'abacaxi'], ['sea notes', 'marinho'], ['marine notes', 'marinho'],
+  ['notas aquaticas', 'marinho'], ['notas marinhas', 'marinho'], ['notas oceanicas', 'marinho'], ['aquatic notes', 'marinho'], ['ylang ylang', 'ylang'], ['muguet', 'lirio_do_vale'], ['lily of the valley', 'lirio_do_vale'],
+  ['lily', 'lirio'], ['heliotrope', 'heliotropo'], ['orchid', 'orquidea'], ['plumeria', 'frangipani'], ['cherry blossom', 'flor_cerejeira'], ['sage', 'salvia'], ['clary sage', 'salvia'], ['salvia esclareia', 'salvia'],
+  ['rosemary', 'alecrim'], ['basil', 'manjericao'], ['thyme', 'tomilho'], ['tarragon', 'estragao'], ['absinthe', 'artemisia'], ['absinto', 'artemisia'], ['wormwood', 'artemisia'], ['eucalyptus', 'eucalipto'],
+  ['juniper', 'zimbro'], ['juniper berries', 'zimbro'], ['cumin', 'cominho'], ['coriander', 'coentro'], ['pine', 'pinheiro'], ['pinho', 'pinheiro'], ['pine needles', 'pinheiro'], ['cypress', 'cipreste'],
+  ['birch', 'betula'], ['oakmoss', 'musgo_carvalho'], ['oak moss', 'musgo_carvalho'], ['musgo', 'musgo_carvalho'], ['moss', 'musgo_carvalho'], ['cashmeran', 'cashmere_wood'], ['cashmere wood', 'cashmere_wood'],
+  ['bamboo', 'bambu'], ['oak', 'carvalho'], ['opoponax', 'opopanax'], ['almond', 'amendoa'], ['coconut', 'coco'], ['milk', 'leite'], ['cognac', 'conhaque'], ['whiskey', 'conhaque'], ['whisky', 'conhaque'], ['brandy', 'conhaque'],
+  ['hazelnut', 'avela'], ['praline', 'avela'], ['pralina', 'avela'], ['sugar', 'acucar'], ['pear', 'pera'], ['peach', 'pessego'], ['plum', 'ameixa'], ['cherry', 'cereja'], ['raspberry', 'framboesa'], ['strawberry', 'morango'],
+  ['black currant', 'cassis'], ['blackcurrant', 'cassis'], ['groselha negra', 'cassis'], ['groselha', 'cassis'], ['mango', 'manga'], ['fig', 'figo'], ['fig leaf', 'folha_figo'], ['passion fruit', 'maracuja'],
+  ['sea salt', 'sal_marinho'], ['salt', 'sal_marinho'], ['sal', 'sal_marinho'], ['ozonic notes', 'ozonio'], ['notas ozonicas', 'ozonio'], ['seaweed', 'algas'], ['aldehydes', 'aldeidos'], ['suede', 'camurca'],
+  ['powdery notes', 'atalcado'], ['notas atalcadas', 'atalcado'], ['talco', 'atalcado'], ['melon', 'melao'], ['watermelon', 'melancia'], ['grape', 'uva'], ['lychee', 'lichia'], ['litchi', 'lichia'],
+  ['pomegranate', 'roma'], ['apricot', 'damasco'], ['red berries', 'frutas_vermelhas'], ['berries', 'frutas_vermelhas'], ['frutas silvestres', 'frutas_vermelhas'], ['chamomile', 'camomila'], ['carnation', 'cravo_flor'],
+  ['narcissus', 'narciso'], ['freesia', 'freesia'], ['honeysuckle', 'madressilva'], ['tiare', 'tiare'], ['grass', 'grama'], ['green notes', 'folhas_verdes'], ['notas verdes', 'folhas_verdes'], ['green tea', 'cha_verde'],
+  ['matcha', 'cha_verde'], ['galbanum', 'galbano'], ['coumarin', 'cumarina'], ['earthy notes', 'terroso'], ['notas terrosas', 'terroso'], ['smoke', 'fumaca'], ['smoky notes', 'fumaca'], ['notas defumadas', 'fumaca'],
+  ['metallic notes', 'metalico'], ['rubber', 'borracha'], ['woody notes', 'amadeirado'], ['mineral notes', 'mineral'], ['notas minerais', 'mineral'], ['liqueur', 'licor'], ['cream', 'creme'], ['whipped cream', 'creme'],
+  ['biscuit', 'biscoito'], ['cookie', 'biscoito'], ['ambergris', 'ambar_cinza'], ['castoreum', 'castoreo'], ['beeswax', 'cera_abelha'], ['papyrus', 'papiro'], ['allspice', 'pimenta_jamaica'], ['pimenta jamaica', 'pimenta_jamaica'],
+  ['rain', 'chuva'], ['petrichor', 'chuva'], ['licorice', 'alcacuz'], ['liquorice', 'alcacuz'], ['pistachio', 'pistache'], ['date', 'tamara'], ['dates', 'tamara'], ['rhubarb', 'ruibarbo'], ['champak', 'champaca'],
+  ['tobacco blossom', 'flor_tabaco'], ['white pepper', 'pimenta_branca'], ['chestnut', 'castanha'], ['walnut', 'nozes'], ['noz', 'nozes'], ['bakhour', 'bakhoor'], ['styrax', 'estoraque'], ['tolu balsam', 'balsamo_tolu'],
+  ['peru balsam', 'balsamo_tolu'], ['balsamo do peru', 'balsamo_tolu'], ['cypriol', 'cipriol'], ['nagarmotha', 'cipriol'], ['nagarmota', 'cipriol'], ['hyacinth', 'jacinto'], ['water lily', 'nenufar'], ['lirio d agua', 'nenufar'],
+  ['cotton flower', 'algodao'], ['cotton', 'algodao'], ['camellia', 'camelia'], ['hibiscus', 'hibisco'], ['blood orange', 'laranja_sanguinea'], ['blueberry', 'mirtilo'], ['guava', 'goiaba'], ['blackberry', 'amora'],
+  ['cotton candy', 'algodao_doce'], ['rice', 'arroz'], ['champagne', 'champanhe'], ['wine', 'vinho'], ['hemp', 'canhamo'], ['cannabis', 'canhamo'], ['hay', 'feno'], ['fennel', 'funcho'], ['erva doce', 'funcho'],
+  ['bay leaf', 'louro'], ['lemon verbena', 'verbena'], ['lemongrass', 'capim_limao'], ['kaffir lime', 'combava'], ['soap', 'sabao'], ['sand', 'areia'], ['chili', 'pimenta_vermelha'], ['pimenta caiena', 'pimenta_vermelha'],
+  ['truffle', 'trufa'], ['pipe tobacco', 'cachimbo'], ['carrot seeds', 'semente_cenoura'], ['angelica', 'angelica'], ['ebony', 'ebano'], ['fir', 'abeto'], ['fir balsam', 'abeto'], ['balsamo de abeto', 'abeto'],
+  ['petitgrain', 'petitgrain'], ['yuzu', 'yuzu'], ['bitter orange', 'laranja_amarga'], ['laranja amarga', 'laranja_amarga'], ['oud', 'oud'], ['iso e super', 'iso_e_super'],
+];
+const _FAMILY_KW = [
+  [/\b(madeira|madeiras|wood|woods|amadeirad)/, 'amadeirado'], [/\b(almisc|musk)/, 'almiscar'], [/\b(ambar|amber|ambarad)/, 'ambar'],
+  [/\b(resina|resins?|balsam|balsamo)/, 'olibano'], [/\b(fruta|frutas|fruit|frutad|baga|bagas|berry)/, 'frutas_vermelhas'], [/\b(especiari|spice|spices|spicy)/, 'canela'],
+  [/\b(citric|citrus|citrica)/, 'limao'], [/\b(aquatic|marin|ocean|oceanic|agua|water)/, 'marinho'], [/\b(couro|leather)/, 'couro'], [/\b(tabaco|tobacco)/, 'tabaco'],
+  [/\b(fumac|smok|defumad)/, 'fumaca'], [/\b(terra|earth|terros)/, 'terroso'], [/\b(lact|leite|milk|cream|cremos)/, 'leite'], [/\b(doce|doces|sweet|acucar|sugar|gourmand|confeit|candy)/, 'acucar'],
+  [/\b(flor|flores|floral|petala|blossom|flower|flowers)/, 'rosa'], [/\b(folha|folhas|leaf|leaves|verde|verdes|green|erva|ervas|herb|herbs|herbal)/, 'folhas_verdes'], [/\b(talc|atalcad|powder)/, 'atalcado'],
+];
+let _ICON_TERMS = null;
+function _buildIconTerms() {
+  const t = [];
+  if (typeof NOTE_ICONS === 'undefined') return t;
+  Object.entries(NOTE_ICONS).forEach(([k, v]) => { if (k === 'gota') return; v.n.split(/\/|\(|\)|,/).map(_norm).filter(x => x.length > 2).forEach(x => t.push([x, k])); });
+  NOTE_ALIASES.forEach(([a, k]) => { if (NOTE_ICONS[k]) t.push([_norm(a), k]); });
+  t.sort((a, b) => b[0].length - a[0].length);
+  return t;
+}
+const _iconCache = {};
+function noteIcon(name) {
+  const n = ' ' + _norm(name) + ' ';
+  if (_iconCache[n]) return _iconCache[n];
+  _ICON_TERMS = _ICON_TERMS || _buildIconTerms();
+  let r = null;
+  for (const [t, k] of _ICON_TERMS) if (n.includes(' ' + t + ' ')) { r = { k, exact: true }; break; }
+  if (!r) for (const [re, k] of _FAMILY_KW) if (re.test(n) && typeof NOTE_ICONS !== 'undefined' && NOTE_ICONS[k]) { r = { k, exact: false }; break; }
+  if (!r) r = { k: 'gota', exact: false };
+  return (_iconCache[n] = r);
+}
+function noteIconSvg(name, size) {
+  const ic = noteIcon(name);
+  const body = (typeof NOTE_ICONS !== 'undefined' && NOTE_ICONS[ic.k]) ? NOTE_ICONS[ic.k].s : '';
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
+
+// ─── Exibição no detalhe: linha do tempo + acordes + classificação ───────────
 function _pyrHasData(p) {
-  return p && ['topo','coracao','base','flat'].some(k => Array.isArray(p[k]) && p[k].length);
+  return p && ['topo', 'coracao', 'base', 'flat'].some(k => Array.isArray(p[k]) && p[k].length);
 }
 function fragranticaSearchUrl(item) {
   const q = `site:fragrantica.com.br ${item.original || ''} ${item.casa || ''}`.trim();
   return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+}
+function renderAccordBars(accords) {
+  if (!Array.isArray(accords) || !accords.length) return '';
+  const max = Math.max(...accords.map(a => a.v || 0)) || 100;
+  return `<div class="pv2-acc"><div class="pv2-sub">Acordes principais</div>` + accords.map(a => {
+    const info = accordInfo(a.k) || accordInfo(a.n) || { c: '#7a7a8a', n: a.n || a.k };
+    const w = Math.max(30, Math.round((a.v || 0) / max * 100));
+    return `<div class="pv2-bar" style="width:${w}%;background:${info.c};color:${_accTextColor(info.c)}">${_esc(info.n || a.n)}</div>`;
+  }).join('') + `</div>`;
+}
+function renderPyramid(p, accords) {
+  const el = document.getElementById('pyramid-content');
+  if (!el) return;
+  const row = (lbl, time, notes) => !notes || !notes.length ? '' : `
+    <div class="pv2-row"><div class="pv2-lbl">${lbl}<small>${time}</small></div>
+      <div class="pv2-notes">${notes.map(n => `<div class="pv2-n" title="${_esc(n)}">${noteIconSvg(n, 36)}<span>${_esc(n)}</span></div>`).join('')}</div></div>`;
+  p = p || {};
+  el.innerHTML = `<div class="pv2-tl">` +
+    row('TOPO', '0–15 min', p.topo) + row('CORAÇÃO', '15 min–3 h', p.coracao) + row('FUNDO', '3 h +', p.base) + row('NOTAS', 'sem pirâmide', p.flat) +
+    `</div>` + renderAccordBars(accords);
 }
 
 function loadPyramid(key, i) {
@@ -2863,69 +3109,124 @@ function loadPyramid(key, i) {
   if (!el || !item) return;
   const btn = 'padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
   const search = `<a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">🔎 Fragrantica</a>`;
-  if (_pyrHasData(item.pyramid)) {
-    renderPyramid(item.pyramid);
-    const p = item.pyramid;
-    const badge = p.src === 'fragrantica' ? '✓ Fragrantica' : '✏️ Manual';
+  const hasP = _pyrHasData(item.pyramid), hasA = Array.isArray(item.accords) && item.accords.length;
+  if (hasP || hasA) {
+    renderPyramid(item.pyramid, item.accords);
+    const p = item.pyramid || {};
+    const src = p.src || item.accordsSrc || 'manual';
+    const badge = src === 'fragrantica' ? '✓ Fragrantica' : '✏️ Manual';
     el.insertAdjacentHTML('beforeend', `
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px">
-        <span style="font-size:10px;font-weight:700;color:${p.src === 'fragrantica' ? '#4ade80' : 'var(--text3)'};margin-right:auto">${badge}${p.at ? ' · ' + p.at.split('-').reverse().join('/') : ''}</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px">
+        <span style="font-size:10px;font-weight:700;color:${src === 'fragrantica' ? '#4ade80' : 'var(--text3)'};margin-right:auto">${badge}${p.at ? ' · ' + p.at.split('-').reverse().join('/') : ''}</span>
         ${search}
         <button onclick="openPyramidEditor('${key}',${i})" style="${btn}background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--text2)">✏️ Editar</button>
       </div>`);
   } else {
     el.innerHTML = `
-      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Sem pirâmide ainda. Abra o perfume na Fragrantica, copie as notas e cole aqui.</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Sem pirâmide ainda. Abra o perfume na Fragrantica, copie as notas (e o link "Buscar por acordes") e cole aqui.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         ${search}
-        <button onclick="openPyramidEditor('${key}',${i},true)" style="${btn}background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:#4ade80">📋 Colar notas</button>
+        <button onclick="openPyramidEditor('${key}',${i},true)" style="${btn}background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:#4ade80">📋 Colar da Fragrantica</button>
       </div>`;
   }
 }
 
-// ─── Editor: colar da Fragrantica / editar à mão ─────────────
+// ─── Editor: colar texto/link da Fragrantica ou editar à mão ────────────────
 let _pyrEdit = null;
+function _pyrOv(id) {
+  let ov = document.getElementById(id);
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = id;
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 60px';
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
 function openPyramidEditor(key, i, autoPaste) {
   const item = lists[key]?.[i];
   if (!item) return;
-  _pyrEdit = { key, i, src: item.pyramid?.src || 'manual' };
-  let ov = document.getElementById('pyr-editor');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'pyr-editor';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 40px';
-    ov.onclick = e => { if (e.target === ov) closePyramidEditor(); };
-    document.body.appendChild(ov);
-  }
+  const fromFrag = item.classSrc === 'fragrantica';
+  _pyrEdit = { key, i, src: item.pyramid?.src || 'manual', accords: (item.accords || []).map(a => ({ ...a })), accSrc: item.accordsSrc || 'manual', groupSrc: fromFrag ? 'fragrantica' : 'manual' };
+  const ov = _pyrOv('pyr-editor');
+  ov.onclick = e => { if (e.target === ov) closePyramidEditor(); };
   const p = item.pyramid || {};
-  const ta = 'width:100%;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e8e8f0;font-family:Inter,sans-serif;font-size:13px;padding:9px 10px;resize:vertical';
-  const lbl = (t, c) => `<div style="font-size:11px;font-weight:700;color:${c};margin:12px 0 5px">${t}</div>`;
-  const val = a => (a || []).join(', ');
+  const ta = 'width:100%;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e8e8f0;font-family:Inter,sans-serif;font-size:14px;padding:9px 10px;resize:vertical';
+  const sel = 'flex:1;min-width:0;border-radius:10px;background:#15151f;border:1px solid rgba(255,255,255,0.12);color:#e8e8f0;font-size:14px;padding:9px 8px';
+  const lbl = (t, c) => `<div style="font-size:11px;font-weight:700;color:${c};margin:14px 0 6px">${t}</div>`;
+  const val = a => _esc((a || []).join(', '));
+  const famOpts = `<option value="">—</option>` + Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${item.cat === k ? 'selected' : ''}>${_esc(v.label)}</option>`).join('');
+  const nuOpts = `<option value="">— sem nuance —</option>` + Object.entries(NUANCE).map(([k, v]) => `<option value="${k}" ${item.cat2 === k ? 'selected' : ''}>${_esc(v.label)}</option>`).join('');
+  const accOpts = `<option value="">+ adicionar acorde…</option>` + ACCORDS.map(([en, pt]) => `<option value="${en}">${_esc(pt)}</option>`).join('');
   ov.innerHTML = `
     <div style="max-width:560px;margin:0 auto">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-        <div style="flex:1;font-family:Inter,sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">Pirâmide · ${item.original || ''}</div>
-        <button onclick="closePyramidEditor()" style="padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+        <div style="flex:1;font-family:Inter,sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">${_esc(item.original || '')}</div>
+        <button onclick="closePyramidEditor()" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
       </div>
-      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o trecho das notas (ou a página inteira) da Fragrantica. O app separa topo, coração e fundo.</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez.</div>
       <div style="display:flex;gap:8px;margin-bottom:6px">
-        <button onclick="pastePyramidClipboard()" style="flex:1;padding:10px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
-        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="padding:10px 12px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
+        <button onclick="pastePyramidClipboard()" style="flex:1;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
+        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
       </div>
-      <textarea id="pyr-raw" rows="4" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
-      <div id="pyr-msg" style="font-size:11px;min-height:14px;margin-top:6px;color:var(--text3)"></div>
+      <textarea id="pyr-raw" rows="3" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
+      <div id="pyr-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--text3)"></div>
+
       ${lbl('☀️ Topo', '#fde68a')}<textarea id="pyr-topo" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.topo)}</textarea>
       ${lbl('🌸 Coração', '#f9a8d4')}<textarea id="pyr-coracao" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.coracao)}</textarea>
       ${lbl('🌲 Fundo', '#c4b5fd')}<textarea id="pyr-base" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.base)}</textarea>
       ${lbl('🧪 Notas (perfume sem pirâmide)', 'var(--text2)')}<textarea id="pyr-flat" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.flat)}</textarea>
       <div style="font-size:10px;color:var(--text3);margin-top:4px">Separe as notas por vírgula.</div>
-      <div style="display:flex;gap:8px;margin-top:16px">
-        ${_pyrHasData(p) ? `<button onclick="savePyramidEditor(true)" style="flex:1;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(248,113,113,0.3);color:#f87171;font-size:13px;font-weight:600;cursor:pointer">Apagar</button>` : ''}
-        <button onclick="savePyramidEditor()" style="flex:2;padding:12px;border-radius:12px;background:rgba(124,106,247,0.2);border:1px solid rgba(124,106,247,0.45);color:#e8e8f0;font-size:14px;font-weight:700;cursor:pointer">Salvar</button>
+
+      ${lbl('🎨 Acordes principais', '#c9b27a')}
+      <div id="pyr-acc-list"></div>
+      <select style="${sel};width:100%;margin-top:6px" onchange="addAccordRow(this.value);this.value=''">${accOpts}</select>
+
+      ${lbl('🏷️ Classificação (família · nuance)', '#c9b27a')}
+      <div style="display:flex;gap:8px"><select id="pyr-fam" style="${sel}" onchange="_pyrEdit.groupSrc='manual';_pyrSyncApply()">${famOpts}</select><select id="pyr-nu" style="${sel}" onchange="_pyrEdit.groupSrc='manual';_pyrSyncApply()">${nuOpts}</select></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin-top:8px"><input type="checkbox" id="pyr-apply-class" style="width:18px;height:18px"> Usar como classificação do perfume</label>
+      <div id="pyr-group-src" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
+
+      <div style="display:flex;gap:8px;margin-top:18px">
+        ${(_pyrHasData(p) || (item.accords || []).length) ? `<button onclick="savePyramidEditor(true)" style="flex:1;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(248,113,113,0.3);color:#f87171;font-size:13px;font-weight:600;cursor:pointer">Apagar</button>` : ''}
+        <button onclick="savePyramidEditor()" style="flex:2;padding:12px;border-radius:12px;background:rgba(124,106,247,0.22);border:1px solid rgba(124,106,247,0.45);color:#e8e8f0;font-size:14px;font-weight:700;cursor:pointer">Salvar</button>
       </div>
     </div>`;
   ov.style.display = 'block';
+  _renderAccRows();
+  _pyrSyncApply(true);
   if (autoPaste) pastePyramidClipboard(true);
+}
+function _pyrSyncApply(init) {
+  const cb = document.getElementById('pyr-apply-class'); if (!cb) return;
+  const fam = document.getElementById('pyr-fam').value;
+  if (!init) cb.checked = !!fam;
+  const info = document.getElementById('pyr-group-src');
+  if (info) info.textContent = _pyrEdit.groupSrc === 'fragrantica' ? (_pyrEdit.groupRaw ? `Da Fragrantica: "${_pyrEdit.groupRaw}"` : '✓ Fragrantica') : '';
+}
+function _renderAccRows() {
+  const box = document.getElementById('pyr-acc-list'); if (!box) return;
+  const acc = _pyrEdit.accords;
+  if (!acc.length) { box.innerHTML = `<div style="font-size:12px;color:var(--text3)">Nenhum acorde ainda.</div>`; return; }
+  box.innerHTML = acc.map((a, idx) => {
+    const info = accordInfo(a.k) || accordInfo(a.n) || { c: '#7a7a8a', n: a.n };
+    return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <span style="width:12px;height:12px;border-radius:3px;background:${info.c};flex:none;border:1px solid rgba(255,255,255,0.2)"></span>
+      <span style="width:108px;flex:none;font-size:12px;color:#e8e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_esc(info.n || a.n)}</span>
+      <input type="range" min="5" max="100" step="1" value="${a.v || 50}" style="flex:1;min-width:0" oninput="_pyrEdit.accords[${idx}].v=+this.value;_pyrEdit.accSrc='manual';this.nextElementSibling.textContent=this.value">
+      <span style="width:26px;text-align:right;font-size:11px;color:var(--text3)">${a.v || 50}</span>
+      <button onclick="_pyrEdit.accords.splice(${idx},1);_pyrEdit.accSrc='manual';_renderAccRows()" aria-label="Remover acorde" style="width:30px;height:30px;border-radius:8px;border:1px solid rgba(248,113,113,0.3);background:transparent;color:#f87171;cursor:pointer">✕</button>
+    </div>`;
+  }).join('');
+}
+function addAccordRow(en) {
+  if (!en || !_pyrEdit) return;
+  const info = accordInfo(en);
+  if (_pyrEdit.accords.some(a => a.k === info.k)) return;
+  const last = _pyrEdit.accords.length ? _pyrEdit.accords[_pyrEdit.accords.length - 1].v : 100;
+  _pyrEdit.accords.push({ k: info.k, n: info.n, v: Math.max(20, Math.round(last * 0.85)) });
+  _pyrEdit.accSrc = 'manual';
+  _renderAccRows();
 }
 function closePyramidEditor() {
   const ov = document.getElementById('pyr-editor');
@@ -2938,20 +3239,47 @@ async function pastePyramidClipboard(silent) {
     if (!t || !t.trim()) throw new Error('vazio');
     document.getElementById('pyr-raw').value = t;
     applyPyramidPaste(t);
-  } catch(e) {
+  } catch (e) {
     const msg = document.getElementById('pyr-msg');
     if (msg && !silent) { msg.style.color = '#f5c842'; msg.textContent = 'Não consegui ler a área de transferência — cole no campo acima.'; }
     document.getElementById('pyr-raw')?.focus();
   }
 }
 function applyPyramidPaste(text) {
-  const r = parseFragranticaNotes(text);
+  if (!_pyrEdit) return;
   const msg = document.getElementById('pyr-msg');
+  const found = [];
+  // 1) Link "Buscar por acordes" (larguras exatas)
+  const accUrl = parseAccordsFromUrl(text);
+  if (accUrl.length) { _pyrEdit.accords = accUrl; _pyrEdit.accSrc = 'fragrantica'; _pyrEdit.accExact = true; found.push(`${accUrl.length} acordes com as larguras exatas`); }
+  // 2) Notas
+  const r = parseFragranticaNotes(text);
   const n = r.topo.length + r.coracao.length + r.base.length + r.flat.length;
-  if (!n) { if (msg) { msg.style.color = '#f5c842'; msg.textContent = text.trim() ? 'Não achei "notas de topo / coração / fundo" nesse texto.' : ''; } return; }
-  ['topo','coracao','base','flat'].forEach(k => { document.getElementById('pyr-' + k).value = r[k].join(', '); });
-  _pyrEdit.src = 'fragrantica';
-  if (msg) { msg.style.color = '#4ade80'; msg.textContent = `✓ ${n} notas encontradas — confira e salve.`; }
+  if (n && !accUrl.length) {
+    ['topo', 'coracao', 'base', 'flat'].forEach(k => { document.getElementById('pyr-' + k).value = r[k].join(', '); });
+    _pyrEdit.src = 'fragrantica';
+    found.push(`${n} notas`);
+  }
+  // 3) Acordes do texto (só se ainda não houver os do link)
+  if (!accUrl.length) {
+    const accT = parseAccordsFromText(text);
+    if (accT.length && !_pyrEdit.accExact) { _pyrEdit.accords = accT; _pyrEdit.accSrc = 'fragrantica'; found.push(`${accT.length} acordes`); }
+  }
+  // 4) Grupo olfativo → classificação
+  const g = parseFragranticaGroup(text);
+  if (g) {
+    document.getElementById('pyr-fam').value = g.fam;
+    document.getElementById('pyr-nu').value = g.nu || '';
+    _pyrEdit.groupSrc = 'fragrantica'; _pyrEdit.groupRaw = g.raw;
+    document.getElementById('pyr-apply-class').checked = true;
+    _pyrSyncApply(true);
+    found.push(`grupo ${CAT[g.fam].label}${g.nu ? ' ' + NUANCE[g.nu].label : ''}`);
+  }
+  _renderAccRows();
+  if (!msg) return;
+  if (!found.length) { msg.style.color = '#f5c842'; msg.textContent = text.trim() ? 'Não achei notas, acordes nem o link de acordes nesse texto.' : ''; return; }
+  msg.style.color = '#4ade80';
+  msg.textContent = '✓ ' + found.join(' · ') + (!_pyrEdit.accExact && _pyrEdit.accords.length ? ' — cole também o link de acordes para as larguras exatas' : '') + '. Confira e salve.';
 }
 function savePyramidEditor(clear) {
   if (!_pyrEdit) return;
@@ -2959,43 +3287,57 @@ function savePyramidEditor(clear) {
   const item = lists[key]?.[i];
   if (!item) return closePyramidEditor();
   if (clear) {
-    delete item.pyramid;
+    delete item.pyramid; delete item.accords; delete item.accordsSrc;
   } else {
     const get = k => document.getElementById('pyr-' + k).value.split(/,|\n|;/).map(t => t.trim()).filter(Boolean);
-    const p = { topo: get('topo'), coracao: get('coracao'), base: get('base'), flat: get('flat'), src, at: new Date().toISOString().slice(0, 10) };
-    if (!_pyrHasData(p)) { delete item.pyramid; } else item.pyramid = p;
+    const p = { topo: get('topo'), coracao: get('coracao'), base: get('base'), flat: get('flat'), src, at: new Date().toLocaleDateString('sv-SE') };
+    if (_pyrHasData(p)) item.pyramid = p; else delete item.pyramid;
+    if (_pyrEdit.accords.length) { item.accords = _pyrEdit.accords.map(a => ({ k: a.k, n: a.n, v: a.v })); item.accordsSrc = _pyrEdit.accSrc; }
+    else { delete item.accords; delete item.accordsSrc; }
+    if (document.getElementById('pyr-apply-class').checked) {
+      const fam = document.getElementById('pyr-fam').value, nu = document.getElementById('pyr-nu').value;
+      if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = _pyrEdit.groupSrc === 'fragrantica' ? 'fragrantica' : 'manual'; }
+    }
   }
   save(key, lists[key]);
   closePyramidEditor();
-  loadPyramid(key, i);
-  showToast(clear ? 'Pirâmide apagada' : '✓ Pirâmide salva', clear ? '#f5c842' : '#4ade80');
+  renderAll();
+  if (typeof detailKey !== 'undefined' && detailKey === key && detailIdx === i && document.getElementById('detail-overlay')?.classList.contains('active')) {
+    try { renderDetailModal(); } catch (e) { loadPyramid(key, i); }
+  }
+  showToast(clear ? 'Pirâmide apagada' : '✓ Salvo', clear ? '#f5c842' : '#4ade80');
+}
+
+// ─── Notas sem ícone próprio (guia dos próximos lotes de desenho) ───────────
+function missingIconNotes() {
+  const cnt = {};
+  ['estoque', 'comprar', 'experimentar', 'arquivo'].forEach(k => (lists[k] || []).forEach(it => {
+    const p = it.pyramid; if (!p) return;
+    ['topo', 'coracao', 'base', 'flat'].forEach(l => (p[l] || []).forEach(n => {
+      if (!noteIcon(n).exact) { const key = n.trim(); (cnt[key] = cnt[key] || { n: key, c: 0, perf: new Set() }); cnt[key].c++; cnt[key].perf.add(it.original); }
+    }));
+  }));
+  return Object.values(cnt).sort((a, b) => b.c - a.c);
+}
+function openMissingIcons() {
+  const list = missingIconNotes();
+  const ov = _pyrOv('missing-icons');
+  ov.onclick = e => { if (e.target === ov) ov.style.display = 'none'; };
+  const txt = list.map(x => x.n).join(', ');
+  ov.innerHTML = `<div style="max-width:560px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div style="flex:1;font-size:15px;font-weight:700;color:#e8e8f0">🎨 Notas sem ícone próprio · ${list.length}</div>
+      <button onclick="document.getElementById('missing-icons').style.display='none'" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+    </div>
+    <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px">Notas das suas pirâmides que hoje usam o ícone da família ou o genérico. Envie esta lista ao Claude para desenhar o próximo lote.</div>
+    ${list.length ? `<button onclick="navigator.clipboard.writeText(${_esc(JSON.stringify(txt))}).then(()=>showToast('Lista copiada','#4ade80')).catch(()=>{})" style="width:100%;padding:11px;border-radius:10px;background:rgba(124,106,247,0.15);border:1px solid rgba(124,106,247,0.4);color:#e8e8f0;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px">Copiar lista</button>` : ''}
+    ${list.length ? list.map(x => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)">${noteIconSvg(x.n, 30)}<div style="flex:1;min-width:0"><div style="font-size:13px;color:#e8e8f0">${_esc(x.n)}</div><div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_esc([...x.perf].join(', '))}</div></div><span style="font-size:12px;color:#c9b27a">${x.c}×</span></div>`).join('') : `<div style="font-size:13px;color:#4ade80">Todas as notas das suas pirâmides têm ícone próprio.</div>`}
+  </div>`;
+  ov.style.display = 'block';
 }
 
 // Limpa os caches antigos da pirâmide gerada por IA (não são mais usados)
 try { Object.keys(localStorage).filter(k => k.startsWith('parfum_pyramid_')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
-
-function renderPyramid(p) {
-  const el = document.getElementById('pyramid-content');
-  if (!el) return;
-
-  function layer(cls, icon, title, dotColor, notes) {
-    const notesHtml = notes.map(n => `<span class="pyramid-note">${n}</span>`).join('');
-    return `<div class="pyramid-layer ${cls}">
-      <div class="pyramid-layer-title">
-        <span class="pyramid-layer-dot" style="background:${dotColor}"></span>
-        ${icon} ${title}
-      </div>
-      <div class="pyramid-notes">${notesHtml}</div>
-    </div>`;
-  }
-
-  el.innerHTML =
-    ((p.topo||[]).length    ? layer('pyramid-topo',    '☀️', 'Topo',    '#fde68a', p.topo)    : '') +
-    ((p.coracao||[]).length ? layer('pyramid-coracao', '🌸', 'Coração', '#f9a8d4', p.coracao) : '') +
-    ((p.base||[]).length    ? layer('pyramid-base',    '🌲', 'Fundo',   '#c4b5fd', p.base)    : '') +
-    ((p.flat||[]).length    ? layer('pyramid-coracao', '🧪', 'Notas',   '#a5b4fc', p.flat)    : '');
-}
-
 
 // ─── MERGE DEFAULTS ──────────────────────────────────────────────────────────
 // ─── MERGE DEFAULTS ──────────────────────────────────────────────────────────
@@ -3029,8 +3371,8 @@ function mergeDefaults() {
     lists[k].forEach(item => {
       const d = MERGE_MAP[item.original];
       if (!d) return;
-      if (!item.cat   && d.cat)  { item.cat  = d.cat;  count++; }
-      if (!item.cat2  && d.cat2) { item.cat2 = d.cat2; count++; }
+      if (!item.cat   && d.cat && _OLD_FAM[d.cat])  { item.cat  = _OLD_FAM[d.cat]; item.catV=2; item.classSrc='provisorio'; count++; }
+      if (!item.cat2  && d.cat2 && _OLD_NU[d.cat2] && _OLD_NU[d.cat2]!==item.cat) { item.cat2 = _OLD_NU[d.cat2]; count++; }
       if (!item.conc  && d.conc) { item.conc = d.conc; count++; }
     });
     save(k, lists[k]);
@@ -3173,20 +3515,13 @@ function showToast(msg, color, isHtml=false) {
   });
 })();
 
+buildCatSelectors();
 renderFilters();
 renderAll();
 
 
 // ─── SETTINGS ────────────────────────────────────────────────────────────────
-const CAT_DEFAULT_COLORS = {
-  fresco:     '#38bdf8',
-  verde:      '#4ade80',
-  amadeirado: '#d97706',
-  doce:       '#b91c1c',
-  especiado:  '#c084fc',
-  especiais:  '#f0f0f5',
-  floral:     '#f5c842',
-};
+const CAT_DEFAULT_COLORS = { ambar:'#f08a2c', amadeirado:'#c08a52', aromatico:'#4ade80', citrico:'#facc15', floral:'#f472b6', chipre:'#8fbf9a', couro:'#c0705a' };
 
 function openSettings() {
   const ov = document.getElementById('settings-overlay');
@@ -3226,6 +3561,14 @@ function openSettings() {
     `;
     listEl.appendChild(row);
   });
+  if (listEl && !document.getElementById('btn-missing-icons')) {
+    const b = document.createElement('button');
+    b.id = 'btn-missing-icons';
+    b.textContent = '🎨 Notas sem ícone próprio';
+    b.style.cssText = 'width:100%;margin-top:12px;padding:11px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#e8e8f0;font-size:13px;font-weight:600;cursor:pointer';
+    b.onclick = () => openMissingIcons();
+    listEl.parentElement.insertBefore(b, listEl.nextSibling);
+  }
 }
 
 function closeSettings() {
