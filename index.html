@@ -1413,7 +1413,7 @@ window.addEventListener('load', function() {
       <div class="qty-opt" data-val="3" onclick="selectQty(this)">75%</div>
       <div class="qty-opt selected" data-val="4" onclick="selectQty(this)">100%<br>Cheio</div>
     </div>
-    <div class="qs-row"><input type="range" id="qty-range" class="dq-range" min="0" max="100" step="5" value="100" oninput="document.getElementById('qty-range-lbl').textContent=this.value==0?'Vazio':this.value+'%'"><span id="qty-range-lbl" class="qs-lbl">100%</span></div>
+    <div class="qs-row"><input type="range" id="qty-range" class="dq-range" min="0" max="100" step="10" value="100" oninput="document.getElementById('qty-range-lbl').textContent=this.value==0?'Vazio':this.value+'%'"><span id="qty-range-lbl" class="qs-lbl">100%</span></div>
   </div>
 
   <div class="sheet-actions">
@@ -1770,10 +1770,12 @@ function qPct(item) {
   return q * 25;
 }
 function setPct(item, v) {
-  v = Math.min(100, Math.max(0, Math.round((+v || 0) / 5) * 5));
+  v = Math.min(100, Math.max(0, Math.round((+v || 0) / 10) * 10));
   item.pct = v; item.qty = Math.round(v / 25);
   return v;
 }
+// passo de 10%: valores antigos fora da grade (25, 75) encaixam no próximo múltiplo de 10
+function stepPct(p, dir) { return dir > 0 ? Math.floor(p / 10) * 10 + 10 : Math.ceil(p / 10) * 10 - 10; }
 function qInfo(item) { const p = qPct(item); return { w: p, pct: p, label: p === 0 ? 'Vazio' : p + '%' }; }
 
 // Color scheme by fill percentage (independent of category)
@@ -1843,7 +1845,7 @@ function moveRank(key, i, dir) {
 
 function changeQty(key,i,dir) {
   if (!lists[key] || lists[key][i] === undefined) return;
-  setPct(lists[key][i], qPct(lists[key][i]) + dir * 5);
+  setPct(lists[key][i], stepPct(qPct(lists[key][i]), dir));
   save(key, lists[key]);
   renderSection(key);
   renderDashboard();
@@ -2325,7 +2327,6 @@ function renderDetailModal() {
         <button class="btn-flask-lg btn-minus" onclick="changeQtyDetail('${key}',${i},-1)" ${qPct(item)<=0?'disabled':''}>−</button>
         <button class="btn-flask-lg btn-plus" onclick="changeQtyDetail('${key}',${i},1)" ${qPct(item)>=100?'disabled':''}>+</button>
       </div>
-      <input type="range" class="dq-range" min="0" max="100" step="5" value="${q.pct}" aria-label="Nível" oninput="previewQtyDetail(this)" onchange="setQtyDetail('${key}',${i},this.value)">
     </div>` : '';
 
   const pyramidBlock = `<div class="detail-block" id="pyramid-block">
@@ -2399,7 +2400,7 @@ function renderDetailModal() {
   setTimeout(() => loadPyramid(key, i), 50);
 }
 
-function changeQtyDetail(key,i,dir) { setPct(lists[key][i], qPct(lists[key][i]) + dir*5); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
+function changeQtyDetail(key,i,dir) { setPct(lists[key][i], stepPct(qPct(lists[key][i]), dir)); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
 function setQtyDetail(key,i,v) { setPct(lists[key][i], v); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
 function previewQtyDetail(el) {
   const v = Math.round(+el.value/5)*5, w = el.closest('.dq-wrap'); if (!w) return;
@@ -2637,7 +2638,7 @@ function confirmAdd() {
   const dnEls = document.querySelectorAll('#add-dn-sel .dn-opt[class*="sel-"]');
   const dn = Array.from(dnEls).map(e => e.dataset.val);
   const qtyEl=document.querySelector('.qty-opt.selected');
-  const _qr=document.getElementById('qty-range');const pct=_qr?Math.round(+_qr.value/5)*5:(qtyEl?parseInt(qtyEl.dataset.val)*25:100);const qty=Math.round(pct/25);
+  const _qr=document.getElementById('qty-range');const pct=_qr?Math.round(+_qr.value/10)*10:(qtyEl?parseInt(qtyEl.dataset.val)*25:100);const qty=Math.round(pct/25);
   const badge = 'O'; // badge always O (field removed)
   lists[activeSheetKey].push({id:uid(),original,casa,ctCasa,ctNome,ct2Casa,ct2Nome,extraCts,badge,qty,pct,cat,cat2,catV:2,classSrc:(cat||cat2)?'manual':'',conc,dn});
   save(activeSheetKey,lists[activeSheetKey]);
