@@ -1309,31 +1309,6 @@ window.addEventListener('load', function() {
     </div>
   </div>
   <div class="sheet-field">
-    <label class="sheet-label">Família olfativa</label>
-    <div class="cat-selector" id="add-cat-sel">
-      <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'add-cat-sel')">💧 Fresco</div>
-      <div class="cat-opt" data-val="verde" onclick="selectCat(this,'add-cat-sel')">🌿 Aromático</div>
-      <div class="cat-opt" data-val="amadeirado" onclick="selectCat(this,'add-cat-sel')">🪵 Madeira</div>
-      <div class="cat-opt" data-val="doce" onclick="selectCat(this,'add-cat-sel')">🍬 Doce</div>
-      <div class="cat-opt" data-val="especiado" onclick="selectCat(this,'add-cat-sel')">🌶️ Especiado</div>
-      <div class="cat-opt" data-val="especiais" onclick="selectCat(this,'add-cat-sel')">🫧 Ambarado</div>
-      <div class="cat-opt" data-val="floral" onclick="selectCat(this,'add-cat-sel')">🍋 Frutado</div>
-    </div>
-  </div>
-  <div class="sheet-field">
-    <label class="sheet-label">Nuance <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
-    <div class="cat-selector" id="add-cat2-sel">
-      <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'add-cat2-sel')">💧 Fresco</div>
-      <div class="cat-opt" data-val="verde" onclick="selectCat(this,'add-cat2-sel')">🌿 Aromático</div>
-      <div class="cat-opt" data-val="amadeirado" onclick="selectCat(this,'add-cat2-sel')">🪵 Madeira</div>
-      <div class="cat-opt" data-val="doce" onclick="selectCat(this,'add-cat2-sel')">🍬 Doce</div>
-      <div class="cat-opt" data-val="especiado" onclick="selectCat(this,'add-cat2-sel')">🌶️ Especiado</div>
-      <div class="cat-opt" data-val="especiais" onclick="selectCat(this,'add-cat2-sel')">🫧 Ambarado</div>
-      <div class="cat-opt" data-val="floral" onclick="selectCat(this,'add-cat2-sel')">🍋 Frutado</div>
-    </div>
-  </div>
-
-  <div class="sheet-field">
     <label class="sheet-label">Uso</label>
     <div class="dn-selector" id="add-dn-sel">
       <div class="dn-opt" data-val="dia" onclick="selectDN(this,'add-dn-sel')">☀️ Dia</div>
@@ -1412,31 +1387,6 @@ window.addEventListener('load', function() {
       <div class="badge-opt" data-val="edp"    onclick="toggleConc(this,'edit-conc-sel')">EDP</div>
       <div class="badge-opt" data-val="parfum" onclick="toggleConc(this,'edit-conc-sel')">Parfum</div>
       <div class="badge-opt" data-val="elixir" onclick="toggleConc(this,'edit-conc-sel')">Elixir</div>
-    </div>
-  </div>
-
-  <div class="sheet-field">
-    <label class="sheet-label">Família olfativa</label>
-    <div class="cat-selector" id="edit-cat-sel">
-      <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'edit-cat-sel')">💧 Fresco</div>
-      <div class="cat-opt" data-val="verde" onclick="selectCat(this,'edit-cat-sel')">🌿 Aromático</div>
-      <div class="cat-opt" data-val="amadeirado" onclick="selectCat(this,'edit-cat-sel')">🪵 Madeira</div>
-      <div class="cat-opt" data-val="doce" onclick="selectCat(this,'edit-cat-sel')">🍬 Doce</div>
-      <div class="cat-opt" data-val="especiado" onclick="selectCat(this,'edit-cat-sel')">🌶️ Especiado</div>
-      <div class="cat-opt" data-val="especiais" onclick="selectCat(this,'edit-cat-sel')">🫧 Ambarado</div>
-      <div class="cat-opt" data-val="floral" onclick="selectCat(this,'edit-cat-sel')">🍋 Frutado</div>
-    </div>
-  </div>
-  <div class="sheet-field">
-    <label class="sheet-label">Nuance <span style="font-weight:400;color:var(--text3)">(opcional)</span></label>
-    <div class="cat-selector" id="edit-cat2-sel">
-      <div class="cat-opt" data-val="fresco" onclick="selectCat(this,'edit-cat2-sel')">💧 Fresco</div>
-      <div class="cat-opt" data-val="verde" onclick="selectCat(this,'edit-cat2-sel')">🌿 Aromático</div>
-      <div class="cat-opt" data-val="amadeirado" onclick="selectCat(this,'edit-cat2-sel')">🪵 Madeira</div>
-      <div class="cat-opt" data-val="doce" onclick="selectCat(this,'edit-cat2-sel')">🍬 Doce</div>
-      <div class="cat-opt" data-val="especiado" onclick="selectCat(this,'edit-cat2-sel')">🌶️ Especiado</div>
-      <div class="cat-opt" data-val="especiais" onclick="selectCat(this,'edit-cat2-sel')">🫧 Ambarado</div>
-      <div class="cat-opt" data-val="floral" onclick="selectCat(this,'edit-cat2-sel')">🍋 Frutado</div>
     </div>
   </div>
 
@@ -2646,12 +2596,7 @@ function confirmEdit() {
   const concEl2=document.querySelector('#edit-conc-sel .badge-opt.selected-gold');
   item.conc=concEl2?concEl2.dataset.val:'';
   const catEl=document.querySelector('#edit-cat-sel .cat-opt[class*="sel-"]');
-  const _prevCats=(item.cat||'')+'|'+(item.cat2||'');
-  item.cat=catEl?catEl.dataset.val:'';
-  const cat2El=document.querySelector('#edit-cat2-sel .cat-opt[class*="sel-"]');
-  item.cat2=cat2El?cat2El.dataset.val:'';
-  item.catV=2;
-  if(((item.cat||'')+'|'+(item.cat2||''))!==_prevCats) item.classSrc=(item.cat||item.cat2)?'manual':'';
+  // Classificação (família/nuance) vem só da Fragrantica, pelo editor da pirâmide
   const dnEls2 = document.querySelectorAll('#edit-dn-sel .dn-opt[class*="sel-"]');
   item.dn = Array.from(dnEls2).map(e => e.dataset.val);
 
@@ -3223,9 +3168,9 @@ function openPyramidEditor(key, i, autoPaste) {
       <div id="pyr-acc-list"></div>
       <select style="${sel};width:100%;margin-top:6px" onchange="addAccordRow(this.value);this.value=''">${accOpts}</select>
 
-      ${lbl('🏷️ Classificação (família · nuance)', '#c9b27a')}
-      <div style="display:flex;gap:8px"><select id="pyr-fam" style="${sel}" onchange="_pyrEdit.groupSrc='manual';_pyrSyncApply()">${famOpts}</select><select id="pyr-nu" style="${sel}" onchange="_pyrEdit.groupSrc='manual';_pyrSyncApply()">${nuOpts}</select></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin-top:8px"><input type="checkbox" id="pyr-apply-class" style="width:18px;height:18px"> Usar como classificação do perfume</label>
+      ${lbl('🏷️ Classificação (da Fragrantica)', '#c9b27a')}
+      <div style="display:none"><select id="pyr-fam">${famOpts}</select><select id="pyr-nu">${nuOpts}</select><input type="checkbox" id="pyr-apply-class"></div>
+      <div id="pyr-class-view" style="font-size:13px;color:#e8e8f0"></div>
       <div id="pyr-group-src" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
 
       <div style="display:flex;gap:8px;margin-top:18px">
@@ -3239,11 +3184,14 @@ function openPyramidEditor(key, i, autoPaste) {
   if (autoPaste) pastePyramidClipboard(true);
 }
 function _pyrSyncApply(init) {
-  const cb = document.getElementById('pyr-apply-class'); if (!cb) return;
-  const fam = document.getElementById('pyr-fam').value;
-  if (!init) cb.checked = !!fam;
+  const fam = document.getElementById('pyr-fam')?.value, nu = document.getElementById('pyr-nu')?.value;
+  const view = document.getElementById('pyr-class-view');
+  const fromFrag = _pyrEdit.groupSrc === 'fragrantica';
+  if (view) view.innerHTML = fam
+    ? `<span style="color:${CAT[fam].color};font-weight:700">${_esc(CAT[fam].label)}</span>${nu && NUANCE[nu] ? ` · <span style="color:${NUANCE[nu].color}">${_esc(NUANCE[nu].label)}</span>` : ''}${fromFrag ? '' : ' <span style="color:#f5c842;font-size:11px">⚠️ provisório</span>'}`
+    : '<span style="color:var(--text3)">Ainda sem classificação.</span>';
   const info = document.getElementById('pyr-group-src');
-  if (info) info.textContent = _pyrEdit.groupSrc === 'fragrantica' ? (_pyrEdit.groupRaw ? `Da Fragrantica: "${_pyrEdit.groupRaw}"` : '✓ Fragrantica') : '';
+  if (info) info.textContent = fromFrag ? (_pyrEdit.groupRaw ? `Grupo na Fragrantica: "${_pyrEdit.groupRaw}"` : '✓ Fragrantica') : 'Vem da frase "é um perfume …" do texto colado da Fragrantica.';
 }
 function _renderAccRows() {
   const box = document.getElementById('pyr-acc-list'); if (!box) return;
@@ -3335,9 +3283,9 @@ function savePyramidEditor(clear) {
     if (_pyrHasData(p)) item.pyramid = p; else delete item.pyramid;
     if (_pyrEdit.accords.length) { item.accords = _pyrEdit.accords.map(a => ({ k: a.k, n: a.n, v: a.v })); item.accordsSrc = _pyrEdit.accSrc; }
     else { delete item.accords; delete item.accordsSrc; }
-    if (document.getElementById('pyr-apply-class').checked) {
+    if (_pyrEdit.groupSrc === 'fragrantica' && _pyrEdit.groupRaw) {
       const fam = document.getElementById('pyr-fam').value, nu = document.getElementById('pyr-nu').value;
-      if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = _pyrEdit.groupSrc === 'fragrantica' ? 'fragrantica' : 'manual'; }
+      if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = 'fragrantica'; }
     }
   }
   save(key, lists[key]);
