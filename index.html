@@ -1376,11 +1376,11 @@ window.addEventListener('load', function() {
   <div class="input-row" style="margin-bottom:10px">
     <div class="sheet-field">
       <label class="sheet-label">Casa</label>
-      <input class="sheet-input" id="inp-casa" type="text" placeholder="ex: Dior" autocomplete="off">
+      <input class="sheet-input" id="inp-casa" type="text" enterkeyhint="next" placeholder="ex: Dior" autocomplete="off">
     </div>
     <div class="sheet-field" style="flex:1.5">
       <label class="sheet-label">Nome *</label>
-      <input class="sheet-input" id="inp-original" type="text" placeholder="ex: Sauvage" autocomplete="off">
+      <input class="sheet-input" id="inp-original" type="text" enterkeyhint="done" placeholder="ex: Sauvage" autocomplete="off">
     </div>
   </div>
 
@@ -1452,11 +1452,11 @@ window.addEventListener('load', function() {
   <div class="input-row" style="margin-bottom:10px">
     <div class="sheet-field">
       <label class="sheet-label">Casa</label>
-      <input class="sheet-input" id="edit-casa" type="text" placeholder="ex: Dior" autocomplete="off">
+      <input class="sheet-input" id="edit-casa" type="text" enterkeyhint="next" placeholder="ex: Dior" autocomplete="off">
     </div>
     <div class="sheet-field" style="flex:1.5">
       <label class="sheet-label">Nome *</label>
-      <input class="sheet-input" id="edit-original" type="text" autocomplete="off">
+      <input class="sheet-input" id="edit-original" type="text" enterkeyhint="done" autocomplete="off">
     </div>
   </div>
 
@@ -2766,6 +2766,22 @@ function selectDN(el, selId) {
   el.classList.toggle('sel-' + el.dataset.val);
 }
 
+// Teclado: Enter avança/fecha; tocar fora de um campo dentro das folhas fecha o teclado
+const _NEXT_FIELD = { 'inp-casa': 'inp-original', 'edit-casa': 'edit-original' };
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key !== 'Enter' || !t || t.tagName !== 'INPUT' || t.type === 'range' || !t.closest('.sheet, .edit-sheet')) return;
+  e.preventDefault();
+  const nx = _NEXT_FIELD[t.id] && document.getElementById(_NEXT_FIELD[t.id]);
+  if (nx && !nx.value) nx.focus(); else t.blur();
+});
+document.addEventListener('pointerdown', e => {
+  const a = document.activeElement;
+  if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.type === 'range') return;
+  if (!a.closest('.sheet, .edit-sheet')) return;
+  if (e.target.closest && e.target.closest('input:not([type=range]), textarea, select, [contenteditable]')) return;
+  a.blur();
+}, true);
 // Régua de nível controlada pelo dedo (Safari/iOS não arrasta bem range dentro de sheet rolável)
 document.addEventListener('pointerdown', e => {
   const r = e.target.closest && e.target.closest('.dq-range'); if (!r) return;
@@ -3691,7 +3707,7 @@ function mergeDefaults() {
 // ─── KEYBOARD ────────────────────────────────────────────────────────────────
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeSheet();closeEditSheet();closeDetail();closeConfirm();}
-  if(e.key==='Enter'){
+  if(e.key==='Enter' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')){
     if(document.getElementById('sheet').classList.contains('active'))confirmAdd();
     if(document.getElementById('edit-sheet').classList.contains('active'))confirmEdit();
   }
