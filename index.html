@@ -865,6 +865,31 @@ body::-webkit-scrollbar { display:none; }
     const db     = getFirestore(fbApp);
     let unsubscribe = null;
 
+    // ── Proteção das fotos no sync ──────────────────────────────────────────
+    // Item SEM campo photos e SEM bottleUrl = "não sabe das fotos" (dados antigos).
+    // Item com photos (mesmo []) = estado intencional. Nunca deixar o primeiro apagar o segundo.
+    const _LKEYS = ['estoque','comprar','experimentar','arquivo'];
+    const _hasPhotoInfo = it => it && (Array.isArray(it.photos) || !!it.bottleUrl);
+    function _mergePhotoFields(target, source) {   // copia fotos de source p/ target quando target não sabe delas
+      let changed = false;
+      _LKEYS.forEach(k => {
+        const byId = {};
+        (source?.[k] || []).forEach(it => { if (it && it.id) byId[it.id] = it; });
+        (target?.[k] || []).forEach(it => {
+          const src = it && byId[it.id];
+          if (src && !_hasPhotoInfo(it) && _hasPhotoInfo(src)) {
+            if (Array.isArray(src.photos)) it.photos = src.photos.slice();
+            if (src.photoIdx !== undefined) it.photoIdx = src.photoIdx;
+            if (src.bottleUrl) it.bottleUrl = src.bottleUrl;
+            changed = true;
+          }
+        });
+      });
+      return changed;
+    }
+    window._cloudReady = false;   // só grava na nuvem depois de receber a versão da nuvem
+    window._syncPending = false;
+
     // ── Expose to global scope ──────────────────────────────────────────────
     window._fb = { auth, db, GoogleAuthProvider, signInWithPopup, signOut,
                    onAuthStateChanged, doc, setDoc, getDoc, onSnapshot };
@@ -883,13 +908,19 @@ body::-webkit-scrollbar { display:none; }
 
         // Start real-time sync from Firestore
         if (unsubscribe) unsubscribe();
+        window._cloudReady = false;
         const ref = doc(db, 'users', user.uid, 'data', 'lists');
         unsubscribe = onSnapshot(ref, (snap) => {
           // Ignorar writes locais — evita loop que reverte mudanças
           if (snap.metadata.hasPendingWrites) return;
+          const firstSnap = !window._cloudReady;
+          window._cloudReady = true;
+          let needPush = false;
           if (snap.exists()) {
             const data = snap.data();
-            ['estoque','comprar','experimentar','arquivo'].forEach(k => {
+            // Nuvem desatualizada sem fotos? preserva as fotos que este aparelho conhece
+            if (_mergePhotoFields(data, lists)) needPush = true;
+            _LKEYS.forEach(k => {
               if (data[k]) {
                 lists[k] = data[k];
                 localStorage.setItem('parfum_'+k, JSON.stringify(data[k]));
@@ -900,6 +931,12 @@ body::-webkit-scrollbar { display:none; }
               }
             });
             renderAll();
+          } else if (firstSnap) {
+            needPush = true;   // nuvem vazia: sobe os dados locais
+          }
+          if (needPush || (firstSnap && window._syncPending)) {
+            window._syncPending = false;
+            setTimeout(() => window.syncToCloud && window.syncToCloud(), 300);
           }
         });
 
@@ -908,6 +945,7 @@ body::-webkit-scrollbar { display:none; }
       } else {
         // Signed out
         if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+        window._cloudReady = false;
         if (btn) {
           btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> <span style="font-size:11px">Entrar</span>`;
           btn.title = 'Entrar com Google';
@@ -920,8 +958,29 @@ body::-webkit-scrollbar { display:none; }
     window.syncToCloud = async function() {
       const user = window._fbUser;
       if (!user) return;
+      // Nunca gravar antes de receber a versão da nuvem (era assim que um aparelho
+      // desatualizado sobrescrevia tudo e apagava as fotos)
+      if (!window._cloudReady) { window._syncPending = true; return; }
       try {
         const ref = doc(db, 'users', user.uid, 'data', 'lists');
+        // Lê a versão atual: (1) não perder fotos que só a nuvem tem; (2) backup antes de sobrescrever
+        let cur = null;
+        try { const cs = await getDoc(ref); if (cs.exists()) cur = cs.data(); } catch(e) { console.warn('[Sync] leitura prévia falhou', e); }
+        if (cur) {
+          if (_mergePhotoFields(lists, cur)) {
+            _LKEYS.forEach(k => localStorage.setItem('parfum_' + k, JSON.stringify(lists[k])));
+            if (window.renderAll) renderAll();
+          }
+          const day = new Date().toISOString().slice(0, 10);
+          const bk = { ...cur, backedUpAt: new Date().toISOString() };
+          setDoc(doc(db, 'users', user.uid, 'data', 'backup_prev'), bk)
+            .catch(e => console.warn('[Backup] prev falhou', e));
+          if (localStorage.getItem('parfum_backup_day') !== day) {
+            setDoc(doc(db, 'users', user.uid, 'data', 'backup_' + day), bk)
+              .then(() => localStorage.setItem('parfum_backup_day', day))
+              .catch(e => console.warn('[Backup] diário falhou', e));
+          }
+        }
         await setDoc(ref, {
           estoque:      lists.estoque,
           comprar:      lists.comprar,
@@ -3799,7 +3858,7 @@ async function handleBottleUpload(event) {
 // item.photos   = lista de refs (URL https da nuvem OU chave local no IndexedDB, ex.: "local:abc")
 // item.photoIdx = índice da foto exibida no card
 function getPhotos(item) {
-  if (Array.isArray(item.photos) && item.photos.length) return item.photos;
+  if (Array.isArray(item.photos)) return item.photos; // [] = removidas de propósito (não cair no legado)
   if (item.bottleUrl) return [item.bottleUrl];       // legado: 1 foto na nuvem
   if (bottleCache[item.id]) return [item.id];        // legado: 1 foto local
   return [];
@@ -3816,7 +3875,7 @@ function bottleSrc(item) {
 }
 // Converte item legado para o formato novo (migra foto local antiga para chave própria)
 async function normalizePhotos(item) {
-  if (Array.isArray(item.photos) && item.photos.length) return;
+  if (Array.isArray(item.photos)) return;
   const ph = [];
   if (item.bottleUrl) ph.push(item.bottleUrl);
   else if (bottleCache[item.id]) {
@@ -3831,7 +3890,7 @@ async function normalizePhotos(item) {
 // bottleUrl continua refletindo a foto exibida (compatível com sync/export antigos)
 function syncActivePhoto(item) {
   const ph = item.photos || [];
-  if (!ph.length) { delete item.photos; delete item.photoIdx; delete item.bottleUrl; return; }
+  if (!ph.length) { item.photos = []; item.photoIdx = 0; delete item.bottleUrl; return; } // [] marca remoção intencional p/ o merge do sync
   item.photoIdx = Math.min(Math.max(item.photoIdx || 0, 0), ph.length - 1);
   const act = ph[item.photoIdx];
   if (/^https?:/.test(act)) item.bottleUrl = act; else delete item.bottleUrl;
@@ -3891,7 +3950,7 @@ function selectPhoto(key, idx, pi) {
   if (!item) return;
   const ph = getPhotos(item);
   if (!ph[pi]) return;
-  if (!Array.isArray(item.photos) || !item.photos.length) item.photos = ph.slice(); // legado de 1 foto
+  if (!Array.isArray(item.photos)) item.photos = ph.slice(); // legado de 1 foto
   item.photoIdx = pi;
   syncActivePhoto(item);
   save(key, lists[key]);
@@ -3923,8 +3982,85 @@ function renderEditPhotos() {
     </div>`;
   }).join('');
   h += `<button type="button" onclick="document.getElementById('edit-photo-input').click()" style="${box}border:2px dashed rgba(255,255,255,0.2);background:transparent;color:var(--text2);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>`;
+  h += `<button type="button" onclick="openRecoverPhotos()" title="Escolher entre as fotos já salvas no Cloudinary" style="${box}border:2px dashed rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);color:#38bdf8;font-size:10px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.2"><span style="font-size:18px">☁️</span>Recuperar<br>da nuvem</button>`;
   grid.innerHTML = h;
 }
+
+// ─── Recuperar fotos já enviadas ao Cloudinary ────────────────
+// Fotos que o app subiu (dez/2026: as referências sumiram dos dados após uma sobrescrita do sync;
+// os arquivos continuam no Cloudinary). Toque numa foto para religá-la ao perfume em edição.
+const CLOUD_RECOVERY_PHOTOS = [
+  'v1780360692/a9xlb8kxku8ghbdcaijg','v1780360715/fowhsp0hcdxukxnnasen','v1780360737/nh6fhnku1aydjkkt75ig',
+  'v1780360749/wkivzfk4nvcrf9p5yhxc','v1780360758/prwa7kaxvlhhcmfwfuqb','v1780360769/i59mjhdi9xoyfkxmvxwb',
+  'v1780360776/b75iwhte4jf50a68tuzr','v1780360784/konwr7hclrk53uophmqe','v1780360796/z07vfenwplhh3jjpr0xb',
+  'v1780360805/ihwj9u6u9bmeqcarqcgq','v1780360815/yxdx2trmotgr3tgps1ef','v1780360824/rdi1rrrwxrfpxtixxkel',
+  'v1780360836/f2ssbek8lzwtsciyk5yo','v1780360845/o9finoy1d0zxas8wvmwn','v1780360857/ygdxmtsnkxip77lvipkz',
+  'v1780360867/raeupdwb1myocpxnfxgf','v1780360878/ffclgyvzaosigdnuudeg','v1780360889/k3syknxseqebr7xgpbjl',
+  'v1780360898/k55wxeewjekjvcme9mcl','v1780361239/un2vyxyk8buusyxsjgvg','v1781892021/myup9ttjfi7ertwpjpor',
+  'v1781901332/xc6g1lih9wefty6dbv7e','v1794850738/wsbxyevd1evwxrauh0wh','v1794850870/xmpr7zhf9pgnyzpki2oi',
+  'v1794851004/yzj2irxxfooejid1pbka','v1794851794/qgv3sah5hkeffqi938qj','v1794851807/aufx5wvacoppl6eczs4o',
+  'v1794851915/d2rxup4t2juh4q57lsg3','v1794852445/qqpor5wnvmmucskqtho2','v1794852505/ymzui5houlbbvjoiyqru'
+].map(p => 'https://res.cloudinary.com/dyhakqdoo/image/upload/' + p + '.png');
+
+function _photoOwners() {
+  const own = {};
+  ['estoque','comprar','experimentar','arquivo'].forEach(k => (lists[k]||[]).forEach(it => {
+    getPhotos(it).forEach(r => { if (/^https?:/.test(r)) (own[r] = own[r] || []).push(it.original || '?'); });
+  }));
+  return own;
+}
+function openRecoverPhotos() {
+  if (editKey === null || editIdx === null) return;
+  const item = lists[editKey]?.[editIdx];
+  if (!item) return;
+  let ov = document.getElementById('recover-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'recover-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 40px';
+    ov.onclick = e => { if (e.target === ov) closeRecoverPhotos(); };
+    document.body.appendChild(ov);
+  }
+  const own = _photoOwners();
+  const mine = new Set(getPhotos(item));
+  const cards = CLOUD_RECOVERY_PHOTOS.map(url => {
+    const isMine = mine.has(url);
+    const others = (own[url] || []).filter(n => n !== item.original);
+    const tag = isMine ? `<span style="position:absolute;left:4px;top:4px;background:#4ade80;color:#04210f;font-size:9px;font-weight:800;border-radius:6px;padding:1px 5px">✓ deste</span>`
+              : others.length ? `<span style="position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,0.75);color:#f5c842;font-size:9px;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">em: ${others.join(', ')}</span>` : '';
+    return `<div onclick="pickRecoverPhoto('${url}')" style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,0.04);border:2px solid ${isMine ? '#4ade80' : 'rgba(255,255,255,0.1)'};${others.length && !isMine ? 'opacity:0.55;' : ''}">
+      <img src="${url}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block" alt="">${tag}</div>`;
+  }).join('');
+  ov.innerHTML = `
+    <div style="max-width:640px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div style="flex:1;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">☁️ Fotos na nuvem</div>
+        <button onclick="closeRecoverPhotos()" style="padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.5">Toque na foto de <strong style="color:#e8e8f0">${item.original || 'este perfume'}</strong> para adicioná-la. Fotos esmaecidas já estão em outro perfume.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px">${cards}</div>
+    </div>`;
+  ov.style.display = 'block';
+}
+function closeRecoverPhotos() {
+  const ov = document.getElementById('recover-overlay');
+  if (ov) ov.style.display = 'none';
+}
+async function pickRecoverPhoto(url) {
+  if (editKey === null || editIdx === null) return;
+  const item = lists[editKey]?.[editIdx];
+  if (!item) return;
+  await normalizePhotos(item);
+  if (item.photos.includes(url)) { item.photoIdx = item.photos.indexOf(url); }
+  else { item.photos.push(url); item.photoIdx = item.photos.length - 1; }
+  syncActivePhoto(item);
+  save(editKey, lists[editKey]);
+  renderAll();
+  renderEditPhotos();
+  closeRecoverPhotos();
+  showToast('☁️ Foto recuperada', '#38bdf8');
+}
+
 async function handleEditPhotoUpload(event) {
   const files = Array.from(event.target.files || []);
   event.target.value = '';
