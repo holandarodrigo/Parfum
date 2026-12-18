@@ -1099,6 +1099,57 @@ body::-webkit-scrollbar { display:none; }
 .pv2-n svg { width:32px; height:32px; margin-bottom:2px; }
 .pv2-sub { margin:10px 0 6px; }
 .pv2-bar { height:20px; font-size:11.5px; margin-bottom:2px; }
+.tp-search{display:flex;align-items:center;gap:8px;margin:8px 14px 0;background:#15151f;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 12px}
+.tp-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#e8e8f0;font-size:16px;padding:11px 0;font-family:inherit}
+.tp-row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0}
+.tp-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c,#888) 45%,transparent);background:rgba(255,255,255,.03);color:color-mix(in srgb,var(--c,#ccc) 75%,#fff);cursor:pointer;font-family:inherit;line-height:1.2}
+.tp-chip b{font-weight:600;opacity:.6;font-size:11px}
+.tp-chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:#fff}
+.tp-chip[data-zero]{opacity:.38}
+.tp-chip svg{width:18px;height:18px;flex:none}
+.tp-clear{--c:#f87171}
+.tp-count{margin-left:auto;align-self:center;font-size:11px;color:var(--text3)}
+.tp-tabs{display:flex;gap:6px;padding:10px 14px 0}
+.tp-tab{flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.tp-tab.on{background:rgba(124,106,247,.18);border-color:rgba(124,106,247,.5);color:#fff}
+.tp-tab b{color:#c9b27a}
+.tp-panel{max-height:156px;overflow-y:auto}
+.tp-empty{font-size:12px;color:var(--text3)}
+.tp-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 0}
+.tp-sum-c{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 11px;display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:6px}
+.tp-sum-c span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);font-weight:700}
+.tp-sum-c b{font-size:18px;font-weight:700;text-align:right}
+.tp-sum-c i{grid-column:1/3;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;display:flex}
+.tp-sum-c em{display:block;height:100%}
+.tp-lvl{display:flex;align-items:center;gap:12px;padding:6px 12px}
+.tp-lvl span{display:block;margin-bottom:2px}
+.tp-lvl b{font-size:26px;font-weight:300;color:#d8fbf8;text-align:left;letter-spacing:.01em}
+.tp-dn{display:flex;align-items:center;justify-content:space-around;padding:6px 8px}
+.tp-dn>div{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.tp-dn i{font-style:normal;font-size:19px}
+.tp-dn b{font-size:18px;font-weight:600;text-align:center}
+.tp-dn small{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.tp-dn>em{width:1px;height:38px;background:rgba(255,255,255,.1)}
+.shelf-mode{display:flex;align-items:center;gap:6px;padding:14px 14px 2px}
+.shelf-mode span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#c9b27a;font-weight:700;margin-right:auto}
+.shelf-mode button{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:inherit}
+.shelf-mode button.on{background:rgba(201,178,122,.16);border-color:rgba(201,178,122,.5);color:#f2e2b8}
+.shelf{margin:8px 14px 4px}
+.shelf-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.shelf-t{font-size:14px;font-weight:700;color:var(--c)}
+.shelf-n{font-size:11px;color:var(--text3)}
+.shelf-g{margin-left:auto;display:flex;align-items:center;gap:6px}
+.shelf-g i{width:72px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.shelf-g em{display:block;height:100%;border-radius:3px}
+.shelf-g b{font-size:12.5px;font-weight:600;min-width:34px;text-align:right;color:#e8e8f0}
+.shelf-g svg{display:block}
+.shelf-wall{border-radius:12px 12px 0 0;background:radial-gradient(120% 100% at 50% 100%,color-mix(in srgb,var(--c) 34%,transparent),transparent 74%),linear-gradient(180deg,rgba(255,255,255,.015),color-mix(in srgb,var(--c) 7%,transparent));border:1px solid color-mix(in srgb,var(--c) 16%,transparent);border-bottom:none;padding:6px 6px 1px;overflow-x:auto;scrollbar-width:none}
+.shelf-wall::-webkit-scrollbar{display:none}
+.shelf-row{display:flex;gap:2px;align-items:flex-end;min-height:70px}
+.sh-bt{flex:none;width:54px;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.sh-bt img,.sh-bt svg{height:54px;width:44px;object-fit:contain;filter:drop-shadow(0 7px 6px rgba(0,0,0,.6))}
+.sh-bt span{font-size:9px;color:var(--text2);max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelf-plank{height:8px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 50%,#4a3420),color-mix(in srgb,var(--c) 22%,#1a120a));box-shadow:0 8px 14px -6px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
 </style>
 </head>
 <body>
@@ -1447,13 +1498,13 @@ window.addEventListener('load', function() {
 // ─── CATEGORIES ──────────────────────────────────────────────────────────────
 // ─── CATEGORIES ──────────────────────────────────────────────────────────────
 const CAT = {
-  ambar:      { label:'Âmbar',      emoji:'🟠', color:'#f08a2c', bg:'rgba(240,138,44,0.13)'  },
-  amadeirado: { label:'Amadeirado', emoji:'🪵', color:'#c08a52', bg:'rgba(192,138,82,0.15)'  },
-  aromatico:  { label:'Aromático',  emoji:'🌿', color:'#4ade80', bg:'rgba(74,222,128,0.12)'  },
-  citrico:    { label:'Cítrico',    emoji:'🍋', color:'#facc15', bg:'rgba(250,204,21,0.12)'  },
-  floral:     { label:'Floral',     emoji:'🌸', color:'#f472b6', bg:'rgba(244,114,182,0.12)' },
-  chipre:     { label:'Chipre',     emoji:'🍂', color:'#8fbf9a', bg:'rgba(143,191,154,0.13)' },
-  couro:      { label:'Couro',      emoji:'🟤', color:'#c0705a', bg:'rgba(192,112,90,0.15)'  },
+  ambar:      { label:'Âmbar',      emoji:'🍯', color:'#d9465f', bg:'rgba(217,70,95,0.14)'  },
+  amadeirado: { label:'Amadeirado', emoji:'🪵', color:'#b07a46', bg:'rgba(176,122,70,0.14)'  },
+  aromatico:  { label:'Aromático',  emoji:'🌿', color:'#3fb6f2', bg:'rgba(63,182,242,0.14)'  },
+  citrico:    { label:'Cítrico',    emoji:'🍋', color:'#b8f03c', bg:'rgba(184,240,60,0.14)'  },
+  floral:     { label:'Floral',     emoji:'🌸', color:'#f278c8', bg:'rgba(242,120,200,0.14)' },
+  chipre:     { label:'Chipre',     emoji:'🍂', color:'#6fcf97', bg:'rgba(111,207,151,0.14)' },
+  couro:      { label:'Couro',      emoji:'🧳', color:'#9a6af0', bg:'rgba(154,106,240,0.14)'  },
 };
 // Nuance (classificação secundária) — 2ª parte do grupo olfativo da Fragrantica
 const NUANCE = {
@@ -1464,6 +1515,7 @@ const NUANCE = {
   citrico:{label:'Cítrico',color:'#facc15'}, ambar:{label:'Âmbar',color:'#f08a2c'}, couro:{label:'Couro',color:'#c0705a'},
   tabaco:{label:'Tabaco',color:'#c8923e'}, chipre:{label:'Chipre',color:'#8fbf9a'}, aldeidico:{label:'Aldeídico',color:'#e2e8f0'},
 };
+try { if (localStorage.getItem('parfum_palette_v') !== '1c') { localStorage.removeItem('parfum_cat_colors'); localStorage.setItem('parfum_palette_v', '1c'); } } catch (e) {}
 function nuanceOf(k) { const n = NUANCE[k]; return n ? { label: n.label, color: n.color, bg: n.color + '1f' } : null; }
 
 // Migração única das 7 categorias antigas → família + nuance (marcadas como provisórias)
@@ -1814,7 +1866,10 @@ function passesFilter(item) {
   const dn = Array.isArray(item.dn) ? item.dn : (item.dn ? [item.dn] : []);
   const dnOk  = filterDN==='todos' || dn.includes(filterDN);
   const reporOk = !filterRepor || item.qty === 0;
-  return catOk && dnOk && reporOk;
+  const nuOk = !filterNu.size || filterNu.has(item.cat2);
+  const notesOk = !filterNotes.size || [...filterNotes].every(n => _itemHasNote(item, n));
+  const textOk = !filterText || _itemText(item).includes(_norm(filterText));
+  return catOk && dnOk && reporOk && nuOk && notesOk && textOk;
 }
 
 // ─── FILTER UI ───────────────────────────────────────────────────────────────
@@ -1830,126 +1885,178 @@ function setDNFilter(val) { filterDN=val; renderFilters(); renderAll(); }
 
 // ─── DASHBOARD ───────────────────────────────────────────────────────────────
 // ─── DASHBOARD ───────────────────────────────────────────────────────────────
+
+// ─── Frasco de vidro realista (SVG em camadas) — medidor de nível ────────────
+let _flaskN = 0;
+function realFlaskSvg(col, pct, w) {
+  const id = 'fk' + (++_flaskN);
+  pct = Math.max(0, Math.min(100, pct || 0));
+  const top = 26, bot = 72.5, lvl = bot - (bot - top) * pct / 100, h = Math.round(w * 80 / 60);
+  return `<svg class="rflask" width="${w}" height="${h}" viewBox="0 0 60 80" aria-hidden="true">
+  <defs>
+    <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".34"/><stop offset=".08" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".03"/><stop offset=".62" stop-color="#fff" stop-opacity=".02"/><stop offset=".9" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#dff0ff" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${col}"/><stop offset=".14" stop-color="${col}" stop-opacity=".62"/><stop offset=".42" stop-color="${col}" stop-opacity=".78"/><stop offset=".78" stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="${col}"/></linearGradient>
+    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="${id}r" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#4a3608"/><stop offset=".16" stop-color="#c9a648"/><stop offset=".3" stop-color="#fff3c4"/><stop offset=".42" stop-color="#e6c66a"/><stop offset=".6" stop-color="#8a6a1c"/><stop offset=".82" stop-color="#5a420e"/><stop offset=".93" stop-color="#d4b45a"/><stop offset="1" stop-color="#7a5c16"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+    <clipPath id="${id}k"><rect x="8.6" y="${top}" width="42.8" height="${bot - top}" rx="9"/></clipPath>
+    <filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="${id}s" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".55"/></filter>
+  </defs>
+  <ellipse cx="30" cy="77.2" rx="23" ry="2.4" fill="#000" opacity=".65" filter="url(#${id}f)"/>
+  <ellipse cx="30" cy="76.4" rx="15" ry="2" fill="${col}" opacity="${pct ? .45 : 0}" filter="url(#${id}f)"/>
+  <g clip-path="url(#${id}k)">
+    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}l)"/>
+    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}d)"/>
+    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}r)"/>
+    <path d="M8 ${lvl + 0.4} Q30 ${lvl + 2.6} 52 ${lvl + 0.4}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".7"/>
+    <ellipse cx="30" cy="${lvl}" rx="21.4" ry="1.9" fill="${col}"/>
+    <ellipse cx="30" cy="${lvl - 0.3}" rx="19" ry="1" fill="#fff" opacity=".4"/>
+    <ellipse cx="22" cy="${(lvl + bot) / 2}" rx="2.2" ry="${Math.max(0, (bot - lvl) / 2 - 3)}" fill="#fff" opacity=".12" filter="url(#${id}s)"/>
+    <circle cx="38" cy="${bot - 6}" r=".9" fill="#fff" opacity="${pct > 15 ? .45 : 0}"/><circle cx="41" cy="${bot - 11}" r=".6" fill="#fff" opacity="${pct > 25 ? .35 : 0}"/>
+  </g>
+  <rect x="6.4" y="22" width="47.2" height="54" rx="11" fill="url(#${id}g)" stroke="#eaf4ff" stroke-opacity=".42" stroke-width=".85"/>
+  <rect x="8.6" y="24.2" width="42.8" height="49.6" rx="9" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
+  <rect x="8.2" y="${bot}" width="43.6" height="3.4" rx="1.6" fill="url(#${id}b)"/>
+  <rect x="9.8" y="27" width="2.8" height="44" rx="1.4" fill="#fff" opacity=".6" filter="url(#${id}s)"/>
+  <rect x="14.2" y="30" width=".9" height="26" rx=".45" fill="#fff" opacity=".45"/>
+  <rect x="47.6" y="29" width="1.5" height="40" rx=".75" fill="#fff" opacity=".32" filter="url(#${id}s)"/>
+  <rect x="43" y="33" width="3" height="9" rx="1.2" fill="#fff" opacity=".12"/>
+  <path d="M11.5 25.4c6-2.6 31-2.6 37 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/>
+  <path d="M10 70c5 3.4 35 3.4 40 0" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+  <rect x="23.4" y="17" width="13.2" height="6" rx="1.4" fill="url(#${id}g)" stroke="#eaf4ff" stroke-opacity=".4" stroke-width=".7"/>
+  <rect x="25" y="17.6" width="1.2" height="4.6" rx=".6" fill="#fff" opacity=".55"/>
+  <rect x="18.6" y="3" width="22.8" height="15" rx="2.6" fill="url(#${id}c)" stroke="#2e2006" stroke-width=".6"/>
+  <rect x="19.2" y="3.5" width="21.6" height="2.2" rx="1" fill="#fff8dc" opacity=".6"/>
+  <rect x="18.6" y="15.2" width="22.8" height="2.8" fill="#000" opacity=".28"/>
+  <rect x="22" y="5" width="1" height="9.5" fill="#fff" opacity=".35"/>
+</svg>`;
+}
+
+// ─── TOPO: busca + filtros (família · nuance · notas) + prateleiras ───────────
+let filterNu = new Set(), filterNotes = new Set(), filterText = '', topTab = '', shelfMode = 'auto';
+function effShelfMode() { if (shelfMode !== 'auto') return shelfMode; if (filterCats.size === 1) return 'nu'; if (filterNu.size && !filterCats.size) return 'nu'; return 'fam'; }
+let shelvesOpen = localStorage.getItem('parfum_shelves_open') !== '0';
+function toggleShelves() { shelvesOpen = !shelvesOpen; localStorage.setItem('parfum_shelves_open', shelvesOpen ? '1' : '0'); renderDashboard(); }
+function _itemNotes(it) { const p = it.pyramid || {}; return [...(p.topo || []), ...(p.coracao || []), ...(p.base || []), ...(p.flat || [])]; }
+function _noteBase(n) {
+  const ic = noteIcon(n);
+  if (ic.exact && typeof NOTE_ICONS !== 'undefined' && NOTE_ICONS[ic.k]) return NOTE_ICONS[ic.k].n.split('/')[0].replace(/\(.*?\)/g, '').trim();
+  return String(n).trim();
+}
+function _itemHasNote(it, base) { const b = _norm(base); return _itemNotes(it).some(n => _noteBase(n) === base || _norm(n).includes(b)); }
+function _itemText(it) {
+  return _norm([it.original, it.casa, it.ctNome, it.ctCasa, it.ct2Nome, it.ct2Casa, ...(it.extraCts || []).flatMap(c => [c.nome, c.casa]), ..._itemNotes(it)].filter(Boolean).join(' '));
+}
+function noteCatalog() {
+  const cnt = {};
+  ['estoque', 'comprar', 'experimentar'].forEach(k => (lists[k] || []).forEach(it => {
+    const seen = new Set(_itemNotes(it).map(_noteBase));
+    seen.forEach(b => cnt[b] = (cnt[b] || 0) + 1);
+  }));
+  return Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, c]) => ({ n, c }));
+}
+function _filtersActive() { return filterCats.size || filterNu.size || filterNotes.size || filterText; }
+function toggleNuFilter(k) { filterNu.has(k) ? filterNu.delete(k) : filterNu.add(k); renderAll(); }
+function toggleNoteFilter(n) { filterNotes.has(n) ? filterNotes.delete(n) : filterNotes.add(n); renderAll(); }
+function setTopTab(t) { topTab = topTab === t ? '' : t; renderDashboard(); }
+function setShelfMode(m) { shelfMode = (effShelfMode() === m && shelfMode !== 'auto') ? 'auto' : m; renderDashboard(); }
+function clearAllFilters() {
+  filterCats.clear(); filterNu.clear(); filterNotes.clear(); filterText = ''; shelfMode = 'auto';
+  const inp = document.getElementById('tp-search-inp'); if (inp) inp.value = '';
+  renderAll();
+}
+let _searchT = null;
+function onTopSearch(v) {
+  filterText = v.trim();
+  clearTimeout(_searchT);
+  _searchT = setTimeout(() => { ['estoque', 'comprar', 'experimentar', 'arquivo'].forEach(k => renderSection(k)); renderDashboard(); }, 120);
+}
+function pickNoteSuggestion(n) {
+  filterNotes.add(n); filterText = '';
+  const inp = document.getElementById('tp-search-inp'); if (inp) { inp.value = ''; inp.blur(); }
+  renderAll();
+}
+
+function _shelfThumb(it, idx, col) {
+  const src = bottleSrc(it);
+  const name = _esc(it.original || '');
+  const inner = src
+    ? `<img src="${src}" alt="${name}" loading="lazy">`
+    : `<svg viewBox="0 0 40 56" aria-hidden="true"><rect x="15" y="2" width="10" height="7" rx="2" fill="${col}" opacity=".7"/><rect x="5" y="9" width="30" height="45" rx="9" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-opacity=".6"/><text x="20" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</text></svg>`;
+  return `<button class="sh-bt" onclick="openDetail('estoque',${idx})" title="${name}">${inner}<span>${name}</span></button>`;
+}
+
 function renderDashboard() {
-  const items = lists.estoque;
-  if (!items.length) { document.getElementById('dashboard').innerHTML=''; return; }
-
-  const totalPct = Math.round(items.reduce((s,it)=>s+(it.qty/4)*100,0)/items.length);
-  const totalGrad = dashboardLevelColor(totalPct);
-
-  // dia/noite counts
-  const diaItems   = items.filter(it=>{ const d=Array.isArray(it.dn)?it.dn:(it.dn?[it.dn]:[]); return d.includes('dia'); });
-  const noiteItems = items.filter(it=>{ const d=Array.isArray(it.dn)?it.dn:(it.dn?[it.dn]:[]); return d.includes('noite'); });
-  const dnTotal = diaItems.length + noiteItems.length;
-  const diaPct   = dnTotal ? Math.round((diaItems.length/dnTotal)*100) : 0;
-  const noitePct = dnTotal ? 100-diaPct : 0;
-
-  // category stats — cat and cat2 both count
-  const catStats = {};
-  Object.keys(CAT).forEach(c => {
-    const inCat = items.filter(it => it.cat===c);
-    catStats[c] = inCat.length
-      ? { avg: Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length), count: inCat.length }
-      : { avg:0, count:0 };
-  });
-
-  // pie: frascos per cat (cat+cat2 each count)
-  const pieCounts = {};
-  Object.keys(CAT).forEach(c => pieCounts[c] = 0);
-  items.forEach(it => {
-    if (it.cat && CAT[it.cat])   pieCounts[it.cat]  += 1;
-    
-  });
-  const totalFrascos = Object.values(pieCounts).reduce((s,v)=>s+v, 0);
-
-  let html = ``;
-
-  // ── linha 1: nível geral | dia vs noite ──────────────────────────────────
-  html += `<div class="dash-top-row">
-    <div class="dash-bar-card" style="border:1px solid ${totalGrad}28;box-shadow:0 0 10px ${totalGrad}14">
-      <span class="dash-bar-name">Nível geral</span>
-      <span class="dash-bar-pct" style="color:${totalGrad}">${totalPct}%</span>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${totalPct}%;background:${totalGrad};box-shadow:0 0 8px ${totalGrad}99"></div>
+  const dash = document.getElementById('dashboard');
+  if (!dash) return;
+  if (!document.getElementById('tp-search-inp')) {
+    dash.innerHTML = `
+      <div class="tp-search"><span aria-hidden="true">🔎</span>
+        <input id="tp-search-inp" type="search" placeholder="Buscar perfume ou nota (ex.: bergamota)" autocomplete="off" oninput="onTopSearch(this.value)">
       </div>
-    </div>
-    ${dnTotal > 0 ? `<div class="dash-bar-card" style="border:1px solid rgba(37,99,235,0.25);box-shadow:0 0 10px rgba(37,99,235,0.08)">
-      <span class="dash-bar-name">Dia vs Noite</span>
-      <span class="dn-counts">${diaItems.length} dia · ${noiteItems.length} noite</span>
-      <div class="dn-bar-track">
-        <div class="dn-bar-dia"   style="width:${diaPct}%"></div>
-        <div class="dn-bar-noite" style="width:${noitePct}%"></div>
-      </div>
-      <div class="dn-legend">
-        <div class="dn-leg-item"><div class="dn-leg-dot" style="background:#fbbf24"></div>Dia ${diaPct}%</div>
-        <div class="dn-leg-item"><div class="dn-leg-dot" style="background:#2563eb"></div>Noite ${noitePct}%</div>
-      </div>
-    </div>` : '<div></div>'}
-  </div>`;
+      <div id="tp-dyn"></div>`;
+  }
+  const dyn = document.getElementById('tp-dyn');
+  const all = lists.estoque.map((it, idx) => ({ it, idx }));
+  const items = all.filter(x => passesFilter(x.it));
+  const notes = noteCatalog();
 
-  // ── linha 2: donut (sem legenda, clicável) | cat grid ────────────────────
-  if (totalFrascos > 0) {
-    const r=34, cx=45, cy=45, stroke=14, circ=2*Math.PI*r;
-    const catKeys = Object.keys(CAT).filter(c => pieCounts[c] > 0);
-
-    // build SVG — each slice clickable
-    let svgSlices = '', cumFrac = 0;
-    catKeys.forEach(c => {
-      const frac = pieCounts[c] / totalFrascos;
-      const dash = frac * circ;
-      const gap  = circ - dash;
-      const rotate = cumFrac * 360 - 90;
-      svgSlices += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
-        stroke="${CAT[c].color}" stroke-width="${stroke}"
-        stroke-dasharray="${dash.toFixed(3)} ${gap.toFixed(3)}"
-        stroke-dashoffset="0"
-        transform="rotate(${rotate.toFixed(3)} ${cx} ${cy})"
-        stroke-linecap="butt"
-        style="cursor:pointer;transition:opacity 0.15s"
-        onclick="donutSliceClick('${c}',${pieCounts[c]})"
-        onmouseenter="this.style.opacity=0.75"
-        onmouseleave="this.style.opacity=1"/>`;
-      cumFrac += frac;
-    });
-
-    // cat grid buttons (clicam o filtro)
-    const avgQtyDash = {};
-    catKeys.forEach(c => {
-      const inCat = items.filter(it => it.cat===c);
-      avgQtyDash[c] = inCat.length ? Math.round(inCat.reduce((s,it)=>s+(it.qty/4)*100,0)/inCat.length) : 0;
-    });
-    let catGridHtml = '';
-    catKeys.forEach(c => {
-      const col = CAT[c].color;
-      const cnt = pieCounts[c];
-      const avg = avgQtyDash[c];
-      const isActive = filterCats.has(c);
-      catGridHtml += `<button class="dash-cat-btn" onclick="toggleCatFilter('${c}')" style="
-        background:${isActive ? col+'12' : 'rgba(255,255,255,0.025)'};
-        border-color:${isActive ? col : 'rgba(255,255,255,0.06)'};
-      ">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="dash-cat-label" style="color:${isActive ? col : '#e8e8f0'}">${CAT[c].label}</span>
-          <span class="dash-cat-count" style="color:${isActive ? col : '#c0c0d8'}">${avg}%</span>
-        </div>
-        <div class="dash-cat-bar">
-          <div class="dash-cat-bar-fill" style="width:${avg}%;background:${col}"></div>
-        </div>
-      </button>`;
-    });
-
-    html += `<div class="dash-bottom-row">
-      <div class="dash-donut-wrap" id="dash-donut">
-        <svg width="106" height="106" viewBox="0 0 90 90">${svgSlices}</svg>
-        <div class="dash-donut-label" id="dash-donut-label">
-          <span class="dash-donut-label-num">${items.length}</span>
-        </div>
-      </div>
-      <div class="dash-cat-grid">${catGridHtml}</div>
-    </div>`;
+  // sugestões de nota para o texto digitado
+  let sugg = '';
+  if (filterText.length >= 2) {
+    const q = _norm(filterText);
+    const m = notes.filter(x => _norm(x.n).includes(q) && !filterNotes.has(x.n)).slice(0, 8);
+    if (m.length) sugg = `<div class="tp-row tp-sugg">${m.map(x => `<button class="tp-chip" onclick="pickNoteSuggestion(${_esc(JSON.stringify(x.n))})">${noteIconSvg(x.n, 18)} ${_esc(x.n)} <b>${x.c}</b></button>`).join('')}</div>`;
   }
 
-  document.getElementById('dashboard').innerHTML=html;
+  // chips ativos
+  const act = [
+    ...[...filterCats].map(c => `<button class="tp-chip on" style="--c:${CAT[c]?.color || '#888'}" onclick="toggleCatFilter('${c}')">${_esc(CAT[c]?.label || c)} ✕</button>`),
+    ...[...filterNu].map(k => `<button class="tp-chip on" style="--c:${NUANCE[k]?.color || '#888'}" onclick="toggleNuFilter('${k}')">${_esc(NUANCE[k]?.label || k)} ✕</button>`),
+    ...[...filterNotes].map(n => `<button class="tp-chip on" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(n))})">${noteIconSvg(n, 16)} ${_esc(n)} ✕</button>`),
+  ];
+  const activeRow = act.length || filterText ? `<div class="tp-row">${act.join('')}<button class="tp-chip tp-clear" onclick="clearAllFilters()">Limpar</button><span class="tp-count">${items.length} de ${all.length}</span></div>` : '';
+
+  // abas de filtro
+  const cntBy = (fn) => { const o = {}; lists.estoque.forEach(it => { const k = fn(it); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const famCnt = cntBy(it => it.cat), nuCnt = cntBy(it => it.cat2);
+  let panel = '';
+  if (topTab === 'fam') panel = Object.entries(CAT).map(([k, v]) => `<button class="tp-chip ${filterCats.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleCatFilter('${k}')" ${famCnt[k] ? '' : 'data-zero'}>${v.emoji || ''} ${_esc(v.label)} <b>${famCnt[k] || 0}</b></button>`).join('');
+  if (topTab === 'nu') panel = Object.entries(NUANCE).map(([k, v]) => `<button class="tp-chip ${filterNu.has(k) ? 'on' : ''}" style="--c:${v.color}" onclick="toggleNuFilter('${k}')" ${nuCnt[k] ? '' : 'data-zero'}>${_esc(v.label)} <b>${nuCnt[k] || 0}</b></button>`).join('');
+  if (topTab === 'notas') panel = notes.length ? notes.slice(0, 40).map(x => `<button class="tp-chip ${filterNotes.has(x.n) ? 'on' : ''}" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(x.n))})">${noteIconSvg(x.n, 18)} ${_esc(x.n)} <b>${x.c}</b></button>`).join('') : '<div class="tp-empty">As notas aparecem aqui conforme você cola as pirâmides da Fragrantica.</div>';
+  const tab = (id, lbl, n) => `<button class="tp-tab ${topTab === id ? 'on' : ''}" onclick="setTopTab('${id}')">${lbl}${n ? ` <b>${n}</b>` : ''}</button>`;
+  const tabs = `<div class="tp-tabs">${tab('fam', 'Família', filterCats.size)}${tab('nu', 'Nuance', filterNu.size)}${tab('notas', 'Notas', filterNotes.size)}</div>${panel ? `<div class="tp-row tp-panel">${panel}</div>` : ''}`;
+
+  // resumo
+  const lvl = arr => arr.length ? Math.round(arr.reduce((s, x) => s + (x.it.qty / 4) * 100, 0) / arr.length) : 0;
+  const tot = lvl(items), totCol = dashboardLevelColor(tot);
+  const dnOf = it => Array.isArray(it.dn) ? it.dn : (it.dn ? [it.dn] : []);
+  const dia = items.filter(x => dnOf(x.it).includes('dia')).length, noite = items.filter(x => dnOf(x.it).includes('noite')).length;
+  const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
+  const summary = `<div class="tp-sum">
+    <div class="tp-sum-c tp-lvl">${realFlaskSvg('#1fd1c9', tot, 40)}<div><span>Nível geral</span><b>${tot}%</b></div></div>
+    <div class="tp-sum-c tp-dn"><div><i>☀️</i><b style="color:#fbbf24">${dia}</b><small>dia</small></div><em></em><div><i>🌙</i><b style="color:#93b4ff">${noite}</b><small>noite</small></div></div>
+  </div>`;
+
+  // prateleiras
+  const sm = effShelfMode();
+  const groups = sm === 'fam'
+    ? [...Object.entries(CAT).map(([k, v]) => ({ k, label: v.label, color: v.color, emoji: v.emoji, list: items.filter(x => x.it.cat === k) })), { k: '_', label: 'Sem família', color: '#8a8aa0', list: items.filter(x => !CAT[x.it.cat]) }]
+    : [...Object.entries(NUANCE).map(([k, v]) => ({ k, label: v.label, color: v.color, list: items.filter(x => x.it.cat2 === k) })), { k: '_', label: 'Sem nuance', color: '#8a8aa0', list: items.filter(x => !NUANCE[x.it.cat2]) }];
+  const shelves = groups.filter(g => g.list.length).map(g => {
+    const L = lvl(g.list), lc = dashboardLevelColor(L);
+    return `<div class="shelf" style="--c:${g.color}">
+      <div class="shelf-h"><span class="shelf-t">${g.emoji ? g.emoji + ' ' : ''}${_esc(g.label)}</span><span class="shelf-n">${g.list.length}</span>
+        <span class="shelf-g" title="Nível médio">${realFlaskSvg(g.color, L, 24)}<b>${L}%</b></span></div>
+      <div class="shelf-wall"><div class="shelf-row">${g.list.map(x => _shelfThumb(x.it, x.idx, g.color)).join('')}</div></div>
+      <div class="shelf-plank"></div>
+    </div>`;
+  }).join('') || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
+  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? '▴' : '▾ Mostrar'}</button></div>`;
+
+  dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? shelves : '');
 }
 
 
@@ -3518,7 +3625,7 @@ renderAll();
 
 
 // ─── SETTINGS ────────────────────────────────────────────────────────────────
-const CAT_DEFAULT_COLORS = { ambar:'#f08a2c', amadeirado:'#c08a52', aromatico:'#4ade80', citrico:'#facc15', floral:'#f472b6', chipre:'#8fbf9a', couro:'#c0705a' };
+const CAT_DEFAULT_COLORS = { ambar:'#d9465f', amadeirado:'#b07a46', aromatico:'#3fb6f2', citrico:'#b8f03c', floral:'#f278c8', chipre:'#6fcf97', couro:'#9a6af0' };
 
 function openSettings() {
   const ov = document.getElementById('settings-overlay');
