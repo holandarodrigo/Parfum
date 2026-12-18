@@ -2118,7 +2118,6 @@ function renderDetailModal() {
   const pyramidBlock = `<div class="detail-block" id="pyramid-block" style="margin-top:8px">
     <div class="detail-block-title">Pirâmide Olfativa</div>
     <div class="pyramid-wrap" id="pyramid-content">
-      <div class="pyramid-loading">Carregando notas...</div>
     </div>
   </div>`;
 
@@ -2205,7 +2204,7 @@ function renderDetailModal() {
     </div>`;
 
   // Load pyramid after DOM update
-  setTimeout(() => loadPyramid(item.original, item.casa || ''), 50);
+  setTimeout(() => loadPyramid(key, i), 50);
 }
 
 function changeQtyDetail(key,i,dir) { lists[key][i].qty=Math.min(4,Math.max(0,lists[key][i].qty+dir)); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
@@ -2445,8 +2444,6 @@ function confirmAdd() {
   save(activeSheetKey,lists[activeSheetKey]);
   renderSection(activeSheetKey); renderDashboard(); closeSheet();
 
-  // Pré-carregar pirâmide olfativa em background
-  prefetchPyramid(original, casa);
 
   // Toast de confirmação
   const catName = cat && CAT[cat] ? CAT[cat].label : '';
@@ -2798,234 +2795,184 @@ function doDelete() {
 
 
 // ─── OLFACTIVE PYRAMID ───────────────────────────────────────────────────────
-// ─── OLFACTIVE PYRAMID ───────────────────────────────────────────────────────
-const CLAUDE_PROXY = 'https://us-central1-parfum-72a3c.cloudfunctions.net/claudeProxy';
+// Fonte única: a Fragrantica, colada pelo usuário (sem IA, sem custo).
+// item.pyramid = { topo:[], coracao:[], base:[], flat:[], src:'fragrantica'|'manual', at:'AAAA-MM-DD' }
+// (a antiga geração por IA e a tabela fixa foram removidas por errarem muito)
 
-async function callClaude(body) {
-  body.model = 'claude-sonnet-4-6';
-  const res = await fetch(CLAUDE_PROXY, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) {
-    const errText = await res.text();
-    console.error('Claude proxy error:', res.status, errText);
-    throw new Error(`HTTP ${res.status}: ${errText}`);
-  }
-  return res.json();
-}
-
-const pyramidCache = {
-  'Imagination LV|Louis Vuitton': {
-    topo:    ['Bergamota', 'Genebra', 'Limão'],
-    coracao: ['Íris', 'Cedro', 'Noz-moscada'],
-    base:    ['Almíscar', 'Âmbar', 'Madeira de Sândalo']
-  },
-  'Haltane|': {
-    topo:    ['Bergamota', 'Cardamomo', 'Pimenta Rosa'],
-    coracao: ['Lavanda', 'Gerânio', 'Patchouli'],
-    base:    ['Âmbar', 'Almíscar', 'Baunilha']
-  },
-  'Althair|': {
-    topo:    ['Bergamota', 'Maçã', 'Aldeidros'],
-    coracao: ['Baunilha', 'Lavanda', 'Canela'],
-    base:    ['Baunilha', 'Âmbar', 'Almíscar Branco']
-  },
-  '212 VIP Black|Carolina Herrera': {
-    topo:    ['Bergamota', 'Lavanda', 'Pimenta Preta'],
-    coracao: ['Rum', 'Baunilha', 'Couro'],
-    base:    ['Âmbar', 'Patchouli', 'Almíscar']
-  },
-  'One Million Parfum|Paco Rabanne': {
-    topo:    ['Toranja', 'Canela', 'Cardamomo'],
-    coracao: ['Coco', 'Flor de Laranjeira', 'Rosa'],
-    base:    ['Patchouli', 'Couro', 'Âmbar']
-  },
-  'Bleu de Chanel|Chanel': {
-    topo:    ['Toranja', 'Limão', 'Menta'],
-    coracao: ['Gengibre', 'Noz-moscada', 'Jasmim'],
-    base:    ['Cedro', 'Sândalo', 'Incenso']
-  },
-  'Bleu de Channel|Chanel': {
-    topo:    ['Toranja', 'Limão', 'Menta'],
-    coracao: ['Gengibre', 'Noz-moscada', 'Jasmim'],
-    base:    ['Cedro', 'Sândalo', 'Incenso']
-  },
-  'Bleu de Chanel|': {
-    topo:    ['Toranja', 'Limão', 'Menta'],
-    coracao: ['Gengibre', 'Noz-moscada', 'Jasmim'],
-    base:    ['Cedro', 'Sândalo', 'Incenso']
-  },
-  'Layton Exclusif|Parfums de Marly': {
-    topo:    ['Bergamota', 'Maçã', 'Lavanda'],
-    coracao: ['Gerânio', 'Violeta', 'Noz-moscada'],
-    base:    ['Baunilha', 'Almíscar', 'Âmbar']
-  },
-  'Sauvage Elixir|Dior': {
-    topo:    ['Canela', 'Noz-moscada', 'Cardamomo'],
-    coracao: ['Pomelo', 'Lavanda', 'Gengibre'],
-    base:    ['Madeira de Sândalo', 'Âmbar Cinza', 'Almíscar']
-  },
-  'Arbo Intenso|': {
-    topo:    ['Bergamota', 'Limão', 'Toranja'],
-    coracao: ['Cedro', 'Lavanda', 'Vetiver'],
-    base:    ['Almíscar', 'Âmbar', 'Patchouli']
-  },
-  'Herod|Parfums de Marly': {
-    topo:    ['Bergamota', 'Canela'],
-    coracao: ['Tabaco', 'Baunilha', 'Íris'],
-    base:    ['Baunilha', 'Sândalo', 'Almíscar Branco']
-  },
-  'Pegasus Exclusif|Parfums de Marly': {
-    topo:    ['Bergamota', 'Lavanda', 'Mandarina'],
-    coracao: ['Baunilha', 'Almíscar', 'Íris'],
-    base:    ['Âmbar', 'Sândalo', 'Almíscar Branco']
-  },
-  'Greenly|': {
-    topo:    ['Bergamota', 'Limão', 'Menta'],
-    coracao: ['Lavanda', 'Cedro Verde', 'Vetiver'],
-    base:    ['Almíscar Branco', 'Âmbar', 'Madeira']
-  },
-  'Invictus Victory|Paco Rabanne': {
-    topo:    ['Bergamota', 'Toranja', 'Louro'],
-    coracao: ['Guaiac', 'Jasmim', 'Cardamomo'],
-    base:    ['Âmbar', 'Patchouli', 'Almíscar']
-  },
-  'Phebo Santalum|Phebo': {
-    topo:    ['Bergamota', 'Limão'],
-    coracao: ['Sândalo', 'Âmbar', 'Rosa'],
-    base:    ['Almíscar Branco', 'Baunilha', 'Cedro']
-  },
-  'Essencial Oud Pimenta|Natura': {
-    topo:    ['Pimenta Preta', 'Pimenta Rosa', 'Cardamomo'],
-    coracao: ['Oud', 'Rosa', 'Gerânio'],
-    base:    ['Âmbar', 'Almíscar', 'Patchouli']
-  },
-  'Tom Ford Ombré Leather|Tom Ford': {
-    topo:    ['Cardamomo', 'Pimenta Preta'],
-    coracao: ['Couro', 'Flor de Jasmim', 'Patchouli'],
-    base:    ['Âmbar', 'Almíscar', 'Musgo de Carvalho']
-  },
-  'Versace Pour Homme|Versace': {
-    topo:    ['Limão', 'Bergamota', 'Néroli'],
-    coracao: ['Jacinto', 'Cedro', 'Pimenta'],
-    base:    ['Almíscar', 'Âmbar', 'Civet']
-  },
-  'Invictus Victory Elixir|Paco Rabanne': {
-    topo:    ['Toranja', 'Cardamomo', 'Pimenta'],
-    coracao: ['Baunilha', 'Guaiac', 'Couro'],
-    base:    ['Âmbar', 'Patchouli', 'Almíscar']
-  },
-  'Carlisle|Parfums de Marly': {
-    topo:    ['Bergamota', 'Lavanda', 'Alcaravia'],
-    coracao: ['Cedro', 'Rosa', 'Íris'],
-    base:    ['Baunilha', 'Âmbar', 'Almíscar']
-  },
-  'Le Male Le Parfum|Jean Paul Gaultier': {
-    topo:    ['Lavanda', 'Menta'],
-    coracao: ['Baunilha', 'Sálvia', 'Flor de Laranjeira'],
-    base:    ['Almíscar', 'Âmbar', 'Cedro']
-  },
-  'Aventus|Creed': {
-    topo:    ['Abacaxi', 'Bergamota', 'Groselha Preta', 'Maçã'],
-    coracao: ['Bétula', 'Jasmim', 'Rosa', 'Patchouli'],
-    base:    ['Almíscar', 'Âmbar Cinza', 'Vetiver', 'Carvalho']
-  },
+const _PYR_MARK = {
+  topo:    /notas?\s+de\s+(?:topo|sa[ií]da|cabe[çc]a)|top\s+notes?|head\s+notes?/gi,
+  coracao: /notas?\s+de\s+(?:cora[çc][ãa]o|meio)|middle\s+notes?|heart\s+notes?/gi,
+  base:    /notas?\s+de\s+(?:fundo|base)|base\s+notes?/gi,
 };
+const _PYR_STOP = /\b(?:votos?|vote|longevidade|longevity|fixa[çc][ãa]o|proje[çc][ãa]o|rastro|sillage|avalia[çc][õo]es|reviews?|perfumista|perfumer|nariz|imagens|fotos|esta vers[ãa]o|this version|lan[çc]ad[oa]|launched|g[êe]nero|gender|acordes|accords)\b/i;
+const _PYR_JUNK = new Set(['as','os','a','o','e','and','the','are','is','são','sao','é','de','notas','notes','nota','note','inclui','incluem','include','includes']);
 
-// ─── PYRAMID PREFETCH — busca e salva no background ao cadastrar ──────────────
-async function prefetchPyramid(name, casa) {
-  const cacheKey = name + '|' + (casa || '');
-
-  // Já está no cache em memória — nada a fazer
-  if (pyramidCache[cacheKey]) return;
-
-  // Verificar localStorage antes de chamar API
-  try {
-    const stored = localStorage.getItem('parfum_pyramid_' + cacheKey);
-    if (stored) {
-      pyramidCache[cacheKey] = JSON.parse(stored);
-      return;
-    }
-  } catch(e) {}
-
-  // Buscar via API em background
-  try {
-    const fullName = casa ? `${name} · ${casa}` : name;
-    const prompt = `Você é um especialista em perfumaria. Forneça a pirâmide olfativa do perfume "${fullName}".\nResponda SOMENTE com JSON válido, sem markdown, sem texto extra, sem explicações:\n{"topo":["nota1","nota2"],"coracao":["nota1","nota2"],"base":["nota1","nota2"]}\nUse nomes em português quando possível. Máximo 5 notas por camada.`;
-
-    const data = await callClaude({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 400,
-      messages: [{ role: 'user', content: prompt }]
-    });
-    const text = (data.content?.find(b => b.type === 'text')?.text || '').trim();
-    const clean = text.replace(/```json|```/g, '').trim();
-    const pyramid = JSON.parse(clean);
-
-    if (!pyramid.topo || !pyramid.coracao || !pyramid.base) throw new Error('formato inválido');
-
-    // Salvar em memória e localStorage
-    pyramidCache[cacheKey] = pyramid;
-    try { localStorage.setItem('parfum_pyramid_' + cacheKey, JSON.stringify(pyramid)); } catch(e) {}
-
-  } catch(e) {
-    // Falha silenciosa — será tentado novamente ao abrir o card
-  }
+// conectores só minúsculos ('e'/'and'): preserva nomes como 'Iso E Super'
+function _pyrSplit(seg) {
+  seg = seg.replace(/^[\s:–—-]*(?:(?:s[ãa]o|are|is|incluem|include)(?=[\s:]))?[\s:]*/i, '');
+  const cut = seg.search(_PYR_STOP);
+  if (cut > -1) seg = seg.slice(0, cut);
+  const dot = seg.search(/\.(\s|$)/);
+  if (dot > -1) seg = seg.slice(0, dot);
+  const out = [];
+  seg.split(/\n|,|;|\s+e\s+|\s+and\s+|•|·|\|/).forEach(t => {
+    t = t.replace(/^[\s\-–—*:]+|[\s\-–—*:]+$/g, '').replace(/\s+/g, ' ');
+    if (!t || t.length > 40 || _PYR_JUNK.has(t.toLowerCase()) || /^\d+$/.test(t)) return;
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (!out.some(o => o.toLowerCase() === t.toLowerCase())) out.push(t);
+  });
+  return out.slice(0, 25);
 }
 
-async function loadPyramid(name, casa) {
-  const cacheKey = name + '|' + (casa || '');
+// Extrai topo/coração/fundo de um texto copiado da Fragrantica (PT ou EN),
+// seja a frase da descrição ("As notas de topo são X e Y; ...") ou o bloco da pirâmide.
+function parseFragranticaNotes(text) {
+  text = (text || '').replace(/\r/g, '');
+  const hits = [];
+  for (const [layer, re] of Object.entries(_PYR_MARK)) {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(text))) hits.push({ layer, start: m.index, end: m.index + m[0].length });
+  }
+  hits.sort((x, y) => x.start - y.start);
+  const res = { topo: [], coracao: [], base: [], flat: [] };
+  // usa a primeira ocorrência de cada camada que ainda não foi preenchida
+  hits.forEach((h, k) => {
+    if (res[h.layer].length) return;
+    const next = hits.slice(k + 1).find(n => n.start >= h.end);
+    res[h.layer] = _pyrSplit(text.slice(h.end, next ? next.start : text.length));
+  });
+  if (!res.topo.length && !res.coracao.length && !res.base.length) {
+    // Perfume sem pirâmide (só "Notas"/"Notes"): lista única
+    const m = /(?:^|\n|\b)(?:notas(?:\s+olfativas)?|fragrance\s+notes|notes)\s*[:\n]/i.exec(text);
+    res.flat = _pyrSplit(m ? text.slice(m.index + m[0].length) : text);
+  }
+  return res;
+}
+
+function _pyrHasData(p) {
+  return p && ['topo','coracao','base','flat'].some(k => Array.isArray(p[k]) && p[k].length);
+}
+function fragranticaSearchUrl(item) {
+  const q = `site:fragrantica.com.br ${item.original || ''} ${item.casa || ''}`.trim();
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+}
+
+function loadPyramid(key, i) {
   const el = document.getElementById('pyramid-content');
-  if (!el) return;
-
-  // Check localStorage if not in memory cache
-  if (!pyramidCache[cacheKey]) {
-    try {
-      const stored = localStorage.getItem('parfum_pyramid_' + cacheKey);
-      if (stored) pyramidCache[cacheKey] = JSON.parse(stored);
-    } catch(e) {}
-  }
-
-  // Try exact key first, then name-only fallback
-  const data = pyramidCache[cacheKey] || pyramidCache[name + '|'] || pyramidCache[name + '|' + casa] ||
-    Object.keys(pyramidCache).find(k => k.startsWith(name + '|')) && pyramidCache[Object.keys(pyramidCache).find(k => k.startsWith(name + '|'))];
-
-  if (data) {
-    renderPyramid(data);
-    return;
-  }
-
-  // Try API (works when hosted on a server)
-  try {
-    const fullName = casa ? `${name} · ${casa}` : name;
-    const prompt = `Você é um especialista em perfumaria. Forneça a pirâmide olfativa do perfume "${fullName}".
-Responda SOMENTE com JSON válido, sem markdown, sem texto extra, sem explicações:
-{"topo":["nota1","nota2"],"coracao":["nota1","nota2"],"base":["nota1","nota2"]}
-Use nomes em português quando possível. Máximo 5 notas por camada.`;
-
-    const data = await callClaude({
-        model: 'claude-sonnet-4-6',
-        max_tokens: 400,
-        messages: [{ role: 'user', content: prompt }]
-      });
-    const text = (data.content?.find(b => b.type === 'text')?.text || '').trim();
-    const clean = text.replace(/```json|```/g, '').trim();
-    const pyramid = JSON.parse(clean);
-
-    if (!pyramid.topo || !pyramid.coracao || !pyramid.base) throw new Error('formato inválido');
-
-    pyramidCache[cacheKey] = pyramid;
-    try { localStorage.setItem('parfum_pyramid_' + cacheKey, JSON.stringify(pyramid)); } catch(e) {}
-    if (document.getElementById('pyramid-content')) renderPyramid(pyramid);
-
-  } catch(e) {
-    // If API fails, show message
-    const errEl = document.getElementById('pyramid-content');
-    if (errEl) errEl.innerHTML = `<div class="pyramid-error">Não foi possível carregar a pirâmide. Verifique sua conexão.<br><small style="opacity:0.5">${e.message}</small></div>`;
+  const item = lists[key]?.[i];
+  if (!el || !item) return;
+  const btn = 'padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
+  const search = `<a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">🔎 Fragrantica</a>`;
+  if (_pyrHasData(item.pyramid)) {
+    renderPyramid(item.pyramid);
+    const p = item.pyramid;
+    const badge = p.src === 'fragrantica' ? '✓ Fragrantica' : '✏️ Manual';
+    el.insertAdjacentHTML('beforeend', `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px">
+        <span style="font-size:10px;font-weight:700;color:${p.src === 'fragrantica' ? '#4ade80' : 'var(--text3)'};margin-right:auto">${badge}${p.at ? ' · ' + p.at.split('-').reverse().join('/') : ''}</span>
+        ${search}
+        <button onclick="openPyramidEditor('${key}',${i})" style="${btn}background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--text2)">✏️ Editar</button>
+      </div>`);
+  } else {
+    el.innerHTML = `
+      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px">Sem pirâmide ainda. Abra o perfume na Fragrantica, copie as notas e cole aqui.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${search}
+        <button onclick="openPyramidEditor('${key}',${i},true)" style="${btn}background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:#4ade80">📋 Colar notas</button>
+      </div>`;
   }
 }
+
+// ─── Editor: colar da Fragrantica / editar à mão ─────────────
+let _pyrEdit = null;
+function openPyramidEditor(key, i, autoPaste) {
+  const item = lists[key]?.[i];
+  if (!item) return;
+  _pyrEdit = { key, i, src: item.pyramid?.src || 'manual' };
+  let ov = document.getElementById('pyr-editor');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'pyr-editor';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 40px';
+    ov.onclick = e => { if (e.target === ov) closePyramidEditor(); };
+    document.body.appendChild(ov);
+  }
+  const p = item.pyramid || {};
+  const ta = 'width:100%;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e8e8f0;font-family:Inter,sans-serif;font-size:13px;padding:9px 10px;resize:vertical';
+  const lbl = (t, c) => `<div style="font-size:11px;font-weight:700;color:${c};margin:12px 0 5px">${t}</div>`;
+  const val = a => (a || []).join(', ');
+  ov.innerHTML = `
+    <div style="max-width:560px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <div style="flex:1;font-family:Inter,sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">Pirâmide · ${item.original || ''}</div>
+        <button onclick="closePyramidEditor()" style="padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o trecho das notas (ou a página inteira) da Fragrantica. O app separa topo, coração e fundo.</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <button onclick="pastePyramidClipboard()" style="flex:1;padding:10px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
+        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="padding:10px 12px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
+      </div>
+      <textarea id="pyr-raw" rows="4" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
+      <div id="pyr-msg" style="font-size:11px;min-height:14px;margin-top:6px;color:var(--text3)"></div>
+      ${lbl('☀️ Topo', '#fde68a')}<textarea id="pyr-topo" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.topo)}</textarea>
+      ${lbl('🌸 Coração', '#f9a8d4')}<textarea id="pyr-coracao" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.coracao)}</textarea>
+      ${lbl('🌲 Fundo', '#c4b5fd')}<textarea id="pyr-base" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.base)}</textarea>
+      ${lbl('🧪 Notas (perfume sem pirâmide)', 'var(--text2)')}<textarea id="pyr-flat" rows="2" style="${ta}" oninput="_pyrEdit.src='manual'">${val(p.flat)}</textarea>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">Separe as notas por vírgula.</div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        ${_pyrHasData(p) ? `<button onclick="savePyramidEditor(true)" style="flex:1;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(248,113,113,0.3);color:#f87171;font-size:13px;font-weight:600;cursor:pointer">Apagar</button>` : ''}
+        <button onclick="savePyramidEditor()" style="flex:2;padding:12px;border-radius:12px;background:rgba(124,106,247,0.2);border:1px solid rgba(124,106,247,0.45);color:#e8e8f0;font-size:14px;font-weight:700;cursor:pointer">Salvar</button>
+      </div>
+    </div>`;
+  ov.style.display = 'block';
+  if (autoPaste) pastePyramidClipboard(true);
+}
+function closePyramidEditor() {
+  const ov = document.getElementById('pyr-editor');
+  if (ov) ov.style.display = 'none';
+  _pyrEdit = null;
+}
+async function pastePyramidClipboard(silent) {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t || !t.trim()) throw new Error('vazio');
+    document.getElementById('pyr-raw').value = t;
+    applyPyramidPaste(t);
+  } catch(e) {
+    const msg = document.getElementById('pyr-msg');
+    if (msg && !silent) { msg.style.color = '#f5c842'; msg.textContent = 'Não consegui ler a área de transferência — cole no campo acima.'; }
+    document.getElementById('pyr-raw')?.focus();
+  }
+}
+function applyPyramidPaste(text) {
+  const r = parseFragranticaNotes(text);
+  const msg = document.getElementById('pyr-msg');
+  const n = r.topo.length + r.coracao.length + r.base.length + r.flat.length;
+  if (!n) { if (msg) { msg.style.color = '#f5c842'; msg.textContent = text.trim() ? 'Não achei "notas de topo / coração / fundo" nesse texto.' : ''; } return; }
+  ['topo','coracao','base','flat'].forEach(k => { document.getElementById('pyr-' + k).value = r[k].join(', '); });
+  _pyrEdit.src = 'fragrantica';
+  if (msg) { msg.style.color = '#4ade80'; msg.textContent = `✓ ${n} notas encontradas — confira e salve.`; }
+}
+function savePyramidEditor(clear) {
+  if (!_pyrEdit) return;
+  const { key, i, src } = _pyrEdit;
+  const item = lists[key]?.[i];
+  if (!item) return closePyramidEditor();
+  if (clear) {
+    delete item.pyramid;
+  } else {
+    const get = k => document.getElementById('pyr-' + k).value.split(/,|\n|;/).map(t => t.trim()).filter(Boolean);
+    const p = { topo: get('topo'), coracao: get('coracao'), base: get('base'), flat: get('flat'), src, at: new Date().toISOString().slice(0, 10) };
+    if (!_pyrHasData(p)) { delete item.pyramid; } else item.pyramid = p;
+  }
+  save(key, lists[key]);
+  closePyramidEditor();
+  loadPyramid(key, i);
+  showToast(clear ? 'Pirâmide apagada' : '✓ Pirâmide salva', clear ? '#f5c842' : '#4ade80');
+}
+
+// Limpa os caches antigos da pirâmide gerada por IA (não são mais usados)
+try { Object.keys(localStorage).filter(k => k.startsWith('parfum_pyramid_')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
 
 function renderPyramid(p) {
   const el = document.getElementById('pyramid-content');
@@ -3043,9 +2990,10 @@ function renderPyramid(p) {
   }
 
   el.innerHTML =
-    layer('pyramid-topo',    '☀️', 'Topo',    '#fde68a', p.topo)    +
-    layer('pyramid-coracao', '🌸', 'Coração', '#f9a8d4', p.coracao) +
-    layer('pyramid-base',    '🌲', 'Base',    '#c4b5fd', p.base);
+    ((p.topo||[]).length    ? layer('pyramid-topo',    '☀️', 'Topo',    '#fde68a', p.topo)    : '') +
+    ((p.coracao||[]).length ? layer('pyramid-coracao', '🌸', 'Coração', '#f9a8d4', p.coracao) : '') +
+    ((p.base||[]).length    ? layer('pyramid-base',    '🌲', 'Fundo',   '#c4b5fd', p.base)    : '') +
+    ((p.flat||[]).length    ? layer('pyramid-coracao', '🧪', 'Notas',   '#a5b4fc', p.flat)    : '');
 }
 
 
