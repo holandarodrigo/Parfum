@@ -1197,6 +1197,10 @@ body::-webkit-scrollbar { display:none; }
 .tp-tabs{padding-top:14px!important}
 .tp-tabs + .tp-row{padding-top:12px}
 .tp-sum{padding-top:14px!important}
+
+/* linha dos selecionados: discreta, só contorno */
+.tp-chip.tp-act{background:transparent;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);color:color-mix(in srgb,var(--c) 80%,#fff);font-weight:500;box-shadow:none}
+.tp-chip.tp-clear{background:transparent;border-color:rgba(255,255,255,.18);color:var(--text2)}
 </style>
 </head>
 <body>
@@ -2220,9 +2224,9 @@ function renderDashboard() {
 
   // chips ativos
   const act = [
-    ...[...filterCats].map(c => `<button class="tp-chip on" style="--c:${CAT[c]?.color || '#888'}" onclick="toggleCatFilter('${c}')">${_esc(CAT[c]?.label || c)} ✕</button>`),
-    ...[...filterNu].map(k => `<button class="tp-chip on" style="--c:${NUANCE[k]?.color || '#888'}" onclick="toggleNuFilter('${k}')">${_esc(NUANCE[k]?.label || k)} ✕</button>`),
-    ...[...filterNotes].map(n => `<button class="tp-chip on" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(n))})">${noteIconSvg(n, 16)} ${_esc(n)} ✕</button>`),
+    ...[...filterCats].map(c => `<button class="tp-chip tp-act" style="--c:${CAT[c]?.color || '#888'}" onclick="toggleCatFilter('${c}')">${_esc(CAT[c]?.label || c)} ✕</button>`),
+    ...[...filterNu].map(k => `<button class="tp-chip tp-act" style="--c:${NUANCE[k]?.color || '#888'}" onclick="toggleNuFilter('${k}')">${_esc(NUANCE[k]?.label || k)} ✕</button>`),
+    ...[...filterNotes].map(n => `<button class="tp-chip tp-act" style="--c:#c9b27a" onclick="toggleNoteFilter(${_esc(JSON.stringify(n))})">${noteIconSvg(n, 16)} ${_esc(n)} ✕</button>`),
   ];
   const activeRow = act.length || filterText ? `<div class="tp-row">${act.join('')}<button class="tp-chip tp-clear" onclick="clearAllFilters()">Limpar</button><span class="tp-count">${items.length} de ${all.length}</span></div>` : '';
 
