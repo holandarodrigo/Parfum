@@ -907,6 +907,7 @@ body::-webkit-scrollbar { display:none; }
     // ── Auth state listener ─────────────────────────────────────────────────
     onAuthStateChanged(auth, async (user) => {
       window._fbUser = user;
+      try { renderOfflineBanner(); const sl = document.getElementById('sync-status-line'); if (sl) sl.innerHTML = syncStatusHtml(); } catch (e) {}
       const btn = document.getElementById('fb-auth-btn');
 
       if (user) {
@@ -920,7 +921,7 @@ body::-webkit-scrollbar { display:none; }
         if (unsubscribe) unsubscribe();
         window._cloudReady = false;
         const ref = doc(db, 'users', user.uid, 'data', 'lists');
-        unsubscribe = onSnapshot(ref, (snap) => {
+        unsubscribe = onSnapshot(ref, async (snap) => {
           // Ignorar writes locais — evita loop que reverte mudanças
           if (snap.metadata.hasPendingWrites) return;
           const firstSnap = !window._cloudReady;
@@ -944,10 +945,23 @@ body::-webkit-scrollbar { display:none; }
           } else if (firstSnap) {
             needPush = true;   // nuvem vazia: sobe os dados locais
           }
+          if (firstSnap) {
+            // Cofre da nuvem ∪ cofre local → recoloca fotos que estiverem faltando
+            try {
+              const vs = await getDoc(doc(db, 'users', user.uid, 'data', 'photos'));
+              const merged = vaultMerge(_vaultLoad(), vs.exists() ? vs.data() : {});
+              _vaultSave(merged);
+              const n = restorePhotosFromVault(merged);
+              if (n) { needPush = true; renderAll(); showToast(`🛟 ${n} foto(s) recuperada(s) do cofre`, '#4ade80'); }
+            } catch (e) { console.warn('[Cofre] leitura falhou', e); }
+          }
           if (needPush || (firstSnap && window._syncPending)) {
             window._syncPending = false;
             setTimeout(() => window.syncToCloud && window.syncToCloud(), 300);
           }
+        }, (err) => {
+          console.error('[Sync] leitura da nuvem falhou', err);
+          _setSyncStatus(false, 'leitura: ' + ((err && (err.code || err.message)) || 'erro'));
         });
 
         showToast(`✓ Conectado como <strong>${user.displayName?.split(' ')[0]}</strong>`, '#4ade80', true);
@@ -991,16 +1005,42 @@ body::-webkit-scrollbar { display:none; }
               .catch(e => console.warn('[Backup] diário falhou', e));
           }
         }
-        await setDoc(ref, {
-          estoque:      lists.estoque,
-          comprar:      lists.comprar,
-          experimentar: lists.experimentar,
-          arquivo:      lists.arquivo,
-          updatedAt:    new Date().toISOString()
-        });
+        // JSON round-trip: remove 'undefined' (o Firestore rejeita o documento INTEIRO por um único campo undefined)
+        const payload = JSON.parse(JSON.stringify({
+          estoque: lists.estoque, comprar: lists.comprar, experimentar: lists.experimentar, arquivo: lists.arquivo,
+          updatedAt: new Date().toISOString(), _meta: { ver: 'v2-cofre', ua: (navigator.userAgent || '').slice(0, 80) }
+        }));
+        await setDoc(ref, payload);
+        // Cofre de fotos na nuvem: documento separado, só acrescenta/atualiza (merge) — nunca é sobrescrito por inteiro
+        try {
+          const v = vaultUpdateFromLists();
+          if (Object.keys(v).length) await setDoc(doc(db, 'users', user.uid, 'data', 'photos'), JSON.parse(JSON.stringify(v)), { merge: true });
+        } catch (e) { console.warn('[Cofre] falhou', e); }
+        _setSyncStatus(true);
       } catch(e) {
         console.error('Sync error:', e);
+        _setSyncStatus(false, (e && (e.code || e.message)) || 'erro');
       }
+    };
+
+    window.fbRestoreFromBackups = async function() {
+      const user = window._fbUser; if (!user) return { restored: 0, info: 'Entre na conta para ler os backups.' };
+      const names = ['backup_prev'];
+      for (let d = 0; d < 45; d++) { const dt = new Date(Date.now() - d * 864e5); names.push('backup_' + dt.toISOString().slice(0, 10)); }
+      const vault = {}; let read = 0, withPhotos = 0;
+      for (const nm of names) {
+        try {
+          const ds = await getDoc(doc(db, 'users', user.uid, 'data', nm)); if (!ds.exists()) continue; read++;
+          const d = ds.data(), at = Date.parse(d.backedUpAt || d.updatedAt || '') || 0;
+          _LKEYS.forEach(k => (d[k] || []).forEach(it => {
+            const e = vaultEntryFor(it); if (!e || !e.p.length) return;
+            e.at = at; withPhotos++;
+            if (!vault[it.id] || at > vault[it.id].at) vault[it.id] = e;
+          }));
+        } catch (e) { /* sem permissão ou inexistente */ }
+      }
+      const n = restorePhotosFromVault(vault);
+      return { restored: n, info: `${read} backup(s) lido(s) · ${Object.keys(vault).length} perfume(s) com foto nos backups · ${n} restaurada(s)` };
     };
 
     // ── Auth actions ────────────────────────────────────────────────────────
@@ -1638,6 +1678,7 @@ const DEFAULTS = {
 function load(k) { try { const r=localStorage.getItem('parfum_'+k); return r?JSON.parse(r):null; } catch { return null; } }
 function save(k,d) {
   localStorage.setItem('parfum_'+k,JSON.stringify(d));
+  try { vaultUpdateFromLists(); } catch (e) {}
   // Debounce cloud sync — wait 800ms after last save
   clearTimeout(window._syncTimer);
   window._syncTimer = setTimeout(() => {
@@ -3516,6 +3557,7 @@ function showToast(msg, color, isHtml=false) {
 })();
 
 buildCatSelectors();
+try { if (restorePhotosFromVault(_vaultLoad())) ['estoque','comprar','experimentar','arquivo'].forEach(k => localStorage.setItem('parfum_'+k, JSON.stringify(lists[k]))); } catch (e) {}
 renderFilters();
 renderAll();
 
@@ -3561,6 +3603,14 @@ function openSettings() {
     `;
     listEl.appendChild(row);
   });
+  if (listEl && !document.getElementById('btn-restore-photos')) {
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)';
+    box.innerHTML = '<div id="sync-status-line" style="font-size:12.5px;margin-bottom:10px">' + syncStatusHtml() + '</div>' +
+      '<button id="btn-restore-photos" onclick="restorePhotosAction()" style="width:100%;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">🛟 Restaurar fotos (cofre e backups)</button>' +
+      '<div id="restore-info" style="font-size:11px;color:var(--text3);margin-top:6px"></div>';
+    listEl.parentElement.insertBefore(box, listEl.nextSibling);
+  } else { const sl = document.getElementById('sync-status-line'); if (sl) sl.innerHTML = syncStatusHtml(); }
   if (listEl && !document.getElementById('btn-missing-icons')) {
     const b = document.createElement('button');
     b.id = 'btn-missing-icons';
@@ -4181,7 +4231,8 @@ async function normalizePhotos(item) {
 // bottleUrl continua refletindo a foto exibida (compatível com sync/export antigos)
 function syncActivePhoto(item) {
   const ph = item.photos || [];
-  if (!ph.length) { item.photos = []; item.photoIdx = 0; delete item.bottleUrl; return; } // [] marca remoção intencional p/ o merge do sync
+  if (!ph.length) { item.photos = []; item.photoIdx = 0; delete item.bottleUrl; item.photosClearedAt = Date.now(); return; } // remoção intencional
+  delete item.photosClearedAt; item.photosAt = Date.now();
   item.photoIdx = Math.min(Math.max(item.photoIdx || 0, 0), ph.length - 1);
   const act = ph[item.photoIdx];
   if (/^https?:/.test(act)) item.bottleUrl = act; else delete item.bottleUrl;
@@ -4276,6 +4327,97 @@ function renderEditPhotos() {
   h += `<button type="button" onclick="openRecoverPhotos()" title="Escolher entre as fotos já salvas no Cloudinary" style="${box}border:2px dashed rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);color:#38bdf8;font-size:10px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.2"><span style="font-size:18px">☁️</span>Recuperar<br>da nuvem</button>`;
   grid.innerHTML = h;
 }
+
+
+// ═══ COFRE DE FOTOS ═══════════════════════════════════════════════════════
+// Cópia independente de "qual foto é de qual perfume". Nunca é apagada por
+// sincronização/dados antigos: só por remoção explícita da foto pelo usuário.
+// Fica no aparelho (localStorage) e na nuvem (documento separado "photos").
+function _vaultLoad() { try { return JSON.parse(localStorage.getItem('parfum_photo_vault') || '{}') || {}; } catch (e) { return {}; } }
+function _vaultSave(v) { try { localStorage.setItem('parfum_photo_vault', JSON.stringify(v)); } catch (e) {} }
+function vaultEntryFor(it) {
+  if (!it || !it.id) return null;
+  if (Array.isArray(it.photos) && it.photos.length) return { p: it.photos.slice(), i: it.photoIdx || 0, n: it.original || '', at: it.photosAt || Date.now() };
+  if (it.photosClearedAt) return { p: [], removed: true, n: it.original || '', at: it.photosClearedAt };
+  if (!Array.isArray(it.photos) && it.bottleUrl) return { p: [it.bottleUrl], i: 0, n: it.original || '', at: it.photosAt || Date.now() };
+  return null;
+}
+function vaultMerge(a, b) {  // a ∪ b, o mais recente vence
+  const out = { ...(a || {}) };
+  Object.entries(b || {}).forEach(([id, e]) => { if (e && (!out[id] || (e.at || 0) > (out[id].at || 0))) out[id] = e; });
+  return out;
+}
+function vaultUpdateFromLists() {
+  const v = _vaultLoad(); let ch = false;
+  ['estoque','comprar','experimentar','arquivo'].forEach(k => (lists[k] || []).forEach(it => {
+    const e = vaultEntryFor(it); if (!e) return;
+    const cur = v[it.id];
+    if (!cur || JSON.stringify([cur.p, cur.i, cur.removed]) !== JSON.stringify([e.p, e.i, e.removed])) { v[it.id] = e; ch = true; }
+  }));
+  if (ch) _vaultSave(v);
+  return v;
+}
+// Recoloca fotos em perfumes que ficaram sem foto (não mexe em quem tem foto nem em remoções explícitas)
+function restorePhotosFromVault(vault) {
+  let n = 0; const touched = new Set();
+  ['estoque','comprar','experimentar','arquivo'].forEach(k => (lists[k] || []).forEach(it => {
+    const e = vault && vault[it.id];
+    if (!e || e.removed || !Array.isArray(e.p) || !e.p.length) return;
+    if (Array.isArray(it.photos) && it.photos.length) return;
+    if (it.photosClearedAt && it.photosClearedAt > (e.at || 0)) return;
+    it.photos = e.p.slice(); it.photoIdx = e.i || 0; delete it.photosClearedAt;
+    syncActivePhoto(it); n++; touched.add(k);
+  }));
+  touched.forEach(k => localStorage.setItem('parfum_' + k, JSON.stringify(lists[k])));
+  return n;
+}
+
+// ─── Status da sincronização (visível) ─────────────────────────────────
+window._syncStatus = { ok: null, at: 0, msg: '' };
+let _syncErrToastAt = 0;
+function _setSyncStatus(ok, msg) {
+  window._syncStatus = { ok, at: Date.now(), msg: msg || '' };
+  const el = document.getElementById('sync-status-line');
+  if (el) el.innerHTML = syncStatusHtml();
+  const dot = document.getElementById('sync-dot');
+  if (dot) dot.style.background = ok ? '#4ade80' : '#f87171';
+  if (!ok && Date.now() - _syncErrToastAt > 120000) {
+    _syncErrToastAt = Date.now();
+    showToast('⚠️ Não salvou na nuvem: ' + (msg || 'erro').slice(0, 80), '#f87171');
+  }
+}
+function syncStatusHtml() {
+  const s = window._syncStatus;
+  if (!window._fbUser) return '<span style="color:#f5c842">⚠️ Desconectado — nada está indo para a nuvem</span>';
+  if (s.ok === null) return '<span style="color:var(--text3)">Nuvem: aguardando…</span>';
+  const t = new Date(s.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return s.ok ? `<span style="color:#4ade80">✓ Nuvem: salvo às ${t}</span>` : `<span style="color:#f87171">⚠️ Nuvem: falhou às ${t} — ${_esc(s.msg.slice(0, 120))}</span>`;
+}
+function renderOfflineBanner() {
+  let b = document.getElementById('offline-banner');
+  if (window._fbUser) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'offline-banner';
+    b.style.cssText = 'position:sticky;top:0;z-index:9000;display:flex;align-items:center;gap:10px;padding:9px 14px;background:#3a2a08;border-bottom:1px solid rgba(245,200,66,0.4);color:#f5d27a;font-size:12.5px;font-family:Inter,sans-serif';
+    b.innerHTML = '<span style="flex:1">⚠️ Você está desconectado. Fotos e mudanças ficam só neste aparelho e podem se perder.</span><button onclick="window.fbSignIn&&fbSignIn()" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(245,200,66,0.5);background:rgba(245,200,66,0.15);color:#f5d27a;font-weight:700;font-size:12px;cursor:pointer">Entrar</button>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+}
+async function restorePhotosAction() {
+  const btn = document.getElementById('btn-restore-photos');
+  if (btn) { btn.disabled = true; btn.textContent = '🛟 Procurando fotos…'; }
+  let n = restorePhotosFromVault(_vaultLoad());
+  let fromBackups = 0, info = '';
+  if (window.fbRestoreFromBackups) {
+    try { const r = await window.fbRestoreFromBackups(); fromBackups = r.restored; info = r.info; } catch (e) { info = 'backups: ' + e.message; }
+  }
+  const total = n + fromBackups;
+  if (total) { ['estoque','comprar','experimentar','arquivo'].forEach(k => save(k, lists[k])); renderAll(); }
+  showToast(total ? `🛟 ${total} foto(s) restaurada(s)` : 'Nenhuma foto encontrada no cofre/backups', total ? '#4ade80' : '#f5c842');
+  if (btn) { btn.disabled = false; btn.textContent = '🛟 Restaurar fotos (cofre e backups)'; }
+  const out = document.getElementById('restore-info'); if (out) out.textContent = info;
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // ─── Recuperar fotos já enviadas ao Cloudinary ────────────────
 // Fotos que o app subiu (dez/2026: as referências sumiram dos dados após uma sobrescrita do sync;
