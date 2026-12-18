@@ -1166,6 +1166,22 @@ body::-webkit-scrollbar { display:none; }
 .sh-bt span{font-size:9px;color:var(--text2);max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shelf-plank{height:8px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 50%,#4a3420),color-mix(in srgb,var(--c) 22%,#1a120a));box-shadow:0 8px 14px -6px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
 </style>
+<style id="pills-v2">
+/* Pílulas retangulares + estado marcado com preenchimento vivo */
+.tp-chip,.fbtn2,.tp-tab,.shelf-mode button{border-radius:2px!important}
+.tp-chip{transition:background .15s ease,box-shadow .15s ease,color .15s ease}
+.tp-chip.on{background:var(--c)!important;border-color:var(--c)!important;color:#0b0b12!important;font-weight:700;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 70%,#fff),0 0 14px color-mix(in srgb,var(--c) 55%,transparent)!important;text-shadow:none}
+.tp-chip.on b{color:#0b0b12;opacity:.7}
+.tp-chip.on[data-zero]{opacity:1}
+.tp-chip.tp-clear{border-color:rgba(255,255,255,.25);color:#e8e8f0}
+.fbtn2.active-todos{background:#f2f2f7!important;border-color:#fff!important;color:#0b0b12!important;box-shadow:0 0 14px rgba(255,255,255,.35)!important}
+.fbtn2.active-dia{background:#fbbf24!important;border-color:#fde68a!important;color:#1a1200!important;box-shadow:0 0 14px rgba(251,191,36,.55)!important}
+.fbtn2.active-noite{background:#3b82f6!important;border-color:#93c5fd!important;color:#fff!important;box-shadow:0 0 14px rgba(59,130,246,.6)!important}
+.fbtn2.active-repor{background:#ef4444!important;border-color:#fca5a5!important;color:#fff!important;box-shadow:0 0 14px rgba(239,68,68,.55)!important}
+.tp-tab.on{background:#7c6af7!important;border-color:#b3a8ff!important;color:#fff!important;box-shadow:0 0 14px rgba(124,106,247,.55)}
+.tp-tab.on b{color:#fff3c4}
+.shelf-mode button.on{background:#c9b27a!important;border-color:#f2e2b8!important;color:#15110a!important;font-weight:700;box-shadow:0 0 12px rgba(201,178,122,.45)}
+</style>
 </head>
 <body>
 <!-- SPLASH SCREEN -->
