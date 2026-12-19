@@ -1202,6 +1202,12 @@ body::-webkit-scrollbar { display:none; }
 /* linha dos selecionados: discreta, só contorno */
 .tp-chip.tp-act{background:transparent;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);color:color-mix(in srgb,var(--c) 80%,#fff);font-weight:500;box-shadow:none}
 .tp-chip.tp-clear{background:transparent;border-color:rgba(255,255,255,.18);color:var(--text2)}
+
+/* card grande compacto: sem setas, foto alinhada ao topo, barra perto do texto */
+.card-photo-col{justify-content:flex-start!important;padding-top:2px}
+.card .card-top{align-items:flex-start}
+.card .card-names .card-tags{flex:0 0 auto}
+.card .card-names{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -2406,19 +2412,17 @@ function renderSection(key) {
       html+=`<div class="card ${catClass}${isEmpty?' empty-card':''}" id="card-${key}-${ri}" onclick="openDetail('${key}',${ri})">
         <span class="rank-tag-c ${_tierCls}">${ri+1}°</span>
         <div class="card-top">
-          <div class="card-rank-wrap" onclick="event.stopPropagation()" style="width:52px">
-            <button class="btn-rank up" onclick="moveRank('${key}',${ri},-1)" ${ri===0?'disabled':''}>▲</button>
+          <div class="card-rank-wrap card-photo-col" style="width:52px">
             ${_bottleUrl
-              ? `<img src="${_bottleUrl}" style="width:52px;height:66px;object-fit:contain;object-position:center;margin:2px 0;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))" alt="${item.original}">`
+              ? `<img src="${_bottleUrl}" style="width:52px;height:62px;object-fit:contain;object-position:center top;margin:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))" alt="${item.original}">`
               : `<div class="${rankMedalClass(ri)}">${rankMedalLabel(ri)}</div>`
             }
-            <button class="btn-rank down" onclick="moveRank('${key}',${ri},1)" ${ri===allItems.length-1?'disabled':''}>▼</button>
           </div>
           <div class="card-names">
             <div class="card-original">${item.original} ${cTag}</div>
             ${item.casa?`<div class="card-casa-line">${item.casa}</div>`:''}
             <div class="card-tags">${catTag}${cat2Tag}${dnTag}</div>
-            ${key==='estoque'?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+            ${key==='estoque'?`<div class="card-qty-row" style="display:flex;align-items:center;gap:8px;margin-top:5px">
               <div class="flask" style="${flaskBorderStyle(item)}"><div class="flask-fill" style="width:${q.w}%;${flaskFill(item)}"></div></div>
               <span class="flask-label" style="min-width:36px;flex-shrink:0">${q.label}</span>
             </div>`:''}
