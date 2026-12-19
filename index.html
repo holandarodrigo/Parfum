@@ -2410,11 +2410,10 @@ function renderSection(key) {
       const _bottleUrl = bottleSrc(item);
       const _tierCls = rankTierClass(ri);
       html+=`<div class="card ${catClass}${isEmpty?' empty-card':''}" id="card-${key}-${ri}" onclick="openDetail('${key}',${ri})">
-        <span class="rank-tag-c ${_tierCls}">${ri+1}°</span>
         <div class="card-top">
-          <div class="card-rank-wrap card-photo-col" style="width:52px">
+          <div class="card-rank-wrap card-photo-col" style="width:62px">
             ${_bottleUrl
-              ? `<img src="${_bottleUrl}" style="width:52px;height:62px;object-fit:contain;object-position:center top;margin:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))" alt="${item.original}">`
+              ? `<img src="${_bottleUrl}" style="width:62px;height:76px;object-fit:contain;object-position:center top;margin:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5))" alt="${item.original}">`
               : `<div class="${rankMedalClass(ri)}">${rankMedalLabel(ri)}</div>`
             }
           </div>
