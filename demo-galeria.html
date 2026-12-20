@@ -49,6 +49,11 @@ body{margin:0;background:#07070b;color:#e8e6f5;font-family:Inter,system-ui,sans-
 .b .lit{position:absolute;z-index:3;bottom:24px;height:88px;width:58px;pointer-events:none;
   -webkit-mask:var(--src) bottom/contain no-repeat;mask:var(--src) bottom/contain no-repeat;
   background:linear-gradient(180deg,color-mix(in srgb,var(--led) 60%,#fff) 0%,color-mix(in srgb,var(--led) 22%,transparent) 22%,transparent 46%,transparent 80%,rgba(0,0,0,.35) 100%);mix-blend-mode:screen;opacity:.75}
+/* spot de luz por frasco (downlight) */
+.b::before{content:'';position:absolute;z-index:0;left:-10px;right:-10px;top:-14px;bottom:20px;pointer-events:none;
+  background:radial-gradient(42% 70% at 50% 0%,color-mix(in srgb,var(--led) 26%,transparent),transparent 75%)}
+.b::after{content:'';position:absolute;z-index:1;bottom:22px;left:6px;right:6px;height:8px;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--led) 45%,transparent),transparent)}
 /* reflexo no vidro da prateleira */
 .b img.rf{height:88px;width:58px;object-fit:contain;object-position:top;transform:scaleY(-1);opacity:.16;margin-top:1px;
   -webkit-mask:linear-gradient(0deg,transparent 70%,#000);mask:linear-gradient(0deg,transparent 70%,#000);position:absolute;bottom:-64px;z-index:1;filter:blur(.6px)}
@@ -91,7 +96,7 @@ body{margin:0;background:#07070b;color:#e8e6f5;font-family:Inter,system-ui,sans-
 const IDS=['v1780360692/a9xlb8kxku8ghbdcaijg', 'v1780360715/fowhsp0hcdxukxnnasen', 'v1780360737/nh6fhnku1aydjkkt75ig', 'v1780360749/wkivzfk4nvcrf9p5yhxc', 'v1780360758/prwa7kaxvlhhcmfwfuqb', 'v1780360769/i59mjhdi9xoyfkxmvxwb', 'v1780360776/b75iwhte4jf50a68tuzr', 'v1780360784/konwr7hclrk53uophmqe', 'v1780360796/z07vfenwplhh3jjpr0xb', 'v1780360805/ihwj9u6u9bmeqcarqcgq', 'v1780360815/yxdx2trmotgr3tgps1ef', 'v1780360824/rdi1rrrwxrfpxtixxkel', 'v1780360836/f2ssbek8lzwtsciyk5yo', 'v1780360845/o9finoy1d0zxas8wvmwn', 'v1780360857/ygdxmtsnkxip77lvipkz', 'v1780360867/raeupdwb1myocpxnfxgf', 'v1780360878/ffclgyvzaosigdnuudeg', 'v1780360889/k3syknxseqebr7xgpbjl', 'v1780360898/k55wxeewjekjvcme9mcl', 'v1780361239/un2vyxyk8buusyxsjgvg', 'v1781892021/myup9ttjfi7ertwpjpor', 'v1781901332/xc6g1lih9wefty6dbv7e', 'v1794850738/wsbxyevd1evwxrauh0wh', 'v1794850870/xmpr7zhf9pgnyzpki2oi', 'v1794851004/yzj2irxxfooejid1pbka', 'v1794851794/qgv3sah5hkeffqi938qj', 'v1794851807/aufx5wvacoppl6eczs4o', 'v1794851915/d2rxup4t2juh4q57lsg3', 'v1794852445/qqpor5wnvmmucskqtho2', 'v1794852505/ymzui5houlbbvjoiyqru'].map(p=>'https://res.cloudinary.com/dyhakqdoo/image/upload/'+p+'.png');
 const F=[['Âmbar','#ffb36b',5,63],['Amadeirado','#ffd9a0',8,56],['Aromático','#9fd8ff',6,48],['Cítrico','#e8ff9a',3,75],['Floral','#ffb3e0',3,60],['Chipre','#a8ffcc',3,50],['Couro','#c9b0ff',2,85]];
 const NM=['Althair','Herod','Bleu de Chanel','Layton','Aventus','Sauvage','Y EDP','Imagination','Ombré Leather','1 Million','Eros','Stronger','Club de Nuit','Naxos','Erba Pura','Tobacco','Oud Wood','Hacivat','Valentino','Kirke','Sedley','Greenley','Le Male','Invictus','Explorer','Wanted','Spicebomb','Ultra Male','Terre','Allure'];
-function bt(k){const u=IDS[k%IDS.length];return `<div class="b" style="--src:url('${u}')"><img class="ph" src="${u}"><i class="lit"></i><img class="rf" src="${u}"><span>${NM[k%NM.length]}</span></div>`}
+function bt(k){const u=IDS[k%IDS.length];return `<div class="b" style="--src:url('${u}')"><img class="ph" src="${u}"><img class="rf" src="${u}"><span>${NM[k%NM.length]}</span></div>`}
 function shelves(open){let k=0;return F.map(([n,c,q,l],fi)=>{const ks=[];for(let j=0;j<q;j++)ks.push(k++);
  const isOpen=open||fi===1, per=5, tiers=[];
  if(isOpen){for(let i=0;i<ks.length;i+=per)tiers.push(ks.slice(i,i+per))}else tiers.push(ks);
