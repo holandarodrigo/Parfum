@@ -1303,6 +1303,13 @@ html.sf-on,html.sf-on body{overflow:hidden}
 .vt-names span{width:50px!important;font-size:8px!important}
 .vt-names{padding-top:4px!important;padding-bottom:9px!important}
 .vt-row.vt-names{min-height:0!important}
+
+.shelf-mode span{margin-right:auto!important;padding-right:14px;letter-spacing:.12em!important;white-space:nowrap}
+.shelf-mode button{flex-shrink:0}
+.shelf-mode{gap:6px!important}
+.shelf-mode button:not(.sm-sq){padding:0 11px!important}
+@media (max-width:380px){.shelf-mode span{font-size:10px!important;letter-spacing:.1em!important;padding-right:8px}.shelf-mode button:not(.sm-sq){padding:0 9px!important}}
+.shelf-mode .sm-sq{width:34px!important;min-width:34px;height:32px!important}
 </style>
 </head>
 <body>
@@ -2413,7 +2420,7 @@ function renderDashboard() {
   const shelves = groups.filter(g => g.list.length).map(g => _niche(g, sm, false)).join('')
     || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
   const IC = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${d}"/></svg>`;
-  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && items.length ? `<button class="sm-ico sm-sq" onclick="openShelvesFull()" aria-label="Tela cheia com todas as prateleiras abertas" title="Tela cheia">${IC('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4')}</button>` : ''}</div>`;
+  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico${shelvesOpen ? ' sm-sq' : ''}" onclick="toggleShelves()" title="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && items.length ? `<button class="sm-ico sm-sq" onclick="openShelvesFull()" aria-label="Tela cheia com todas as prateleiras abertas" title="Tela cheia">${IC('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4')}</button>` : ''}</div>`;
 
   dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? `<div class="vwall">${shelves}</div>` : '');
 }
