@@ -913,7 +913,8 @@ body::-webkit-scrollbar { display:none; }
       if (user) {
         // Show user info
         if (btn) {
-          btn.innerHTML = `<img src="${user.photoURL}" style="width:24px;height:24px;border-radius:50%;object-fit:cover"> <span style="font-size:11px;color:#e8e8f0;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${user.displayName?.split(' ')[0]||'Você'}</span>`;
+          btn.innerHTML = `<img src="${user.photoURL}" style="width:24px;height:24px;border-radius:50%;object-fit:cover"> <span style="font-size:11px;color:#e8e8f0;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${user.displayName?.split(' ')[0]||'Você'}</span><span class="hdr-ct" id="hdr-ct"></span>`;
+          try { updateHeaderCount(); } catch (e) {}
           btn.title = 'Sair da conta';
         }
 
@@ -1342,6 +1343,10 @@ html.rd-on,html.rd-on *{-webkit-user-select:none!important;user-select:none!impo
 #rank-menu .rkm-go{display:flex;gap:6px;padding:6px 4px 2px}
 #rank-menu .rkm-go input{flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0f0f18;color:#fff;font-size:16px;padding:0 10px}
 #rank-menu .rkm-go button{height:36px;padding:0 14px;border-radius:8px;border:none;background:#7c6af7;color:#fff;font-weight:700;font-family:inherit}
+#hdr-ct{display:inline-flex;align-items:baseline;gap:4px;margin-left:2px}
+#hdr-ct i{font-style:normal;color:#55536a}
+#hdr-ct b{font-size:12.5px;font-weight:700;color:#c9b27a}
+#hdr-ct small{font-size:10px;color:#8a88a0}
 </style>
 <style id="pdf-css">
 #pdf-print{display:none}
@@ -2614,7 +2619,21 @@ const CFG = {
   arquivo:      { label:'Arquivo',           dot:'#3a3a52', showQty:false, emptyIcon:'📦', emptyMsg:'Nenhum perfume arquivado'   },
 };
 
-function renderAll() { _migrateAllCats(); renderDashboard(); ['estoque','comprar','experimentar','arquivo'].forEach(k=>renderSection(k)); }
+function updateHeaderCount() {
+  const el = document.getElementById('hdr-ct'); if (!el) return;
+  const n = (lists.estoque || []).length;
+  el.innerHTML = `<i>·</i><b>${n}</b><small>${n === 1 ? 'frasco' : 'frascos'}</small>`;
+}
+function duplicateFromDetail() {
+  const key = detailKey, i = detailIdx, src = lists[key]?.[i]; if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = uid(); setPct(copy, 100);
+  lists[key].splice(i + 1, 0, copy);
+  save(key, lists[key]); renderAll();
+  detailIdx = i + 1; renderDetailModal();
+  showToast('🧴 Novo frasco de ' + (src.original || 'perfume') + ' adicionado (100%)', '#4ade80');
+}
+function renderAll() { updateHeaderCount(); _migrateAllCats(); renderDashboard(); ['estoque','comprar','experimentar','arquivo'].forEach(k=>renderSection(k)); }
 
 // Badge helpers
 function badgeTextColor(col) {
@@ -2900,6 +2919,7 @@ function renderDetailModal() {
       ${allCts.length ? `<div class="detail-block"><div class="detail-block-title">Contratipo</div>${ctBlock}</div>` : ''}
       ${pyramidBlock}
     <div style="display:flex;gap:8px;margin-top:2px">
+      ${key === 'estoque' ? `<button onclick="duplicateFromDetail()" title="Adicionar outro frasco deste perfume" style="flex:1;padding:9px;border-radius:10px;background:rgba(124,106,247,0.1);border:1px solid rgba(124,106,247,0.3);color:#c4bcff;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">🧴 + Frasco</button>` : ''}
       ${archiveBtnHtml}
       <button onclick="promptDeleteFromDetail()" style="
         flex:1;padding:9px;border-radius:10px;
