@@ -1292,6 +1292,17 @@ html.sf-on,html.sf-on body{overflow:hidden}
 .tp-dn.has3 b{font-size:16px!important}
 .tp-dn.has3 small{font-size:8.5px!important;letter-spacing:.06em!important}
 .tp-dn.has3>em{margin:0 1px}
+
+/* prateleiras mais baixas (meio-termo) */
+.vt-row{min-height:74px!important;gap:5px!important}
+.vb{width:50px!important;height:74px!important}
+.vb .vb-ph{height:66px!important;width:50px!important}
+.vb .vb-rf{height:66px!important;width:50px!important;margin-top:9px!important}
+.vt-stage{padding-top:6px!important}
+.vn-h{padding-top:10px!important}
+.vt-names span{width:50px!important;font-size:8px!important}
+.vt-names{padding-top:4px!important;padding-bottom:9px!important}
+.vt-row.vt-names{min-height:0!important}
 </style>
 </head>
 <body>
@@ -2312,7 +2323,7 @@ function _niche(g, sm, gala) {
   const id = sm + ':' + g.k, open = gala || _shelfOpenSet.has(id) || (_galaGroups && _galaGroups.groups.length === 1);
   const L = g.list.length ? Math.round(g.list.reduce((a, x) => a + qPct(x.it), 0) / g.list.length) : 0;
   const led = `color-mix(in srgb, ${g.color} 72%, #fff)`;
-  const per = Math.max(3, Math.floor(((gala ? Math.min(window.innerWidth, 900) - 44 : Math.min(window.innerWidth, 480) - 56)) / 66));
+  const per = Math.max(3, Math.floor(((gala ? Math.min(window.innerWidth, 900) - 44 : Math.min(window.innerWidth, 480) - 56)) / 56));
   const tiers = [];
   if (open) for (let i = 0; i < g.list.length; i += per) tiers.push(g.list.slice(i, i + per)); else tiers.push(g.list);
   const body = tiers.map(t => `<div class="vt${open ? ' vt-open' : ''}"><div class="vt-stage"><div class="vt-in"><div class="vt-row">${t.map(x => _nicheBottle(x, g.color, gala)).join('')}</div><div class="vt-glass"></div><div class="vt-row vt-names">${t.map(x => `<span>${_esc(x.it.original || '')}</span>`).join('')}</div></div></div></div>`).join('');
