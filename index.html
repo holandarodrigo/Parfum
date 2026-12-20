@@ -1347,6 +1347,13 @@ html.rd-on,html.rd-on *{-webkit-user-select:none!important;user-select:none!impo
 #hdr-ct i{font-style:normal;color:#55536a}
 #hdr-ct b{font-size:12.5px;font-weight:700;color:#c9b27a}
 #hdr-ct small{font-size:10px;color:#8a88a0}
+#signout-confirm{position:fixed;inset:0;z-index:9900;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
+.soc-box{width:100%;max-width:340px;background:#17171f;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.soc-t{font-size:16px;font-weight:700;margin-bottom:8px}
+.soc-d{font-size:13px;line-height:1.45;color:#b5b2c4}
+.soc-b{display:flex;gap:8px;margin-top:16px}
+.soc-b button{flex:1;height:42px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e8e6f5;font-size:14px;font-weight:600;font-family:inherit}
+.soc-b .soc-out{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.45);color:#fca5a5}
 </style>
 <style id="pdf-css">
 #pdf-print{display:none}
@@ -1552,7 +1559,7 @@ window.addEventListener('load', function() {
   <!-- BARRA SUSPENSA — ícones + filtros, único bloco sticky -->
   <div class="sticky-bar">
     <div class="topbar-icons" id="icon-row">
-      <button id="fb-auth-btn" onclick="window._fbUser?window.fbSignOut():window.fbSignIn()" title="Entrar com Google" style="height:34px;padding:0 10px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:0.15s ease;flex-shrink:0;margin-right:auto;">
+      <button id="fb-auth-btn" onclick="window._fbUser?confirmSignOut():window.fbSignIn()" title="Entrar com Google" style="height:34px;padding:0 10px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:0.15s ease;flex-shrink:0;margin-right:auto;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         <span style="font-size:11px">Entrar</span>
       </button>
@@ -2619,6 +2626,15 @@ const CFG = {
   arquivo:      { label:'Arquivo',           dot:'#3a3a52', showQty:false, emptyIcon:'📦', emptyMsg:'Nenhum perfume arquivado'   },
 };
 
+function confirmSignOut() {
+  const u = window._fbUser, nm = (u?.displayName || '').split(' ')[0] || 'sua conta';
+  let el = document.getElementById('signout-confirm');
+  if (!el) { el = document.createElement('div'); el.id = 'signout-confirm'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="soc-box"><div class="soc-t">Sair da conta?</div>
+    <div class="soc-d">Você está conectado como <b>${_esc(nm)}</b>. Saindo, o app para de sincronizar com a nuvem neste aparelho até você entrar de novo. Seus perfumes continuam salvos na nuvem.</div>
+    <div class="soc-b"><button onclick="document.getElementById('signout-confirm').remove()">Cancelar</button><button class="soc-out" onclick="document.getElementById('signout-confirm').remove();window.fbSignOut()">Sair</button></div></div>`;
+  el.onclick = e => { if (e.target === el) el.remove(); };
+}
 function updateHeaderCount() {
   const el = document.getElementById('hdr-ct'); if (!el) return;
   const n = (lists.estoque || []).length;
