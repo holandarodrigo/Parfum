@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup prateleiras de galeria</title>
+<style>
+:root{--text2:#9a98b0;--text3:#6a6880}
+*{box-sizing:border-box}
+body{margin:0;background:#07070b;color:#e8e6f5;font-family:Inter,system-ui,sans-serif}
+.app{max-width:430px;margin:0 auto;padding:10px 0 40px}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 14px 8px}
+.bar .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#c9b27a;margin-right:auto}
+.seg{height:28px;padding:0 10px;font-size:11px;border-radius:5px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#9a98b0;font-family:inherit}
+.seg.on{background:#c9b27a;border-color:#f2e2b8;color:#15110a;font-weight:700}
+.ico{height:28px;min-width:28px;padding:0 9px;border-radius:5px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03);color:#d8d4ea;font-size:11px;display:inline-flex;align-items:center;gap:5px;font-family:inherit;cursor:pointer}
+.ico svg{width:14px;height:14px}
+
+/* ===== parede / nichos ===== */
+.wall{position:relative;margin:4px 10px 0;border-radius:14px;overflow:hidden;
+  background:
+   radial-gradient(140% 60% at 50% -10%,rgba(255,236,200,.06),transparent 60%),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),
+   linear-gradient(180deg,#0d0c10,#09080b);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.9)}
+.niche{position:relative;padding:0 12px;--led:#ffd9a0}
+.nh{display:flex;align-items:center;gap:8px;padding:12px 2px 0;position:relative;z-index:3}
+.nt{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--led) 70%,#fff);font-weight:400;text-shadow:0 0 12px color-mix(in srgb,var(--led) 50%,transparent)}
+.nn{font-size:10.5px;color:#6a6880}
+.nlv{margin-left:auto;font-size:11px;color:#bdb8d0;font-variant-numeric:tabular-nums}
+.nx{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#cfcadf;display:grid;place-items:center;cursor:pointer;padding:0}
+.nx svg{width:13px;height:13px;transition:transform .25s}
+.niche.open .nx svg{transform:rotate(180deg)}
+/* luz que cai do LED de cima */
+.stage{position:relative;padding:14px 0 0;overflow-x:auto;scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+.niche::before{content:'';position:absolute;left:8px;right:8px;top:0;height:2px;border-radius:2px;background:var(--led);
+  box-shadow:0 0 6px var(--led),0 0 18px color-mix(in srgb,var(--led) 70%,transparent),0 0 40px color-mix(in srgb,var(--led) 35%,transparent);opacity:.85;z-index:2}
+.niche::after{content:'';position:absolute;left:0;right:0;top:0;bottom:12px;pointer-events:none;z-index:0;
+  background:
+   radial-gradient(70% 85% at 50% 0%,color-mix(in srgb,var(--led) 22%,transparent),transparent 72%),
+   radial-gradient(90% 40% at 50% 100%,color-mix(in srgb,var(--led) 10%,transparent),transparent 80%)}
+.row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:6px;min-height:118px;padding:0 4px}
+.niche.open .row{justify-content:space-around}
+.tier{position:relative}
+.tier+.tier::before{content:'';position:absolute;left:6px;right:6px;top:-2px;height:2px;background:var(--led);opacity:.5;box-shadow:0 0 14px var(--led);}
+.tier+.tier .stage{background:radial-gradient(70% 90% at 50% 0%,color-mix(in srgb,var(--led) 16%,transparent),transparent 70%)}
+.niche.open .stage{overflow:visible}
+.b{position:relative;flex:none;width:58px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.b img.ph{height:88px;width:58px;object-fit:contain;object-position:bottom;position:relative;z-index:2;
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--led) 30%,transparent)) drop-shadow(0 6px 5px rgba(0,0,0,.7)) brightness(.92) contrast(1.05)}
+/* luz do LED batendo no topo do frasco (máscara com a própria foto) */
+.b .lit{position:absolute;z-index:3;bottom:24px;height:88px;width:58px;pointer-events:none;
+  -webkit-mask:var(--src) bottom/contain no-repeat;mask:var(--src) bottom/contain no-repeat;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--led) 60%,#fff) 0%,color-mix(in srgb,var(--led) 22%,transparent) 22%,transparent 46%,transparent 80%,rgba(0,0,0,.35) 100%);mix-blend-mode:screen;opacity:.75}
+/* reflexo no vidro da prateleira */
+.b img.rf{height:88px;width:58px;object-fit:contain;object-position:top;transform:scaleY(-1);opacity:.16;margin-top:1px;
+  -webkit-mask:linear-gradient(0deg,transparent 70%,#000);mask:linear-gradient(0deg,transparent 70%,#000);position:absolute;bottom:-64px;z-index:1;filter:blur(.6px)}
+.b span{position:absolute;bottom:-22px;font-size:8.5px;letter-spacing:.04em;color:#77748a;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis;z-index:4}
+/* tampo de vidro com borda acesa */
+.glass{position:relative;z-index:2;height:9px;margin:0 2px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 35%,rgba(10,10,14,.85) 60%,rgba(255,255,255,.05));
+  box-shadow:0 1px 0 color-mix(in srgb,var(--led) 70%,#fff),0 0 10px color-mix(in srgb,var(--led) 45%,transparent),0 14px 22px -8px rgba(0,0,0,.95)}
+.glass::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--led) 85%,#fff),transparent);filter:blur(.3px)}
+.ref{height:30px}
+
+.niche.open .row{padding-bottom:0}
+.niche.open .row::after{content:''}
+/* prateleiras intermediárias quando expandida: linha de vidro por fileira */
+.niche.open .stage{background-image:linear-gradient(transparent 0);}
+
+/* ===== modo gala ===== */
+.gala{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 50% at 50% 0%,#141218,#050507 60%);overflow-y:auto;padding:22px 0 60px;display:none}
+.gala.on{display:block}
+.gala .wall{margin:0 8px;background:transparent;box-shadow:none}
+.gala .gtitle{text-align:center;font-family:Georgia,serif;font-style:italic;font-size:20px;color:#e9dcc0;letter-spacing:.04em;margin:6px 0 2px}
+.gala .gsub{text-align:center;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:#77748a;margin-bottom:10px}
+.gbtn{position:fixed;top:10px;right:10px;z-index:60;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.55);backdrop-filter:blur(6px);color:#cfcadf;display:grid;place-items:center}
+.gbtn svg{width:14px;height:14px}
+.gala .niche{margin-bottom:18px}
+.cap{font-size:10px;color:#6a6880;text-align:center;padding:10px 20px 0}
+</style></head><body>
+<div class="app" id="app">
+  <div class="bar"><span class="lbl">Prateleiras</span>
+    <button class="seg on">Família</button><button class="seg">Nuance</button>
+    <button class="ico" title="Recolher prateleiras"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10l4-4 4 4"/></svg>Recolher</button>
+    <button class="ico" title="Galeria" onclick="gala(1)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+  </div>
+  <div class="wall" id="wall"></div>
+  <div class="cap">Toque em ▾ para expandir uma prateleira · ⤢ abre a galeria</div>
+</div>
+<div class="gala" id="gala"><div class="gtitle">Minha coleção</div><div class="gsub">30 frascos · 7 famílias</div><div class="wall" id="gwall"></div></div>
+<button class="gbtn" id="gbtn" style="display:none" onclick="gala(0)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/></svg></button>
+<script>
+const IDS=['v1780360692/a9xlb8kxku8ghbdcaijg', 'v1780360715/fowhsp0hcdxukxnnasen', 'v1780360737/nh6fhnku1aydjkkt75ig', 'v1780360749/wkivzfk4nvcrf9p5yhxc', 'v1780360758/prwa7kaxvlhhcmfwfuqb', 'v1780360769/i59mjhdi9xoyfkxmvxwb', 'v1780360776/b75iwhte4jf50a68tuzr', 'v1780360784/konwr7hclrk53uophmqe', 'v1780360796/z07vfenwplhh3jjpr0xb', 'v1780360805/ihwj9u6u9bmeqcarqcgq', 'v1780360815/yxdx2trmotgr3tgps1ef', 'v1780360824/rdi1rrrwxrfpxtixxkel', 'v1780360836/f2ssbek8lzwtsciyk5yo', 'v1780360845/o9finoy1d0zxas8wvmwn', 'v1780360857/ygdxmtsnkxip77lvipkz', 'v1780360867/raeupdwb1myocpxnfxgf', 'v1780360878/ffclgyvzaosigdnuudeg', 'v1780360889/k3syknxseqebr7xgpbjl', 'v1780360898/k55wxeewjekjvcme9mcl', 'v1780361239/un2vyxyk8buusyxsjgvg', 'v1781892021/myup9ttjfi7ertwpjpor', 'v1781901332/xc6g1lih9wefty6dbv7e', 'v1794850738/wsbxyevd1evwxrauh0wh', 'v1794850870/xmpr7zhf9pgnyzpki2oi', 'v1794851004/yzj2irxxfooejid1pbka', 'v1794851794/qgv3sah5hkeffqi938qj', 'v1794851807/aufx5wvacoppl6eczs4o', 'v1794851915/d2rxup4t2juh4q57lsg3', 'v1794852445/qqpor5wnvmmucskqtho2', 'v1794852505/ymzui5houlbbvjoiyqru'].map(p=>'https://res.cloudinary.com/dyhakqdoo/image/upload/'+p+'.png');
+const F=[['Âmbar','#ffb36b',5,63],['Amadeirado','#ffd9a0',8,56],['Aromático','#9fd8ff',6,48],['Cítrico','#e8ff9a',3,75],['Floral','#ffb3e0',3,60],['Chipre','#a8ffcc',3,50],['Couro','#c9b0ff',2,85]];
+const NM=['Althair','Herod','Bleu de Chanel','Layton','Aventus','Sauvage','Y EDP','Imagination','Ombré Leather','1 Million','Eros','Stronger','Club de Nuit','Naxos','Erba Pura','Tobacco','Oud Wood','Hacivat','Valentino','Kirke','Sedley','Greenley','Le Male','Invictus','Explorer','Wanted','Spicebomb','Ultra Male','Terre','Allure'];
+function bt(k){const u=IDS[k%IDS.length];return `<div class="b" style="--src:url('${u}')"><img class="ph" src="${u}"><i class="lit"></i><img class="rf" src="${u}"><span>${NM[k%NM.length]}</span></div>`}
+function shelves(open){let k=0;return F.map(([n,c,q,l],fi)=>{const ks=[];for(let j=0;j<q;j++)ks.push(k++);
+ const isOpen=open||fi===1, per=5, tiers=[];
+ if(isOpen){for(let i=0;i<ks.length;i+=per)tiers.push(ks.slice(i,i+per))}else tiers.push(ks);
+ const body=tiers.map((t,ti)=>`<div class="tier"><div class="stage"><div class="row">${t.map(bt).join('')}</div></div><div class="glass"></div><div class="ref"></div></div>`).join('');
+ return `<section class="niche ${isOpen?'open':''}" style="--led:${c}"><div class="nh"><span class="nt">${n}</span><span class="nn">${q}</span><span class="nlv">${l}%</span>${open?'':`<button class="nx"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l4 4 4-4"/></svg></button>`}</div>${body}</section>`}).join('')}
+document.getElementById('wall').innerHTML=shelves(false);
+document.getElementById('gwall').innerHTML=shelves(true);
+function gala(on){document.getElementById('gala').classList.toggle('on',!!on);document.getElementById('gbtn').style.display=on?'grid':'none';document.getElementById('app').style.display=on?'none':'block'}
+if(location.hash==='#gala')gala(1);
+</script></body></html>
