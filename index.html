@@ -1325,6 +1325,23 @@ html.sf-on,html.sf-on body{overflow:hidden}
 .tp-dn .dn-b small{font-size:10px!important;font-weight:600!important}
 .tp-dn .dn-b.on b{color:#0b0906!important;font-weight:800!important}
 .tp-dn .dn-b.on small{color:#0b0906!important;font-weight:800!important;opacity:1!important;letter-spacing:.08em!important;text-shadow:0 0 6px color-mix(in srgb,var(--g) 60%,#fff)}
+
+/* reordenar */
+.rd-ghost{position:fixed!important;z-index:9500;pointer-events:none;margin:0!important;opacity:.95;transform:scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1.5px #7c6af7!important;border-radius:var(--radius);background:#1a1a26!important;transition:transform .12s}
+.rd-src{opacity:.25!important}
+.rd-mark{position:fixed;z-index:9499;height:4px;border-radius:3px;background:#7c6af7;box-shadow:0 0 12px #7c6af7;pointer-events:none;display:none}
+html.rd-on,html.rd-on *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+[data-rid]{-webkit-touch-callout:none}
+.rk-btn{cursor:pointer;font-family:'JetBrains Mono',monospace}
+.rk-btn span{opacity:.7;margin-left:2px}
+#rank-menu{position:fixed;z-index:9600;min-width:190px;background:#1a1a26;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:2px}
+#rank-menu .rkm-t{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:6px 8px 4px}
+#rank-menu>button{background:transparent;border:none;color:#e8e6f5;text-align:left;padding:10px 10px;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer}
+#rank-menu>button:active{background:rgba(124,106,247,.2)}
+#rank-menu>button:disabled{opacity:.3}
+#rank-menu .rkm-go{display:flex;gap:6px;padding:6px 4px 2px}
+#rank-menu .rkm-go input{flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0f0f18;color:#fff;font-size:16px;padding:0 10px}
+#rank-menu .rkm-go button{height:36px;padding:0 14px;border-radius:8px;border:none;background:#7c6af7;color:#fff;font-weight:700;font-family:inherit}
 </style>
 </head>
 <body>
@@ -1835,6 +1852,110 @@ function renderCatFilterCards() {
   html += '</div>';
   el.innerHTML = html;
 }
+
+// ─── REORDENAR: segurar e arrastar (cards e lista) + menu de posição ─────────
+function moveItemTo(key, fromIdx, toIdx) {
+  const arr = lists[key]; if (!arr) return;
+  toIdx = Math.max(0, Math.min(arr.length - 1, toIdx));
+  if (fromIdx === toIdx) return;
+  const [it] = arr.splice(fromIdx, 1); arr.splice(toIdx, 0, it);
+  save(key, arr); renderSection(key); if (key === 'estoque') renderDashboard();
+}
+function openRankMenu(key, i, btn) {
+  closeRankMenu();
+  const n = lists[key].length;
+  const m = document.createElement('div'); m.id = 'rank-menu';
+  m.innerHTML = `<div class="rkm-t">Posição ${i + 1} de ${n}</div>
+    <button onclick="rankGo('${key}',${i},0)" ${i === 0 ? 'disabled' : ''}>⤒ Topo</button>
+    <button onclick="rankGo('${key}',${i},${i - 5})" ${i === 0 ? 'disabled' : ''}>↑ 5 posições</button>
+    <button onclick="rankGo('${key}',${i},${i + 5})" ${i >= n - 1 ? 'disabled' : ''}>↓ 5 posições</button>
+    <button onclick="rankGo('${key}',${i},${n - 1})" ${i >= n - 1 ? 'disabled' : ''}>⤓ Fim</button>
+    <div class="rkm-go"><input id="rkm-n" type="number" inputmode="numeric" min="1" max="${n}" placeholder="Nº" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();rankGo('${key}',${i},this.value-1)}"><button onclick="rankGo('${key}',${i},document.getElementById('rkm-n').value-1)">Ir</button></div>`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  m.style.top = Math.min(window.innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px';
+  m.style.left = Math.max(10, Math.min(window.innerWidth - m.offsetWidth - 10, r.left)) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', _rkOutside, true), 0);
+}
+function _rkOutside(e) { if (!e.target.closest('#rank-menu')) closeRankMenu(); }
+function closeRankMenu() { document.getElementById('rank-menu')?.remove(); document.removeEventListener('pointerdown', _rkOutside, true); }
+function rankGo(key, from, to) {
+  to = parseInt(to); if (isNaN(to)) return;
+  const id = lists[key][from]?.id; closeRankMenu();
+  moveItemTo(key, from, to);
+  const ni = lists[key].findIndex(x => x.id === id);
+  if (ni >= 0 && detailKey === key && document.getElementById('detail-overlay')?.classList.contains('active')) { detailIdx = ni; renderDetailModal(); }
+  if (typeof showToast === 'function') showToast(`Movido para a posição ${ni + 1}`);
+}
+
+const _rd = { timer: null, on: false, el: null, key: null, id: null, ghost: null, mark: null, target: null, after: false, sx: 0, sy: 0, x: 0, y: 0, dx: 0, dy: 0, raf: 0, suppress: false };
+document.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  const el = e.target.closest && e.target.closest('[data-rid]');
+  if (!el || e.target.closest('button, input, a, .flask, select')) return;
+  _rd.el = el; _rd.sx = _rd.x = e.clientX; _rd.sy = _rd.y = e.clientY;
+  clearTimeout(_rd.timer);
+  _rd.timer = setTimeout(() => _rdStart(), e.pointerType === 'mouse' ? 250 : 380);
+}, true);
+document.addEventListener('pointermove', e => {
+  _rd.x = e.clientX; _rd.y = e.clientY;
+  if (!_rd.on) { if (_rd.timer && Math.hypot(e.clientX - _rd.sx, e.clientY - _rd.sy) > 9) { clearTimeout(_rd.timer); _rd.timer = null; } return; }
+  _rdMove();
+}, true);
+document.addEventListener('touchmove', e => { if (_rd.on) e.preventDefault(); }, { passive: false });
+document.addEventListener('pointerup', () => { clearTimeout(_rd.timer); _rd.timer = null; if (_rd.on) _rdEnd(true); }, true);
+document.addEventListener('pointercancel', () => { clearTimeout(_rd.timer); _rd.timer = null; if (_rd.on) _rdEnd(false); }, true);
+document.addEventListener('click', e => { if (_rd.suppress) { e.stopPropagation(); e.preventDefault(); _rd.suppress = false; } }, true);
+document.addEventListener('contextmenu', e => { if (_rd.on || _rd.timer) e.preventDefault(); });
+function _rdStart() {
+  _rd.timer = null; const el = _rd.el; if (!el || !document.body.contains(el)) return;
+  _rd.on = true; _rd.key = el.dataset.rk; _rd.id = el.dataset.rid;
+  const r = el.getBoundingClientRect(); _rd.dx = _rd.x - r.left; _rd.dy = _rd.y - r.top;
+  const g = el.cloneNode(true); g.removeAttribute('id'); g.classList.add('rd-ghost');
+  g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+  document.body.appendChild(g); _rd.ghost = g;
+  el.classList.add('rd-src');
+  _rd.mark = document.createElement('div'); _rd.mark.className = 'rd-mark'; document.body.appendChild(_rd.mark);
+  document.documentElement.classList.add('rd-on');
+  try { navigator.vibrate && navigator.vibrate(18); } catch (_) {}
+  _rdMove(); _rd.raf = requestAnimationFrame(_rdScroll);
+}
+function _rdMove() {
+  const g = _rd.ghost; if (!g) return;
+  g.style.left = (_rd.x - _rd.dx) + 'px'; g.style.top = (_rd.y - _rd.dy) + 'px';
+  g.style.display = 'none'; _rd.mark.style.display = 'none';
+  const under = document.elementFromPoint(_rd.x, _rd.y);
+  g.style.display = ''; 
+  const t = under && under.closest('[data-rid]');
+  if (t && t.dataset.rk === _rd.key && t.dataset.rid !== _rd.id) {
+    const r = t.getBoundingClientRect(); _rd.target = t; _rd.after = _rd.y > r.top + r.height / 2;
+    const m = _rd.mark; m.style.display = 'block'; m.style.left = r.left + 'px'; m.style.width = r.width + 'px';
+    m.style.top = ((_rd.after ? r.bottom : r.top) - 2) + 'px';
+  } else if (!t) { /* mantém o último alvo */ if (_rd.target) _rd.mark.style.display = 'block'; }
+}
+function _rdScroll() {
+  if (!_rd.on) return;
+  const H = window.innerHeight, edge = 110; let v = 0;
+  if (_rd.y < edge) v = -Math.pow((edge - _rd.y) / edge, 2) * 34;
+  else if (_rd.y > H - edge) v = Math.pow((_rd.y - (H - edge)) / edge, 2) * 34;
+  if (v) { window.scrollBy(0, v); _rdMove(); }
+  _rd.raf = requestAnimationFrame(_rdScroll);
+}
+function _rdEnd(drop) {
+  cancelAnimationFrame(_rd.raf);
+  const { key, id, target, after } = _rd;
+  _rd.ghost?.remove(); _rd.mark?.remove(); _rd.el?.classList.remove('rd-src');
+  document.documentElement.classList.remove('rd-on');
+  _rd.on = false; _rd.ghost = _rd.mark = _rd.target = _rd.el = null; _rd.suppress = true;
+  setTimeout(() => { _rd.suppress = false; }, 350);
+  if (!drop || !target) return;
+  const arr = lists[key]; if (!arr) return;
+  const from = arr.findIndex(x => x.id === id); let to = arr.findIndex(x => x.id === target.dataset.rid);
+  if (from < 0 || to < 0) return;
+  if (after) to += 1; if (from < to) to -= 1;
+  moveItemTo(key, from, to);
+}
+
 
 // ─── VIEW TOGGLE ─────────────────────────────────────────────────────────────
 function setView(v) {
@@ -2465,7 +2586,7 @@ function badgeBg(col) {
 function renderSection(key) {
   if (key === 'arquivo') { renderArquivo(); return; }
   const cfg=CFG[key], allItems=lists[key];
-  const items = allItems.filter(passesFilter);
+  const items = allItems.filter(it => passesFilter(it));
   const el=document.getElementById('section-'+key);
 
   const listLabel = { estoque:'✓', comprar:'💸', experimentar:'🌀' };
@@ -2491,7 +2612,7 @@ function renderSection(key) {
       const catClass = item.cat ? 'cat-'+item.cat : '';
       const fillColor = cat ? cat.color : '#7c6af7';
       const isRepor = key==='estoque' && qPct(item) === 0;
-      html += `<div class="line-card ${catClass}${isEmpty?' empty-card':''}" onclick="openDetail('${key}',${ri})"  style="
+      html += `<div class="line-card ${catClass}${isEmpty?' empty-card':''}" data-rk="${key}" data-rid="${item.id}" onclick="openDetail('${key}',${ri})"  style="
         display:flex;align-items:center;gap:10px;padding:10px 14px;
         border-bottom:1px solid var(--border);cursor:pointer;
         transition:background 0.12s ease,border 0.12s ease;position:relative;
@@ -2572,7 +2693,7 @@ function renderSection(key) {
 
       const _bottleUrl = bottleSrc(item);
       const _tierCls = rankTierClass(ri);
-      html+=`<div class="card ${catClass}${isEmpty?' empty-card':''}" id="card-${key}-${ri}" onclick="openDetail('${key}',${ri})">
+      html+=`<div class="card ${catClass}${isEmpty?' empty-card':''}" id="card-${key}-${ri}" data-rk="${key}" data-rid="${item.id}" onclick="openDetail('${key}',${ri})">
         <div class="card-top">
           <div class="card-rank-wrap card-photo-col" style="width:62px">
             ${_bottleUrl
@@ -2710,7 +2831,7 @@ function renderDetailModal() {
     ${catBar}
     <div class="detail-hero">
       <div class="detail-headrow">
-        <div class="detail-rank-badge" style="margin:0"><span class="rank-tag-c ${rankTierClass(i)}" style="position:static;border-radius:8px;font-size:10px;padding:3px 9px">${i+1}°</span> <span style="color:var(--text2);font-size:11px">${cfg.label}</span></div>
+        <div class="detail-rank-badge" style="margin:0"><button class="rank-tag-c ${rankTierClass(i)} rk-btn" style="position:static;border-radius:8px;font-size:11px;padding:5px 10px;pointer-events:auto" onclick="openRankMenu('${key}',${i},this)" title="Mudar posição" aria-label="Posição ${i+1}. Tocar para mudar">${i+1}° <span aria-hidden="true">⇅</span></button> <span style="color:var(--text2);font-size:11px">${cfg.label}</span></div>
         <div style="display:flex;gap:6px;margin-left:auto">
           <button class="btn-detail-top" onclick="triggerBottleUpload('${key}',${i})" title="Adicionar foto" aria-label="Adicionar foto">📷${_nPhotos>1?'<small style="font-size:9px;margin-left:1px">'+_nPhotos+'</small>':''}</button>
           <button class="btn-detail-top" onclick="openEditFromDetail()" title="Editar" aria-label="Editar">✎</button>
@@ -4333,6 +4454,7 @@ document.addEventListener('touchend', e => {
     }
   });
 }
+
 
 
 // ─── Long press para lembrete no mobile ──────────────────────────────────────
