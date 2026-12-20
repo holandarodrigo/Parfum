@@ -1209,6 +1209,56 @@ body::-webkit-scrollbar { display:none; }
 .card .card-names .card-tags{flex:0 0 auto}
 .card .card-names{justify-content:flex-start}
 </style>
+<style id="vitrine-css">
+/* ===== VITRINE ===== */
+.shelf-mode .sm-ico{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.16)!important;color:#d8d4ea}
+.shelf-mode .sm-ico svg{width:13px;height:13px}
+.shelf-mode .sm-sq{padding:0 8px!important}
+.vwall{position:relative;margin:6px 10px 0;border-radius:14px;overflow:hidden;padding-bottom:4px;
+  background:radial-gradient(140% 60% at 50% -10%,rgba(255,236,200,.05),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),linear-gradient(180deg,#0d0c10,#08070a);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.9)}
+.vn{position:relative;padding:0 12px}
+.vn::before{content:'';position:absolute;left:8px;right:8px;top:0;height:2px;border-radius:2px;background:var(--led);z-index:2;opacity:.85;
+  box-shadow:0 0 6px var(--led),0 0 18px color-mix(in srgb,var(--c) 60%,transparent),0 0 40px color-mix(in srgb,var(--c) 28%,transparent)}
+.vn::after{content:'';position:absolute;inset:0 0 10px;pointer-events:none;z-index:0;
+  background:radial-gradient(75% 70% at 50% 0%,color-mix(in srgb,var(--c) 16%,transparent),transparent 72%)}
+.vn-h{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:12px 2px 0}
+.vn-t{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:400;color:var(--led);text-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.vn-n{font-size:10.5px;color:var(--text3)}
+.vn-g{margin-left:auto;display:flex;align-items:center;gap:4px}
+.vn-g b{font-size:11.5px;font-weight:500;color:#cfcadf;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+.vn-g svg.bt{cursor:pointer;overflow:visible}
+.vn-x{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#cfcadf;display:grid;place-items:center;padding:0;cursor:pointer;flex-shrink:0}
+.vn-x svg{width:13px;height:13px}
+.vt{position:relative}
+.vt-stage{position:relative;z-index:1;padding-top:10px;overflow-x:auto;scrollbar-width:none}
+.vt-stage::-webkit-scrollbar{display:none}
+.vt-row{display:flex;align-items:flex-end;gap:6px;min-height:112px;padding:0 4px}
+.vt-open .vt-row{justify-content:space-around}
+.vt+.vt::before{content:'';position:absolute;left:6px;right:6px;top:2px;height:2px;border-radius:2px;background:var(--led);opacity:.55;z-index:2;box-shadow:0 0 14px var(--c)}
+.vt+.vt .vt-stage{padding-top:14px;background:radial-gradient(75% 90% at 50% 0%,color-mix(in srgb,var(--c) 12%,transparent),transparent 72%)}
+.vb{position:relative;flex:none;width:60px;height:106px;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-family:inherit}
+.vb::after{content:'';position:absolute;z-index:0;bottom:-2px;left:6px;right:6px;height:8px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent)}
+.vb .vb-ph{position:relative;z-index:2;height:88px;width:60px;object-fit:contain;object-position:bottom;
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 28%,transparent)) drop-shadow(0 6px 5px rgba(0,0,0,.7)) brightness(.93) contrast(1.05)}
+.vb .vb-rf{position:absolute;z-index:1;top:100%;height:88px;width:60px;object-fit:contain;object-position:top;transform:scaleY(-1);opacity:.13;margin-top:10px;pointer-events:none;
+  -webkit-mask:linear-gradient(0deg,transparent 72%,#000);mask:linear-gradient(0deg,transparent 72%,#000);filter:blur(.6px)}
+.vt-in{min-width:100%;width:max-content;position:relative}
+.vt-open .vt-in{width:100%}
+.vt-names{min-height:0!important;align-items:flex-start!important;padding-top:5px!important;padding-bottom:12px!important;position:relative;z-index:3}
+.vt-names span{flex:none;width:60px;text-align:center;font-size:8.5px;letter-spacing:.04em;color:#7a7790;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-glass{position:relative;z-index:2;height:9px;margin:0 2px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 35%,rgba(10,10,14,.85) 60%,rgba(255,255,255,.05));
+  box-shadow:0 1px 0 var(--led),0 0 10px color-mix(in srgb,var(--c) 40%,transparent),0 14px 22px -8px rgba(0,0,0,.95)}
+.vt-glass::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--led),transparent)}
+
+.shelf-mode .sm-ico.on{background:rgba(201,178,122,.14)!important;border-color:rgba(201,178,122,.5)!important;color:#f2e2b8}
+.view-seg{display:flex;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);overflow:hidden;flex-shrink:0}
+.view-seg .btn-view{width:36px!important;height:100%!important;border:none!important;border-radius:0!important;background:transparent;display:grid;place-items:center;padding:0;color:var(--text3)}
+.view-seg .btn-view+.btn-view{border-left:1px solid var(--border2)!important}
+.view-seg .btn-view svg{width:16px;height:16px}
+.view-seg .btn-view.active{background:rgba(124,106,247,.22);color:#d9d3ff}
+</style>
 </head>
 <body>
 <!-- SPLASH SCREEN -->
@@ -1375,9 +1425,10 @@ window.addEventListener('load', function() {
         <span style="font-size:11px">Entrar</span>
       </button>
       <button class="fab-btn" onclick="openSettings()" title="Configurações" style="width:34px;height:34px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⚙️</button>
-      <button class="btn-view" data-view="line" id="hdr-btn-line" onclick="setView('line')" title="Lista" style="width:34px;height:34px">≡</button>
-      <button class="btn-view active" data-view="list" id="hdr-btn-list" onclick="setView('list')" title="Cards" style="width:34px;height:34px">☰</button>
-      <button class="btn-view" data-view="grid" id="hdr-btn-grid" onclick="setView('grid')" title="Mini" style="width:34px;height:34px">⊞</button>
+      <div class="view-seg" role="group" aria-label="Visualização">
+        <button class="btn-view" data-view="line" id="hdr-btn-line" onclick="setView('line')" title="Lista compacta" aria-label="Lista compacta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+        <button class="btn-view active" data-view="list" id="hdr-btn-list" onclick="setView('list')" title="Cards" aria-label="Cards"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg></button>
+      </div>
       <button onclick="openSheet('estoque')" title="Adicionar" style="width:34px;height:34px;border-radius:9px;background:var(--accent);border:none;color:#fff;font-size:21px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(124,106,247,0.4);line-height:1;">+</button>
     </div>
     <div class="dn-sticky">
@@ -1720,6 +1771,7 @@ function renderCatFilterCards() {
 
 // ─── VIEW TOGGLE ─────────────────────────────────────────────────────────────
 function setView(v) {
+  if (v !== 'line') v = 'list'; // modo mini removido
   viewMode = v;
   gridView = (v === 'grid');
   document.querySelectorAll('.btn-view').forEach(b => {
@@ -1727,7 +1779,7 @@ function setView(v) {
   });
   renderAll();
 }
-function toggleView() { setView(viewMode === 'grid' ? 'list' : 'grid'); }
+function toggleView() { setView(viewMode === 'line' ? 'list' : 'line'); }
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 // ─── DATA ────────────────────────────────────────────────────────────────────
@@ -2206,6 +2258,44 @@ function _shelfThumb(it, idx, col) {
   return `<button class="sh-bt" onclick="openDetail('estoque',${idx})" title="${name}">${inner}<span>${name}</span></button>`;
 }
 
+// ─── VITRINE (prateleiras de vidro com LED) ───
+let _galaGroups = null;
+let _shelfOpenSet = (() => { try { return new Set(JSON.parse(localStorage.getItem('parfum_shelf_open') || '[]')); } catch (e) { return new Set(); } })();
+function toggleShelfOpen(id) {
+  _shelfOpenSet.has(id) ? _shelfOpenSet.delete(id) : _shelfOpenSet.add(id);
+  try { localStorage.setItem('parfum_shelf_open', JSON.stringify([..._shelfOpenSet])); } catch (e) {}
+  renderDashboard();
+}
+function _nicheBottle(x, col, gala) {
+  const it = x.it, src = bottleSrc(it), name = _esc(it.original || '');
+  const ph = src
+    ? `<img class="vb-ph" src="${src}" alt="${name}" loading="lazy"><img class="vb-rf" src="${src}" alt="" aria-hidden="true" loading="lazy">`
+    : `<svg class="vb-ph" viewBox="0 0 40 56" aria-hidden="true"><rect x="15" y="2" width="10" height="7" rx="2" fill="${col}" opacity=".7"/><rect x="5" y="9" width="30" height="45" rx="9" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-opacity=".6"/><text x="20" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</text></svg>`;
+  return `<button class="vb" onclick="openDetail('estoque',${x.idx})" title="${name}">${ph}</button>`;
+}
+function _niche(g, sm, gala) {
+  const id = sm + ':' + g.k, open = gala || _shelfOpenSet.has(id) || (_galaGroups && _galaGroups.groups.length === 1);
+  const L = g.list.length ? Math.round(g.list.reduce((a, x) => a + qPct(x.it), 0) / g.list.length) : 0;
+  const led = `color-mix(in srgb, ${g.color} 72%, #fff)`;
+  const per = Math.max(3, Math.floor(((gala ? window.innerWidth - 20 : Math.min(window.innerWidth, 560) - 44)) / 66));
+  const tiers = [];
+  if (open) for (let i = 0; i < g.list.length; i += per) tiers.push(g.list.slice(i, i + per)); else tiers.push(g.list);
+  const body = tiers.map(t => `<div class="vt${open ? ' vt-open' : ''}"><div class="vt-stage"><div class="vt-in"><div class="vt-row">${t.map(x => _nicheBottle(x, g.color, gala)).join('')}</div><div class="vt-glass"></div><div class="vt-row vt-names">${t.map(x => `<span>${_esc(x.it.original || '')}</span>`).join('')}</div></div></div></div>`).join('');
+  const btn = gala ? '' : `<button class="vn-x" onclick="toggleShelfOpen('${id}')" aria-label="${open ? 'Recolher prateleira' : 'Expandir prateleira'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4'}"/></svg></button>`;
+  return `<section class="vn${open ? ' open' : ''}" style="--led:${led};--c:${g.color}">
+    <div class="vn-h"><span class="vn-t">${_esc(g.label)}</span><span class="vn-n">${g.list.length}</span>
+      <span class="vn-g" title="Nível médio">${bottleSvg(bottleFor(sm, g.k), g.color, L, 24)}<b>${L}%</b></span>${btn}</div>
+    ${body}</section>`;
+}
+function toggleAllShelves() {
+  if (!_galaGroups) return;
+  const { groups, sm } = _galaGroups, ids = groups.map(g => sm + ':' + g.k);
+  const allOpen = ids.length && ids.every(id => _shelfOpenSet.has(id));
+  ids.forEach(id => allOpen ? _shelfOpenSet.delete(id) : _shelfOpenSet.add(id));
+  try { localStorage.setItem('parfum_shelf_open', JSON.stringify([..._shelfOpenSet])); } catch (e) {}
+  renderDashboard();
+}
+
 function renderDashboard() {
   const dash = document.getElementById('dashboard');
   if (!dash) return;
@@ -2263,18 +2353,13 @@ function renderDashboard() {
   const groups = sm === 'fam'
     ? [...Object.entries(CAT).map(([k, v]) => ({ k, label: v.label, color: v.color, emoji: v.emoji, list: items.filter(x => x.it.cat === k) })), { k: '_', label: 'Sem família', color: '#8a8aa0', list: items.filter(x => !CAT[x.it.cat]) }]
     : [...Object.entries(NUANCE).map(([k, v]) => ({ k, label: v.label, color: v.color, list: items.filter(x => x.it.cat2 === k) })), { k: '_', label: 'Sem nuance', color: '#8a8aa0', list: items.filter(x => !NUANCE[x.it.cat2]) }];
-  const shelves = groups.filter(g => g.list.length).map(g => {
-    const L = lvl(g.list), lc = dashboardLevelColor(L);
-    return `<div class="shelf" style="--c:${g.color}">
-      <div class="shelf-h"><span class="shelf-t">${g.emoji ? g.emoji + ' ' : ''}${_esc(g.label)}</span><span class="shelf-n">${g.list.length}</span>
-        <span class="shelf-g" title="Nível médio">${bottleSvg(bottleFor(sm, g.k), g.color, L, 30)}<b>${L}%</b></span></div>
-      <div class="shelf-wall"><div class="shelf-row">${g.list.map(x => _shelfThumb(x.it, x.idx, g.color)).join('')}</div></div>
-      <div class="shelf-plank"></div>
-    </div>`;
-  }).join('') || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
-  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? '▴' : '▾ Mostrar'}</button></div>`;
+  _galaGroups = { groups: groups.filter(g => g.list.length), sm, total: items.length };
+  const shelves = groups.filter(g => g.list.length).map(g => _niche(g, sm, false)).join('')
+    || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
+  const IC = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${d}"/></svg>`;
+  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && _galaGroups.groups.length > 1 ? (() => { const all = _galaGroups.groups.every(g => _shelfOpenSet.has(sm + ':' + g.k)); return `<button class="sm-ico sm-sq${all ? ' on' : ''}" onclick="toggleAllShelves()" aria-label="${all ? 'Recolher todas as prateleiras' : 'Expandir todas as prateleiras'}" title="${all ? 'Recolher todas' : 'Expandir todas'}">${all ? IC('M4 2.5l4 4 4-4M4 13.5l4-4 4 4') : IC('M4 6l4-4 4 4M4 10l4 4 4-4')}</button>`; })() : ''}</div>`;
 
-  dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? shelves : '');
+  dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? `<div class="vwall">${shelves}</div>` : '');
 }
 
 
