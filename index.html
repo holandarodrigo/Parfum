@@ -1422,6 +1422,7 @@ html.pdf-on,html.pdf-on body{overflow:hidden}
 .gxp-caps span{font-size:9.5px;text-align:center;line-height:1.1}
 .gxp-caps button.on i{box-shadow:0 0 0 2px #0f0f16,0 0 0 4px #c9b27a}
 .gxp-caps button.on span{color:#f2e2b8}
+.gxp-glass i{border-radius:50%}
 .tp-lvl>div{flex:1;min-width:0;text-align:center}
 .tp-lvl>div b{text-align:center}
 .gxp-colors button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:#b5b2c4;font-family:inherit;cursor:pointer;padding:2px}
@@ -2306,6 +2307,13 @@ const GX_MAT = {
   rosegold:['#4a221c', '#b97b6a', '#ffe0d6', '#dba291', '#8a4e40', '#542a22', '#c98e7e', '#6e3a30'],
   gunmetal:['#15171b', '#4a4f58', '#a9b0ba', '#6d737d', '#3a3e46', '#1c1f24', '#5d636d', '#2c3037'],
   pearl:  ['#8a8790', '#e4e1e8', '#ffffff', '#f4f2f6', '#c9c6cf', '#a6a3ad', '#ebe8ef', '#b8b5bf'],
+  rose:   ['#5a2a36', '#d99aae', '#fff0f4', '#f2c2d0', '#b07084', '#6e3646', '#e6aebe', '#8e5264'],
+  copper: ['#3a1a0a', '#b0643a', '#ffd2b0', '#d88a5a', '#7a3c1c', '#4a220e', '#c47a4a', '#6a3418'],
+  titanium:['#3a3d40', '#9a9da0', '#f0f2f3', '#c4c7ca', '#7c7f83', '#4c4f52', '#b0b3b6', '#64676b'],
+  white:  ['#9a9aa0', '#ececef', '#ffffff', '#f7f7f9', '#d6d6db', '#b4b4ba', '#f0f0f3', '#c8c8ce'],
+  navy:   ['#060b1a', '#1c2d5c', '#7d93cf', '#2d4282', '#14214a', '#0a1228', '#3a52a0', '#172656'],
+  burgundy:['#1e050b', '#5e1426', '#d27a8e', '#86223a', '#480f1d', '#2a0710', '#9a3048', '#3a0b17'],
+  wood:   ['#3a2412', '#7a5230', '#b8875a', '#8e6038', '#6a4424', '#4a2e16', '#9a6c42', '#5a3a1c'],
   crystal:['#7fa9c8', '#d6ecff', '#ffffff', '#eaf6ff', '#a9cbe6', '#8fb6d6', '#e2f1ff', '#9dc0dc'],
 };
 
@@ -2334,7 +2342,7 @@ const GX_SHAPES = {
               inn: 'M28 52Q50 46 72 52Q80 54.5 80 62V101Q80 109 72 109H28Q20 109 20 101V62Q20 54.5 28 52Z', ib: [20, 49, 80, 109], ob: [12, 40, 88, 122], neck: [24, 6], cap: { t: 'crown', m: 'gold', w: 40, h: 31 } },
   torre:    { out: _gxRR(12, 58, 76, 64, 8), inn: _gxRR2(18.5, 62, 63, 45, 3, 5), ib: [18.5, 62, 81.5, 107], ob: [12, 58, 88, 122], neck: [72, 2], cap: { t: 'turret', m: 'black', w: 76, h: 40 } },
 };
-function geralSvg(shape, pct, w, col, capM) {
+function geralSvg(shape, pct, w, col, capM, gl) {
   col = col || '#1fd1c9';
   const S = GX_SHAPES[shape] || GX_SHAPES.classico, id = 'gx' + (++_gxN), h = Math.round(w * 1.4);
   const [ox0, oy0, ox1, oy1] = S.ob, [ix0, iy0, ix1, iy1] = S.ib, OW = ox1 - ox0, IW = ix1 - ix0, cx = (ox0 + ox1) / 2;
@@ -2378,6 +2386,8 @@ function geralSvg(shape, pct, w, col, capM) {
   </g>`;
   // tubo do borrifador
   g += `<g clip-path="url(#${id}i)"><path d="M${cx + .8} ${oy0} V${iy1 - 3} q0 2.2 2.4 2.4" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width=".8"/><path d="M${cx + .2} ${oy0} V${iy1 - 3.4}" stroke="#000" stroke-opacity=".2" stroke-width=".45"/></g>`;
+  // vidro colorido: o líquido é visto através da cor do vidro; as paredes grossas concentram a cor
+  if (gl) g += `<path d="${S.inn}" fill="${gl}" opacity=".34" style="mix-blend-mode:multiply"/><path d="${S.out}" fill="${gl}" opacity=".07"/>`;
   // parede de vidro grosso: tingida pelo líquido abaixo do nível (refração)
   g += `<path d="${S.out} ${S.inn}" fill-rule="evenodd" fill="url(#${id}gw)"/>`;
   g += `<g clip-path="url(#${id}o)"><rect x="0" y="${lvl + 1}" width="100" height="${130 - lvl}" fill="${col}" opacity="${pct ? .22 : 0}" filter="url(#${id}b2)" style="mask:none"/></g>`;
@@ -2387,6 +2397,7 @@ function geralSvg(shape, pct, w, col, capM) {
   // base maciça: cáustica
   g += `<ellipse cx="${cx}" cy="${(iy1 + oy1) / 2 + 1}" rx="${IW * .4}" ry="${(oy1 - iy1) * .3}" fill="${col}" opacity="${pct ? .35 : .08}" filter="url(#${id}b2)" clip-path="url(#${id}o)"/>`;
   g += `<path d="M${ix0 + 3} ${iy1 + 1.2} H${ix1 - 3}" stroke="#fff" stroke-opacity=".5" stroke-width=".6" clip-path="url(#${id}o)"/>`;
+  if (gl) g += `<path d="${S.out} ${S.inn}" fill-rule="evenodd" fill="${gl}" opacity=".3"/><ellipse cx="${cx}" cy="${(iy1 + oy1) / 2 + 1}" rx="${IW * .46}" ry="${(oy1 - iy1) * .34}" fill="${gl}" opacity=".32" filter="url(#${id}b2)" clip-path="url(#${id}o)"/>`;
   // volume geral do vidro
   g += `<path d="${S.out}" fill="url(#${id}gv)"/>`;
   // reflexos especulares (passam sobre o líquido)
@@ -2399,7 +2410,7 @@ function geralSvg(shape, pct, w, col, capM) {
     <path d="M${ox0 + 6} ${oy0 + 1.6} H${ox1 - 6}" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" filter="url(#${id}b1)"/>
   </g>`;
   g += `<path d="${S.out}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3.2" clip-path="url(#${id}o)" filter="url(#${id}b1)"/>`;
-  g += `<path d="${S.out}" fill="none" stroke="#f2faff" stroke-opacity=".75" stroke-width=".8"/>`;
+  g += `<path d="${S.out}" fill="none" stroke="${gl ? `color-mix(in srgb, ${gl} 45%, #fff)` : '#f2faff'}" stroke-opacity=".75" stroke-width=".8"/>`;
   g += `<path d="${S.out}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".5" transform="translate(${cx} ${(oy0+oy1)/2}) scale(${(OW-3)/OW} ${(oy1-oy0-3)/(oy1-oy0)}) translate(${-cx} ${-(oy0+oy1)/2})"/>`;
   // gargalo + tampa
   const [nw, nh] = S.neck, ny = oy0 - nh, c = S.cap, capY = ny;
@@ -2494,10 +2505,11 @@ const GX_COLORS = [
   ['Champagne', '#efd9a6'], ['Mel', '#d9a21b'], ['Âmbar', '#e8a33d'], ['Conhaque', '#b5651d'], ['Cristal', '#dfeef4'], ['Fumê', '#8b93a7'],
 ];
 const GX_NAMES = { classico: 'Clássico', alto: 'Coluna alta', largo: 'Placa larga', conico: 'Trapézio', chanfrado: 'Chanfrado', imperial: 'Imperial', cilindro: 'Cilindro', lapidado: 'Lapidado', gota: 'Gota', canelado: 'Canelado', realeza: 'Realeza', torre: 'Torre' };
-const GX_CAPS = [['', 'Original'], ['black', 'Preto'], ['gunmetal', 'Chumbo'], ['silver', 'Prata'], ['pearl', 'Pérola'], ['crystal', 'Vidro'], ['champ', 'Ouro claro'], ['gold', 'Ouro'], ['oldgold', 'Ouro velho'], ['bronze', 'Bronze'], ['rosegold', 'Ouro rosé']];
+const GX_CAPS = [['black', 'Preto'], ['gunmetal', 'Chumbo'], ['titanium', 'Titânio'], ['silver', 'Prata'], ['white', 'Branco'], ['pearl', 'Pérola'], ['crystal', 'Vidro'], ['champ', 'Ouro claro'], ['gold', 'Ouro'], ['oldgold', 'Ouro velho'], ['bronze', 'Bronze'], ['copper', 'Cobre'], ['rosegold', 'Ouro rosé'], ['rose', 'Rosé'], ['burgundy', 'Bordô'], ['navy', 'Azul noite'], ['wood', 'Madeira']];
+const GX_GLASS = [['', 'Incolor'], ['#c08a4a', 'Bronze'], ['#e893ad', 'Rosa'], ['#6cc79a', 'Verde'], ['#6aa8e8', 'Azul'], ['#4fc4c0', 'Água-marinha'], ['#a98be0', 'Lilás'], ['#d9a23a', 'Âmbar'], ['#6b7180', 'Fumê']];
 function gxPref() {
-  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : 'classico', color: p.color || '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '' }; }
-  catch (e) { return { shape: 'classico', color: '#1fd1c9', cap: '' }; }
+  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : 'classico', color: p.color || '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '', glass: GX_GLASS.some(g => g[0] === p.glass) ? p.glass : '' }; }
+  catch (e) { return { shape: 'classico', color: '#1fd1c9', cap: '', glass: '' }; }
 }
 function gxSet(k, v) { const p = gxPref(); p[k] = v; try { localStorage.setItem('parfum_geral', JSON.stringify(p)); } catch (e) {} renderGeralPicker(); renderDashboard(); }
 let _gxLevel = 0;
@@ -2509,14 +2521,16 @@ function openGeralPicker() {
 function closeGeralPicker() { document.getElementById('gx-picker')?.classList.remove('on'); }
 function renderGeralPicker() {
   const el = document.getElementById('gx-picker'); if (!el || !el.classList.contains('on')) return;
-  const p = gxPref(), L = _gxLevel;
+  const p = gxPref(), L = _gxLevel, capOn = p.cap || GX_SHAPES[p.shape].cap.m;
   el.innerHTML = `<div class="gxp-box">
     <div class="gxp-h"><span>Frasco do nível geral</span><button onclick="closeGeralPicker()" aria-label="Fechar">✕</button></div>
-    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${(GX_COLORS.find(c => c[1] === p.color) || ['Personalizada'])[0]} · tampa ${(GX_CAPS.find(c => c[0] === p.cap) || GX_CAPS[0])[1].toLowerCase()}</em></div></div>
+    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap, p.glass)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${(GX_COLORS.find(c => c[1] === p.color) || ['Personalizada'])[0]} · vidro ${(GX_GLASS.find(g => g[0] === p.glass) || GX_GLASS[0])[1].toLowerCase()} · tampa ${((GX_CAPS.find(c => c[0] === capOn) || ['', ''])[1]).toLowerCase()}</em></div></div>
     <div class="gxp-l">Frasco</div>
-    <div class="gxp-shapes">${Object.keys(GX_SHAPES).map(k => `<button class="${k === p.shape ? 'on' : ''}" onclick="gxSet('shape','${k}')">${geralSvg(k, 62, 52, p.color, p.cap)}<span>${GX_NAMES[k]}</span></button>`).join('')}</div>
+    <div class="gxp-shapes">${Object.keys(GX_SHAPES).map(k => `<button class="${k === p.shape ? 'on' : ''}" onclick="gxSet('shape','${k}')">${geralSvg(k, 62, 52, p.color, p.cap, p.glass)}<span>${GX_NAMES[k]}</span></button>`).join('')}</div>
+    <div class="gxp-l">Cor do vidro</div>
+    <div class="gxp-caps gxp-glass">${GX_GLASS.map(([k, n]) => `<button class="${k === p.glass ? 'on' : ''}" onclick="gxSet('glass','${k}')"><i style="background:${k ? `linear-gradient(135deg,color-mix(in srgb,${k} 35%,#fff),${k})` : 'linear-gradient(135deg,#ffffff,#cfe3ee)'}"></i><span>${n}</span></button>`).join('')}</div>
     <div class="gxp-l">Cor da tampa</div>
-    <div class="gxp-caps">${GX_CAPS.map(([k, n]) => `<button class="${k === p.cap ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:${k ? `linear-gradient(90deg,${GX_MAT[k].join(',')})` : 'conic-gradient(#e2c165 0 25%,#16171a 0 50%,#d3d9df 0 75%,#b67a3c 0)'}"></i><span>${n}</span></button>`).join('')}</div>
+    <div class="gxp-caps">${GX_CAPS.map(([k, n]) => `<button class="${k === capOn ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:linear-gradient(90deg,${GX_MAT[k].join(',')})"></i><span>${n}</span></button>`).join('')}</div>
     <div class="gxp-l">Cor do líquido</div>
     <div class="gxp-colors">${GX_COLORS.map(([n, c]) => `<button class="${c === p.color ? 'on' : ''}" style="--sw:${c}" onclick="gxSet('color','${c}')" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
     <button class="gxp-ok" onclick="closeGeralPicker()">Pronto</button></div>`;
@@ -2861,7 +2875,7 @@ function renderDashboard() {
   const repor = all.filter(x => passesFilter(x.it, 'repor') && qPct(x.it) === 0).length;
   const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
   const summary = `<div class="tp-sum">
-    <div class="tp-sum-c tp-lvl"><button class="gx-btn" onclick="_gxLevel=${tot};openGeralPicker()" aria-label="Escolher frasco e cor do nível geral">${(() => { const gp = gxPref(); return geralSvg(gp.shape, tot, 64, gp.color, gp.cap); })()}</button><div><span>Nível geral</span><b>${tot}%</b></div></div>
+    <div class="tp-sum-c tp-lvl"><button class="gx-btn" onclick="_gxLevel=${tot};openGeralPicker()" aria-label="Escolher frasco e cor do nível geral">${(() => { const gp = gxPref(); return geralSvg(gp.shape, tot, 64, gp.color, gp.cap, gp.glass); })()}</button><div><span>Nível geral</span><b>${tot}%</b></div></div>
     <div class="tp-sum-c tp-dn${repor || filterRepor ? ' has3' : ''}"><button class="dn-b${filterDN === 'dia' ? ' on' : ''}" style="--g:#fbbf24" onclick="toggleDN('dia')" aria-pressed="${filterDN === 'dia'}"><i>☀️</i><span><b style="color:#fbbf24">${dia}</b><small>dia</small></span></button><button class="dn-b${filterDN === 'noite' ? ' on' : ''}" style="--g:#93b4ff" onclick="toggleDN('noite')" aria-pressed="${filterDN === 'noite'}"><i>🌙</i><span><b style="color:#93b4ff">${noite}</b><small>noite</small></span></button>${repor || filterRepor ? `<button class="dn-b${filterRepor ? ' on' : ''}" style="--g:#f87171" onclick="toggleReporFilter()" aria-pressed="${filterRepor}"><i>🔴</i><span><b style="color:#fca5a5">${repor}</b><small>repor</small></span></button>` : ''}</div>
   </div>`;
 
