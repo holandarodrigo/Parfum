@@ -2758,6 +2758,7 @@ function renderDetailModal() {
   const cat2Badge=cat2?`<span class="detail-cat-badge" style="color:${cat2.color};background:${cat2.bg};opacity:0.75">${cat2.label}</span>`:'';
   const dnArr2 = Array.isArray(item.dn) ? item.dn : (item.dn ? [item.dn] : []);
   const dnBadge = dnArr2.map(d => `<span class="detail-dn-badge ${d==='dia'?'dn-dia':'dn-noite'}">${d==='dia'?'☀️ Dia':'🌙 Noite'}</span>`).join('');
+  const dnBadgeX = dnBadge + (dnArr2.length && item.dnSrc==='sugerido' ? '<span class="detail-dn-badge" style="color:#f5c842;background:rgba(245,200,66,0.08)" title="Sugerido pelo perfil olfativo — troque em Editar">sugerido</span>' : '');
   const concBadge = concTag(item.conc);
 
   const hasCt1 = item.ctNome || item.ctCasa;
@@ -2844,7 +2845,7 @@ function renderDetailModal() {
           <div class="detail-original">${item.original} ${concBadge}</div>
           ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
           <div class="detail-badges">
-            ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?'<span class="detail-cat-badge" style="color:#f5c842;background:rgba(245,200,66,0.1)" title="Classificação convertida das categorias antigas — cole a Fragrantica para a real">⚠️ provisório</span>':item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadge}
+            ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?'<span class="detail-cat-badge" style="color:#f5c842;background:rgba(245,200,66,0.1)" title="Classificação convertida das categorias antigas — cole a Fragrantica para a real">⚠️ provisório</span>':item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadgeX}
             ${qPct(item)===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
           </div>
           ${qtyBlock}
@@ -3249,7 +3250,7 @@ function confirmEdit() {
   const catEl=document.querySelector('#edit-cat-sel .cat-opt[class*="sel-"]');
   // Classificação (família/nuance) vem só da Fragrantica, pelo editor da pirâmide
   const dnEls2 = document.querySelectorAll('#edit-dn-sel .dn-opt[class*="sel-"]');
-  item.dn = Array.from(dnEls2).map(e => e.dataset.val);
+  { const _ndn = Array.from(dnEls2).map(e => e.dataset.val); if (JSON.stringify(_ndn) !== JSON.stringify(item.dn || [])) delete item.dnSrc; item.dn = _ndn; }
 
   // Move to different list if changed
   if(targetEditLista && targetEditLista !== editKey) {
@@ -3642,6 +3643,62 @@ function parseFragranticaGroup(text) {
   return { fam, nu, raw: m[1].trim() };
 }
 
+// ─── Concentração pelo texto da Fragrantica (título ou frase de descrição) ───
+function parseFragranticaConc(text) {
+  const t = String(text || '');
+  const lines = t.split(/\n/).map(x => x.trim()).filter(Boolean);
+  const zones = [];
+  if (lines[0]) zones.push(lines[0]);
+  const ds = /[^.\n]{0,160}(?:\s(?:é|e)\s+uma?\s+(?:perfume|fragr[aâ]ncia)|\bis\s+an?\s+[^.\n]{0,60}fragrance)[^.\n]{0,40}/i.exec(t);
+  if (ds) zones.push(ds[0]);
+  const rules = [
+    ['elixir', /\belixir\b/i],
+    ['parfum', /\bextrait(?:\s+de\s+parfum)?\b/i],
+    ['edp', /\beau\s+de\s+parfum\b|\bedp\b/i],
+    ['edt', /\beau\s+de\s+toilette\b|\bedt\b/i],
+    ['edc', /\beau\s+de\s+cologne\b|\beau\s+fra[iî]che\b|\bcologne\b|\bedc\b/i],
+    ['parfum', /(?<!eau\s+de\s+)(?<!extrait\s+de\s+)\bparfum\b(?!s)/i],
+  ];
+  for (const z of zones) for (const [c, re] of rules) if (re.test(z)) return { conc: c, raw: (re.exec(z) || [''])[0] };
+  return null;
+}
+
+// ─── Sugestão de dia/noite pelo perfil olfativo (regra do app, não voto da Fragrantica) ───
+const _DN_DAY = { citrus: 1.2, fresh: 1, aquatic: 1.2, marine: 1.2, ozonic: 1.1, green: 1, aromatic: .8, 'fresh spicy': .8, lavender: .6, herbal: .7, fruity: .4, 'white floral': .3, soapy: .6, salty: .5, mineral: .5, metallic: .4, conifer: .5, tropical: .5, coconut: .2, sour: .4, bitter: .3 };
+const _DN_NIGHT = { amber: 1.2, vanilla: 1.1, sweet: .8, oud: 1.2, leather: 1.1, tobacco: 1.2, 'warm spicy': 1, balsamic: 1, smoky: 1.1, animalic: 1, patchouli: .7, cinnamon: .8, honey: .7, caramel: .9, chocolate: .9, cacao: .9, coffee: .9, rum: 1, whiskey: 1, wine: .6, cherry: .5, almond: .5, nutty: .5, powdery: .3, musky: .3, earthy: .4, mossy: .4, tuberose: .5, 'soft spicy': .3, lactonic: .4, beeswax: .6 };
+const _DN_NOTES_DAY = ['bergamota', 'limao', 'lima', 'laranja', 'mandarina', 'toranja', 'neroli', 'hortela', 'menta', 'lavanda', 'gengibre', 'notas aquaticas', 'notas marinhas', 'sal marinho', 'calone', 'cha verde', 'folha de violeta', 'pepino', 'manjericao', 'alecrim', 'cardamomo', 'pimenta rosa', 'ambroxan', 'vetiver'];
+const _DN_NOTES_NIGHT = ['baunilha', 'fava tonka', 'tonka', 'ambar', 'oud', 'couro', 'tabaco', 'canela', 'benjoim', 'incenso', 'mirra', 'labdano', 'cacau', 'cafe', 'rum', 'whisky', 'conhaque', 'mel', 'caramelo', 'praline', 'patchouli', 'cedro atlas', 'sandalo', 'resinas', 'cumaru', 'cravo', 'oleo de cade', 'castoreo', 'almiscar'];
+function suggestDN(accords, notes) {
+  let d = 0, n = 0;
+  (accords || []).forEach(a => { const k = String(a.k || '').toLowerCase(), w = (a.v || 50) / 100; d += (_DN_DAY[k] || 0) * w; n += (_DN_NIGHT[k] || 0) * w; });
+  (notes || []).forEach(x => { const t = _norm(x); if (_DN_NOTES_DAY.some(z => t.includes(z))) d += .25; if (_DN_NOTES_NIGHT.some(z => t.includes(z))) n += .25; });
+  if (d + n < .6) return null;
+  const r = (d - n) / (d + n);
+  return r > .25 ? ['dia'] : r < -.25 ? ['noite'] : ['dia', 'noite'];
+}
+function _dnLabel(dn) { return !dn ? '' : dn.length === 2 ? '☀️🌙 Ambos' : dn[0] === 'dia' ? '☀️ Dia' : '🌙 Noite'; }
+function _pyrRenderExtras() {
+  const box = document.getElementById('pyr-extra'); if (!box || !_pyrEdit) return;
+  const item = lists[_pyrEdit.key]?.[_pyrEdit.i] || {};
+  const notes = ['topo', 'coracao', 'base', 'flat'].flatMap(k => (document.getElementById('pyr-' + k)?.value || '').split(',').map(x => x.trim()).filter(Boolean));
+  _pyrEdit.dnSug = suggestDN(_pyrEdit.accords, notes);
+  const c = _pyrEdit.conc;
+  const hasManual = (item.dn || []).length && item.dnSrc !== 'sugerido';
+  if (_pyrEdit.dnApply === undefined) _pyrEdit.dnApply = !hasManual;
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e8e8f0;margin-top:2px">
+      <span style="color:var(--text3);font-size:11px;min-width:96px">Concentração</span>
+      ${c ? `<b>${CONC_MAP[c.conc]?.label || c.conc}</b> <span style="color:#4ade80;font-size:11px">✓ Fragrantica</span>` : `<span style="color:var(--text3);font-size:12px">${item.conc ? (CONC_MAP[item.conc]?.label || item.conc) + ' (atual)' : '—'} · não veio no texto</span>`}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e8e8f0;margin-top:8px">
+      <span style="color:var(--text3);font-size:11px;min-width:96px">Dia / noite</span>
+      ${_pyrEdit.dnSug ? `<b>${_dnLabel(_pyrEdit.dnSug)}</b> <span style="color:#f5c842;font-size:11px">sugerido</span>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)"><input type="checkbox" ${_pyrEdit.dnApply ? 'checked' : ''} onchange="_pyrEdit.dnApply=this.checked"> aplicar</label>`
+        : `<span style="color:var(--text3);font-size:12px">sem dados suficientes</span>`}
+    </div>
+    ${_pyrEdit.dnSug && hasManual ? `<div style="font-size:10.5px;color:var(--text3);margin-top:4px">Você já marcou ${_dnLabel(item.dn)} à mão — só troca se marcar "aplicar".</div>` : ''}`;
+}
+
 // ─── Ícone de cada nota ──────────────────────────────────────
 const NOTE_ALIASES = [
   ['guaiac', 'guaiaco'], ['gaiac', 'guaiaco'], ['guaiaco', 'guaiaco'], ['agarwood', 'oud'], ['agar', 'oud'], ['ambrox', 'ambroxan'], ['ambrofix', 'ambroxan'], ['cetalox', 'ambroxan'],
@@ -3824,6 +3881,9 @@ function openPyramidEditor(key, i, autoPaste) {
       <div id="pyr-class-view" style="font-size:13px;color:#e8e8f0"></div>
       <div id="pyr-group-src" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
 
+      ${lbl('🧴 Concentração e uso', '#c9b27a')}
+      <div id="pyr-extra"></div>
+
       <div style="display:flex;gap:8px;margin-top:18px">
         ${(_pyrHasData(p) || (item.accords || []).length) ? `<button onclick="savePyramidEditor(true)" style="flex:1;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(248,113,113,0.3);color:#f87171;font-size:13px;font-weight:600;cursor:pointer">Apagar</button>` : ''}
         <button onclick="savePyramidEditor()" style="flex:2;padding:12px;border-radius:12px;background:rgba(124,106,247,0.22);border:1px solid rgba(124,106,247,0.45);color:#e8e8f0;font-size:14px;font-weight:700;cursor:pointer">Salvar</button>
@@ -3832,6 +3892,7 @@ function openPyramidEditor(key, i, autoPaste) {
   ov.style.display = 'block';
   _renderAccRows();
   _pyrSyncApply(true);
+  _pyrRenderExtras();
   if (autoPaste) pastePyramidClipboard(true);
 }
 function _pyrSyncApply(init) {
@@ -3915,7 +3976,11 @@ function applyPyramidPaste(text) {
     _pyrSyncApply(true);
     found.push(`grupo ${CAT[g.fam].label}${g.nu ? ' ' + NUANCE[g.nu].label : ''}`);
   }
+  const cc = parseFragranticaConc(text);
+  if (cc) { _pyrEdit.conc = cc; found.push('concentração ' + (CONC_MAP[cc.conc]?.label || cc.conc)); }
   _renderAccRows();
+  _pyrRenderExtras();
+  if (_pyrEdit.dnSug) found.push('uso sugerido ' + _dnLabel(_pyrEdit.dnSug));
   if (!msg) return;
   if (!found.length) { msg.style.color = '#f5c842'; msg.textContent = text.trim() ? 'Não achei notas, acordes nem o link de acordes nesse texto.' : ''; return; }
   msg.style.color = '#4ade80';
@@ -3938,6 +4003,8 @@ function savePyramidEditor(clear) {
       const fam = document.getElementById('pyr-fam').value, nu = document.getElementById('pyr-nu').value;
       if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = 'fragrantica'; }
     }
+    if (_pyrEdit.conc) { item.conc = _pyrEdit.conc.conc; item.concSrc = 'fragrantica'; }
+    if (_pyrEdit.dnSug && _pyrEdit.dnApply) { item.dn = _pyrEdit.dnSug.slice(); item.dnSrc = 'sugerido'; }
   }
   save(key, lists[key]);
   closePyramidEditor();
