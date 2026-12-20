@@ -1310,6 +1310,18 @@ html.sf-on,html.sf-on body{overflow:hidden}
 .shelf-mode button:not(.sm-sq){padding:0 11px!important}
 @media (max-width:380px){.shelf-mode span{font-size:10px!important;letter-spacing:.1em!important;padding-right:8px}.shelf-mode button:not(.sm-sq){padding:0 9px!important}}
 .shelf-mode .sm-sq{width:34px!important;min-width:34px;height:32px!important}
+
+/* dia/noite/repor: retângulos individuais, acendem por completo */
+.tp-sum-c.tp-dn{background:transparent!important;border:none!important;padding:0!important;display:flex!important;gap:6px!important;align-items:stretch!important;overflow:visible}
+.tp-dn .dn-b{flex:1;flex-direction:column!important;justify-content:center;gap:3px!important;padding:8px 2px!important;border-radius:12px!important;
+  background:rgba(255,255,255,.03)!important;border:1px solid color-mix(in srgb,var(--g) 30%,rgba(255,255,255,.08))!important;box-shadow:none}
+.tp-dn .dn-b>span{align-items:center!important}
+.tp-dn .dn-b i{font-size:20px!important;line-height:1.1!important;padding:0!important}
+.tp-dn .dn-b b{font-size:17px!important;text-align:center!important}
+.tp-dn .dn-b small{font-size:9px!important;letter-spacing:.1em!important}
+.tp-dn .dn-b.on{background:var(--g)!important;border-color:color-mix(in srgb,var(--g) 60%,#fff)!important;box-shadow:0 0 18px color-mix(in srgb,var(--g) 50%,transparent)!important}
+.tp-dn .dn-b.on b,.tp-dn .dn-b.on small{color:#15110a!important}
+.tp-dn .dn-b.on i{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 </style>
 </head>
 <body>
@@ -2408,7 +2420,7 @@ function renderDashboard() {
   const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
   const summary = `<div class="tp-sum">
     <div class="tp-sum-c tp-lvl">${bottleSvg(BT_SHAPES.geral,'#1fd1c9', tot, 64)}<div><span>Nível geral</span><b>${tot}%</b></div></div>
-    <div class="tp-sum-c tp-dn${repor || filterRepor ? ' has3' : ''}"><button class="dn-b${filterDN === 'dia' ? ' on' : ''}" style="--g:#fbbf24" onclick="toggleDN('dia')" aria-pressed="${filterDN === 'dia'}"><i>☀️</i><span><b style="color:#fbbf24">${dia}</b><small>dia</small></span></button><em></em><button class="dn-b${filterDN === 'noite' ? ' on' : ''}" style="--g:#93b4ff" onclick="toggleDN('noite')" aria-pressed="${filterDN === 'noite'}"><i>🌙</i><span><b style="color:#93b4ff">${noite}</b><small>noite</small></span></button>${repor || filterRepor ? `<em></em><button class="dn-b${filterRepor ? ' on' : ''}" style="--g:#f87171" onclick="toggleReporFilter()" aria-pressed="${filterRepor}"><i>🔴</i><span><b style="color:#fca5a5">${repor}</b><small>repor</small></span></button>` : ''}</div>
+    <div class="tp-sum-c tp-dn${repor || filterRepor ? ' has3' : ''}"><button class="dn-b${filterDN === 'dia' ? ' on' : ''}" style="--g:#fbbf24" onclick="toggleDN('dia')" aria-pressed="${filterDN === 'dia'}"><i>☀️</i><span><b style="color:#fbbf24">${dia}</b><small>dia</small></span></button><button class="dn-b${filterDN === 'noite' ? ' on' : ''}" style="--g:#93b4ff" onclick="toggleDN('noite')" aria-pressed="${filterDN === 'noite'}"><i>🌙</i><span><b style="color:#93b4ff">${noite}</b><small>noite</small></span></button>${repor || filterRepor ? `<button class="dn-b${filterRepor ? ' on' : ''}" style="--g:#f87171" onclick="toggleReporFilter()" aria-pressed="${filterRepor}"><i>🔴</i><span><b style="color:#fca5a5">${repor}</b><small>repor</small></span></button>` : ''}</div>
   </div>`;
 
   // prateleiras
