@@ -1343,6 +1343,48 @@ html.rd-on,html.rd-on *{-webkit-user-select:none!important;user-select:none!impo
 #rank-menu .rkm-go input{flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0f0f18;color:#fff;font-size:16px;padding:0 10px}
 #rank-menu .rkm-go button{height:36px;padding:0 14px;border-radius:8px;border:none;background:#7c6af7;color:#fff;font-weight:700;font-family:inherit}
 </style>
+<style id="pdf-css">
+#pdf-print{display:none}
+#pdf-print.on{display:block;position:fixed;inset:0;z-index:9800;overflow-y:auto;background:#050507;-webkit-overflow-scrolling:touch}
+html.pdf-on,html.pdf-on body{overflow:hidden}
+.pr-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:rgba(5,5,7,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pr-bar button{flex:1;height:42px;border-radius:12px;border:none;background:#c9b27a;color:#15110a;font-weight:700;font-size:14px;font-family:inherit}
+.pr-bar .pr-x{flex:none;width:42px;background:rgba(255,255,255,.08);color:#e8e6f5}
+.pr-doc{max-width:794px;margin:0 auto;background:#0c0b10;color:#ece9f4;padding:34px 34px 30px;font-family:Inter,Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(201,178,122,.25)}
+.pr-hd h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:28px;letter-spacing:.01em;color:#f2ead8}
+.pr-hd h1 i{color:#c9b27a}
+.pr-hd div{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8c88a0;text-align:right;line-height:1.7}
+.pr-f h2{display:flex;align-items:center;gap:9px;margin:20px 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--c);break-after:avoid;page-break-after:avoid}
+.pr-f h2 i{width:22px;height:3px;border-radius:2px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pr-f h2 small{font-size:10px;color:#77748a;letter-spacing:0;font-weight:500}
+.pr-f h2 u{flex:1;height:1px;background:rgba(255,255,255,.08)}
+.pr-r{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.07);break-inside:avoid;page-break-inside:avoid}
+.pr-ph{width:42px;height:50px;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.pr-ph img{max-width:42px;max-height:50px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.pr-ph0{width:32px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:10px;color:#8c88a0}
+.pr-n{flex:1;min-width:0}
+.pr-n b{font-size:13.5px;font-weight:600;color:#f4f1fa}
+.pr-n em{font-style:normal;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8c88a0;margin-left:7px}
+.pr-c{margin-top:5px;display:flex;gap:4px;flex-wrap:wrap}
+.pr-c span{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid}
+.pr-c .pr-cc{color:#b3a8ff;border-color:#7c6af755;background:#7c6af714}
+.pr-acc{width:44%;max-width:300px;flex:none}
+.pr-a{display:flex;align-items:center;gap:6px;height:12px}
+.pr-a i{flex:1;height:7px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.pr-a b{display:block;height:100%;border-radius:3px}
+.pr-a span{width:82px;font-size:8px;color:#b9b5c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-na{font-size:8.5px;color:#5f5c70;text-align:right}
+.pr-ft{display:flex;justify-content:space-between;margin-top:22px;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#5f5c70}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#0c0b10!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body>*:not(#pdf-print){display:none!important}
+  #pdf-print,#pdf-print.on{display:block!important;position:static!important;overflow:visible!important;background:#0c0b10!important}
+  .pr-bar{display:none!important}
+  .pr-doc{max-width:none;padding:14mm 13mm 12mm}
+}
+</style>
 </head>
 <body>
 <!-- SPLASH SCREEN -->
@@ -4329,264 +4371,39 @@ function resetCatColors() {
 
 // ─── PDF EXPORT ───────────────────────────────────────────────────────────────
 function exportarPDF() {
-  const prof = JSON.parse(localStorage.getItem('parfum_profile')||'{"nome":"","genero":"m"}');
-  const nome = prof.nome || 'Colecionador(a)';
-  const genero = prof.genero || 'm';
-  const posse = genero === 'f' ? 'da' : 'do';
-  const titulo = `Coleção ${posse} ${nome}`;
-
-  // Build HTML for PDF
-  const allItems = [
-    ...lists.estoque.map(it=>({...it, _lista:'Tenho'})),
-    ...lists.comprar.map(it=>({...it, _lista:'Comprar'})),
-    ...lists.experimentar.map(it=>({...it, _lista:'Experimentar'})),
-  ];
-
-  let rows = '';
-  const catGroups = {};
-  allItems.forEach(it => {
-    const catKey = it.cat || 'sem-categoria';
-    if (!catGroups[catKey]) catGroups[catKey] = [];
-    catGroups[catKey].push(it);
-  });
-
-  Object.keys(catGroups).forEach(catKey => {
-    const catInfo = CAT[catKey] || { label: 'Sem categoria', color: '#888' };
-    rows += `<tr style="background:${catInfo.color}22"><td colspan="5" style="padding:8px 12px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${catInfo.color}">${catInfo.label}</td></tr>`;
-    catGroups[catKey].forEach((it, idx) => {
-      const q = qInfo(it);
-      const pctW = q.w;
-      const color = qtyColor(pctW) || '#f87171';
-      rows += `
-        <tr style="border-bottom:1px solid #1e1e2e">
-          <td style="padding:8px 12px;font-size:13px;font-weight:500;color:#e8e8f0">${it.original}</td>
-          <td style="padding:8px 12px;font-size:11px;color:#a0a0b8;text-transform:uppercase">${it.casa||''}</td>
-          <td style="padding:8px 12px;font-size:11px;color:#8080b0">${it.conc?it.conc.toUpperCase():''}</td>
-          <td style="padding:8px 12px">
-            <div style="width:80px;height:6px;background:#1e1e2e;border-radius:999px;overflow:hidden">
-              <div style="height:100%;width:${pctW}%;background:${color};border-radius:999px"></div>
-            </div>
-          </td>
-          <td style="padding:8px 12px;font-size:10px;color:#606078">${it._lista}</td>
-        </tr>`;
-    });
-  });
-
-  const pdfHtml = `<!DOCTYPE html><html><head>
-    <meta charset="UTF-8">
-    <style>
-      body { margin:0; background:#0a0a0f; color:#e8e8f0; font-family:'Inter',sans-serif; }
-      h1 { font-size:22px; font-weight:800; color:#f5c842; margin:0 0 4px; }
-      .sub { font-size:12px; color:#606078; font-family:monospace; margin-bottom:20px; }
-      table { width:100%; border-collapse:collapse; }
-      th { padding:10px 12px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#606078; text-align:left; border-bottom:1px solid #1e1e2e; }
-      @media print { body { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
-    </style>
-  </head><body style="padding:32px">
-    <div style="display:flex;align-items:center;gap:16px;margin-bottom:6px">
-      <div style="font-size:32px">🌸</div>
-      <div><h1>Parfum</h1><div class="sub">${titulo}</div></div>
-      <div style="margin-left:auto;text-align:right;font-size:11px;color:#606078">${new Date().toLocaleDateString('pt-BR')}<br>${allItems.length} perfumes</div>
-    </div>
-    <table>
-      <thead><tr><th>Perfume</th><th>Casa</th><th>Conc.</th><th>Quantidade</th><th>Lista</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  
-
-
-
-
-// ─── DRAG & DROP — Vista Lista ────────────────────────────────────────────────
-let dragSrcKey = null, dragSrcIdx = null;
-
-let dragSrcId = null;
-
-document.addEventListener('dragstart', e => {
-  const card = e.target.closest('.line-card');
-  if (!card) return;
-  dragSrcKey = card.dataset.key;
-  dragSrcId  = card.dataset.id;
-  setTimeout(() => card.classList.add('dragging'), 0);
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', dragSrcId);
-});
-
-document.addEventListener('dragend', e => {
-  document.querySelectorAll('.line-card').forEach(c =>
-    c.classList.remove('dragging', 'drag-over')
-  );
-});
-
-document.addEventListener('dragover', e => {
-  const card = e.target.closest('.line-card');
-  if (!card || !dragSrcKey) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
-  document.querySelectorAll('.line-card.drag-over').forEach(c => c.classList.remove('drag-over'));
-  if (card.dataset.id !== dragSrcId) card.classList.add('drag-over');
-});
-
-document.addEventListener('dragleave', e => {
-  const card = e.target.closest('.line-card');
-  if (card) card.classList.remove('drag-over');
-});
-
-document.addEventListener('drop', e => {
-  const card = e.target.closest('.line-card');
-  if (!card || !dragSrcKey || !dragSrcId) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const destKey = card.dataset.key;
-  const destId  = card.dataset.id;
-  if (dragSrcKey !== destKey || dragSrcId === destId) {
-    dragSrcKey = null; dragSrcId = null; return;
-  }
-  const arr = lists[dragSrcKey];
-  const srcIdx  = arr.findIndex(i => i.id === dragSrcId);
-  const destIdx = arr.findIndex(i => i.id === destId);
-  if (srcIdx === -1 || destIdx === -1) return;
-  const [moved] = arr.splice(srcIdx, 1);
-  arr.splice(destIdx, 0, moved);
-  save(dragSrcKey, arr);
-  renderSection(dragSrcKey);
-  dragSrcKey = null; dragSrcId = null;
-});
-
-// Touch drag support for mobile
-let touchDragEl = null, touchDragKey = null, touchDragIdx = null, touchPlaceholder = null;
-
-document.addEventListener('touchstart', e => {
-  const handle = e.target.closest('.drag-handle');
-  if (!handle) return;
-  const card = handle.closest('.line-card');
-  if (!card) return;
-  touchDragEl = card;
-  touchDragKey = card.dataset.key;
-  touchDragIdx = card.dataset.id;
-  card.classList.add('dragging');
-  e.preventDefault();
-}, { passive: false });
-
-document.addEventListener('touchmove', e => {
-  if (!touchDragEl) return;
-  e.preventDefault();
-  const touch = e.touches[0];
-  const el = document.elementFromPoint(touch.clientX, touch.clientY);
-  const target = el?.closest('.line-card');
-  document.querySelectorAll('.line-card').forEach(c => c.classList.remove('drag-over'));
-  if (target && target !== touchDragEl) target.classList.add('drag-over');
-}, { passive: false });
-
-document.addEventListener('touchend', e => {
-  if (!touchDragEl) return;
-  const touch = e.changedTouches[0];
-  const el = document.elementFromPoint(touch.clientX, touch.clientY);
-  const target = el?.closest('.line-card');
-  if (target && target !== touchDragEl) {
-    const destKey = target.dataset.key;
-    const destIdx = parseInt(target.dataset.idx);
-    const destId2 = target.dataset.id;
-    if (touchDragKey === destKey && touchDragIdx !== destId2) {
-      const arr = lists[touchDragKey];
-      const si = arr.findIndex(i => i.id === touchDragIdx);
-      const di = arr.findIndex(i => i.id === destId2);
-      if (si !== -1 && di !== -1) {
-      const item = arr.splice(si, 1)[0];
-      arr.splice(di, 0, item);
-      save(touchDragKey, arr);
-      renderSection(touchDragKey);
-      }}
-  }
-  document.querySelectorAll('.line-card').forEach(c => c.classList.remove('dragging','drag-over'));
-  touchDragEl = null; touchDragKey = null; touchDragIdx = null;
-});
-
-  localStorage.setItem('parfum_lembretes', JSON.stringify(miniLembretes));
-  // Re-render grid
-  document.querySelectorAll('.card-mini').forEach(el => {
-    const elId = el.dataset.id;
-    if (!elId) return;
-    if (miniLembretes[elId]) {
-      el.classList.add('lembrete');
-      el.style.setProperty('--lembrete-color', miniLembretes[elId]);
-      el.style.borderColor = miniLembretes[elId] + '88';
-      // Move to top
-      const parent = el.parentElement;
-      if (parent) parent.prepend(el);
-    } else {
-      el.classList.remove('lembrete');
-      el.style.removeProperty('--lembrete-color');
-      el.style.borderColor = '';
-    }
-  });
+  const prof = (() => { try { return JSON.parse(localStorage.getItem('parfum_profile') || '{}'); } catch (e) { return {}; } })();
+  const nome = prof.nome || '';
+  const posse = prof.genero === 'f' ? 'da' : 'do';
+  const items = lists.estoque.filter(it => passesFilter(it));
+  if (!items.length) { showToast('Nenhum perfume com os filtros atuais', '#f87171'); return; }
+  const filtered = items.length !== lists.estoque.length;
+  const fams = [...Object.keys(CAT), '_'];
+  const groups = fams.map(k => ({ k, info: CAT[k] || { label: 'Sem família', color: '#8a8aa0' }, list: items.filter(it => k === '_' ? !CAT[it.cat] : it.cat === k) })).filter(g => g.list.length);
+  const mes = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const bar = a => { const i = accordInfo(a.k) || accordInfo(a.n) || { c: '#7a7a8a', n: a.n }; return `<div class="pr-a"><i><b style="width:${Math.max(6, Math.min(100, a.v || 50))}%;background:${i.c}"></b></i><span>${_esc(i.n || a.n || '')}</span></div>`; };
+  const row = it => {
+    const src = bottleSrc(it), nu = it.cat2 ? nuanceOf(it.cat2) : null, conc = CONC_MAP[it.conc];
+    const acc = (it.accords || []).slice().sort((x, y) => (y.v || 0) - (x.v || 0)).slice(0, 4);
+    return `<div class="pr-r">
+      <div class="pr-ph">${src ? `<img src="${src}" alt="">` : `<div class="pr-ph0">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</div>`}</div>
+      <div class="pr-n"><div><b>${_esc(it.original || '')}</b><em>${_esc(it.casa || '')}</em></div>
+        <div class="pr-c">${nu ? `<span style="color:${nu.color};border-color:${nu.color}55;background:${nu.color}14">${_esc(nu.label)}</span>` : ''}${conc ? `<span class="pr-cc">${conc.label}</span>` : ''}</div></div>
+      <div class="pr-acc">${acc.length ? acc.map(bar).join('') : '<div class="pr-na">sem acordes</div>'}</div>
+    </div>`;
+  };
+  const body = groups.map(g => `<section class="pr-f" style="--c:${g.info.color}"><h2><i></i>${_esc(g.info.label)}<small>${g.list.length}</small><u></u></h2>${g.list.map(row).join('')}</section>`).join('');
+  let el = document.getElementById('pdf-print');
+  if (!el) { el = document.createElement('div'); el.id = 'pdf-print'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="pr-bar"><button onclick="window.print()">⬇︎ Salvar / compartilhar PDF</button><button class="pr-x" onclick="closePDF()">✕</button></div>
+    <div class="pr-doc">
+      <header class="pr-hd"><h1>${nome ? `Coleção ${posse} <i>${_esc(nome)}</i>` : 'Minha <i>coleção</i>'}</h1>
+        <div>${items.length} perfume${items.length === 1 ? '' : 's'}${filtered ? ' · seleção filtrada' : ''}<br>${mes}</div></header>
+      ${body}
+      <footer class="pr-ft"><span>Parfum · coleção pessoal</span><span>por família olfativa</span></footer>
+    </div>`;
+  el.classList.add('on'); document.documentElement.classList.add('pdf-on');
 }
-
-
-
-// ─── Long press para lembrete no mobile ──────────────────────────────────────
-
-// ─── LEMBRETE: segurar mini card ─────────────────────────────────────────────
-// lembretes declared at top
-let _lpTimer = null;
-
-function saveLembretes() {
-  localStorage.setItem('parfum_lembretes2', JSON.stringify(lembretes));
-}
-
-function toggleLembrete(id, color) {
-  if (lembretes[id]) {
-    delete lembretes[id];
-  } else {
-    lembretes[id] = color;
-  }
-  saveLembretes();
-  // Re-apply without full re-render
-  document.querySelectorAll('.card-mini').forEach(el => {
-    const eid = el.dataset.id;
-    if (!eid) return;
-    if (lembretes[eid]) {
-      el.classList.add('lembrete');
-      el.style.setProperty('--cat-color', lembretes[eid]);
-      el.parentElement?.prepend(el);
-    } else {
-      el.classList.remove('lembrete');
-      el.style.removeProperty('--cat-color');
-    }
-  });
-}
-
-document.addEventListener('touchstart', e => {
-  const card = e.target.closest('.card-mini');
-  if (!card) return;
-  const id = card.dataset.id;
-  const color = getComputedStyle(card).getPropertyValue('--cat-color').trim() ||
-    card.className.match(/cat-(\w+)/)?.[1]
-      ? (window.CAT?.[card.className.match(/cat-(\w+)/)?.[1]]?.color || '#7c6af7')
-      : '#7c6af7';
-  _lpTimer = setTimeout(() => {
-    _lpTimer = null;
-    toggleLembrete(id, color);
-    if (navigator.vibrate) navigator.vibrate([30]);
-  }, 500);
-}, { passive: true });
-
-document.addEventListener('touchend', () => {
-  if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; }
-}, { passive: true });
-
-document.addEventListener('touchmove', () => {
-  if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; }
-}, { passive: true });
-
-</body></html>`;
-
-  const win = window.open('', '_blank');
-  if (!win) { showToast('Permita pop-ups para exportar PDF', '#f87171'); return; }
-  win.document.write(pdfHtml);
-  win.document.close();
-  setTimeout(() => win.print(), 600);
-}
+function closePDF() { document.getElementById('pdf-print')?.classList.remove('on'); document.documentElement.classList.remove('pdf-on'); }
 
 // Settings overlay click handled via onclick attribute on the element itself
 
