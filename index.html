@@ -1258,6 +1258,23 @@ body::-webkit-scrollbar { display:none; }
 .view-seg .btn-view+.btn-view{border-left:1px solid var(--border2)!important}
 .view-seg .btn-view svg{width:16px;height:16px}
 .view-seg .btn-view.active{background:rgba(124,106,247,.22);color:#d9d3ff}
+
+/* largura total + respiro da linha Prateleiras + sem rolagem vertical */
+.dashboard{padding-left:0!important;padding-right:0!important}
+.vwall{margin:8px 14px 0!important}
+.shelf-mode{padding:20px 14px 2px!important;gap:8px!important}
+.shelf-mode span{font-size:11px!important}
+.shelf-mode button{height:32px!important;padding:0 12px!important;font-size:12px!important}
+.shelf-mode .sm-sq{width:32px;padding:0!important;justify-content:center}
+.vt-stage{overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#shelf-full{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#060608;padding:calc(env(safe-area-inset-top) + 50px) 0 calc(env(safe-area-inset-bottom) + 30px)}
+#shelf-full.on{display:block;animation:fadeIn .2s ease}
+html.sf-on,html.sf-on body{overflow:hidden}
+.sf-in{max-width:900px;margin:0 auto}
+.vwall-full{margin:0 10px!important}
+.vwall-full .vn{padding-bottom:6px}
+.sf-x{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9001;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(10,10,14,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#cfcadf;display:grid;place-items:center;padding:0;cursor:pointer}
+.sf-x svg{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -2271,13 +2288,13 @@ function _nicheBottle(x, col, gala) {
   const ph = src
     ? `<img class="vb-ph" src="${src}" alt="${name}" loading="lazy"><img class="vb-rf" src="${src}" alt="" aria-hidden="true" loading="lazy">`
     : `<svg class="vb-ph" viewBox="0 0 40 56" aria-hidden="true"><rect x="15" y="2" width="10" height="7" rx="2" fill="${col}" opacity=".7"/><rect x="5" y="9" width="30" height="45" rx="9" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-opacity=".6"/><text x="20" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</text></svg>`;
-  return `<button class="vb" onclick="openDetail('estoque',${x.idx})" title="${name}">${ph}</button>`;
+  return `<button class="vb" onclick="${gala ? 'closeShelvesFull();' : ''}openDetail('estoque',${x.idx})" title="${name}">${ph}</button>`;
 }
 function _niche(g, sm, gala) {
   const id = sm + ':' + g.k, open = gala || _shelfOpenSet.has(id) || (_galaGroups && _galaGroups.groups.length === 1);
   const L = g.list.length ? Math.round(g.list.reduce((a, x) => a + qPct(x.it), 0) / g.list.length) : 0;
   const led = `color-mix(in srgb, ${g.color} 72%, #fff)`;
-  const per = Math.max(3, Math.floor(((gala ? window.innerWidth - 20 : Math.min(window.innerWidth, 560) - 44)) / 66));
+  const per = Math.max(3, Math.floor(((gala ? Math.min(window.innerWidth, 900) - 44 : Math.min(window.innerWidth, 480) - 56)) / 66));
   const tiers = [];
   if (open) for (let i = 0; i < g.list.length; i += per) tiers.push(g.list.slice(i, i + per)); else tiers.push(g.list);
   const body = tiers.map(t => `<div class="vt${open ? ' vt-open' : ''}"><div class="vt-stage"><div class="vt-in"><div class="vt-row">${t.map(x => _nicheBottle(x, g.color, gala)).join('')}</div><div class="vt-glass"></div><div class="vt-row vt-names">${t.map(x => `<span>${_esc(x.it.original || '')}</span>`).join('')}</div></div></div></div>`).join('');
@@ -2287,14 +2304,22 @@ function _niche(g, sm, gala) {
       <span class="vn-g" title="Nível médio">${bottleSvg(bottleFor(sm, g.k), g.color, L, 24)}<b>${L}%</b></span>${btn}</div>
     ${body}</section>`;
 }
-function toggleAllShelves() {
+function openShelvesFull() {
   if (!_galaGroups) return;
-  const { groups, sm } = _galaGroups, ids = groups.map(g => sm + ':' + g.k);
-  const allOpen = ids.length && ids.every(id => _shelfOpenSet.has(id));
-  ids.forEach(id => allOpen ? _shelfOpenSet.delete(id) : _shelfOpenSet.add(id));
-  try { localStorage.setItem('parfum_shelf_open', JSON.stringify([..._shelfOpenSet])); } catch (e) {}
-  renderDashboard();
+  let el = document.getElementById('shelf-full');
+  if (!el) { el = document.createElement('div'); el.id = 'shelf-full'; document.body.appendChild(el); }
+  const { groups, sm } = _galaGroups;
+  el.innerHTML = `<div class="sf-in"><div class="vwall vwall-full">${groups.map(g => _niche(g, sm, true)).join('')}</div></div>
+    <button class="sf-x" onclick="closeShelvesFull()" aria-label="Fechar tela cheia"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/></svg></button>`;
+  el.classList.add('on'); document.documentElement.classList.add('sf-on');
+  if (history.pushState) history.pushState({ sfull: 1 }, '');
 }
+function closeShelvesFull(fromPop) {
+  const el = document.getElementById('shelf-full'); if (!el || !el.classList.contains('on')) return;
+  el.classList.remove('on'); document.documentElement.classList.remove('sf-on');
+  if (!fromPop && history.state && history.state.sfull) history.back();
+}
+window.addEventListener('popstate', () => closeShelvesFull(true));
 
 function renderDashboard() {
   const dash = document.getElementById('dashboard');
@@ -2357,7 +2382,7 @@ function renderDashboard() {
   const shelves = groups.filter(g => g.list.length).map(g => _niche(g, sm, false)).join('')
     || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
   const IC = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${d}"/></svg>`;
-  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && _galaGroups.groups.length > 1 ? (() => { const all = _galaGroups.groups.every(g => _shelfOpenSet.has(sm + ':' + g.k)); return `<button class="sm-ico sm-sq${all ? ' on' : ''}" onclick="toggleAllShelves()" aria-label="${all ? 'Recolher todas as prateleiras' : 'Expandir todas as prateleiras'}" title="${all ? 'Recolher todas' : 'Expandir todas'}">${all ? IC('M4 2.5l4 4 4-4M4 13.5l4-4 4 4') : IC('M4 6l4-4 4 4M4 10l4 4 4-4')}</button>`; })() : ''}</div>`;
+  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && items.length ? `<button class="sm-ico sm-sq" onclick="openShelvesFull()" aria-label="Tela cheia com todas as prateleiras abertas" title="Tela cheia">${IC('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4')}</button>` : ''}</div>`;
 
   dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? `<div class="vwall">${shelves}</div>` : '');
 }
