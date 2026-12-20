@@ -1252,18 +1252,12 @@ body::-webkit-scrollbar { display:none; }
   box-shadow:0 1px 0 var(--led),0 0 10px color-mix(in srgb,var(--c) 40%,transparent),0 14px 22px -8px rgba(0,0,0,.95)}
 .vt-glass::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--led),transparent)}
 
-/* galeria tela cheia */
-#gala{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:radial-gradient(120% 50% at 50% 0%,#141218,#050507 60%);padding:calc(env(safe-area-inset-top) + 20px) 0 calc(env(safe-area-inset-bottom) + 40px)}
-#gala.on{display:block;animation:fadeIn .25s ease}
-html.gala-on,html.gala-on body{overflow:hidden}
-.gl-in{max-width:900px;margin:0 auto}
-.gl-t{text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:21px;color:#e9dcc0;letter-spacing:.04em}
-.gl-s{text-align:center;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:#77748a;margin:3px 0 12px}
-.vwall-gala{background:transparent;box-shadow:none;margin:0 8px}
-.vwall-gala .vn{margin-bottom:16px}
-.gl-x{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:9001;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#cfcadf;display:grid;place-items:center;padding:0;cursor:pointer}
-.gl-x svg{width:14px;height:14px}
+.shelf-mode .sm-ico.on{background:rgba(201,178,122,.14)!important;border-color:rgba(201,178,122,.5)!important;color:#f2e2b8}
+.view-seg{display:flex;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--surface2);overflow:hidden;flex-shrink:0}
+.view-seg .btn-view{width:36px!important;height:100%!important;border:none!important;border-radius:0!important;background:transparent;display:grid;place-items:center;padding:0;color:var(--text3)}
+.view-seg .btn-view+.btn-view{border-left:1px solid var(--border2)!important}
+.view-seg .btn-view svg{width:16px;height:16px}
+.view-seg .btn-view.active{background:rgba(124,106,247,.22);color:#d9d3ff}
 </style>
 </head>
 <body>
@@ -1431,9 +1425,10 @@ window.addEventListener('load', function() {
         <span style="font-size:11px">Entrar</span>
       </button>
       <button class="fab-btn" onclick="openSettings()" title="Configurações" style="width:34px;height:34px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⚙️</button>
-      <button class="btn-view" data-view="line" id="hdr-btn-line" onclick="setView('line')" title="Lista" style="width:34px;height:34px">≡</button>
-      <button class="btn-view active" data-view="list" id="hdr-btn-list" onclick="setView('list')" title="Cards" style="width:34px;height:34px">☰</button>
-      <button class="btn-view" data-view="grid" id="hdr-btn-grid" onclick="setView('grid')" title="Mini" style="width:34px;height:34px">⊞</button>
+      <div class="view-seg" role="group" aria-label="Visualização">
+        <button class="btn-view" data-view="line" id="hdr-btn-line" onclick="setView('line')" title="Lista compacta" aria-label="Lista compacta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+        <button class="btn-view active" data-view="list" id="hdr-btn-list" onclick="setView('list')" title="Cards" aria-label="Cards"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/></svg></button>
+      </div>
       <button onclick="openSheet('estoque')" title="Adicionar" style="width:34px;height:34px;border-radius:9px;background:var(--accent);border:none;color:#fff;font-size:21px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(124,106,247,0.4);line-height:1;">+</button>
     </div>
     <div class="dn-sticky">
@@ -1776,6 +1771,7 @@ function renderCatFilterCards() {
 
 // ─── VIEW TOGGLE ─────────────────────────────────────────────────────────────
 function setView(v) {
+  if (v !== 'line') v = 'list'; // modo mini removido
   viewMode = v;
   gridView = (v === 'grid');
   document.querySelectorAll('.btn-view').forEach(b => {
@@ -1783,7 +1779,7 @@ function setView(v) {
   });
   renderAll();
 }
-function toggleView() { setView(viewMode === 'grid' ? 'list' : 'grid'); }
+function toggleView() { setView(viewMode === 'line' ? 'list' : 'line'); }
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 // ─── DATA ────────────────────────────────────────────────────────────────────
@@ -2275,10 +2271,10 @@ function _nicheBottle(x, col, gala) {
   const ph = src
     ? `<img class="vb-ph" src="${src}" alt="${name}" loading="lazy"><img class="vb-rf" src="${src}" alt="" aria-hidden="true" loading="lazy">`
     : `<svg class="vb-ph" viewBox="0 0 40 56" aria-hidden="true"><rect x="15" y="2" width="10" height="7" rx="2" fill="${col}" opacity=".7"/><rect x="5" y="9" width="30" height="45" rx="9" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-opacity=".6"/><text x="20" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</text></svg>`;
-  return `<button class="vb" onclick="${gala ? 'closeGala();' : ''}openDetail('estoque',${x.idx})" title="${name}">${ph}</button>`;
+  return `<button class="vb" onclick="openDetail('estoque',${x.idx})" title="${name}">${ph}</button>`;
 }
 function _niche(g, sm, gala) {
-  const id = sm + ':' + g.k, open = gala || _shelfOpenSet.has(id);
+  const id = sm + ':' + g.k, open = gala || _shelfOpenSet.has(id) || (_galaGroups && _galaGroups.groups.length === 1);
   const L = g.list.length ? Math.round(g.list.reduce((a, x) => a + qPct(x.it), 0) / g.list.length) : 0;
   const led = `color-mix(in srgb, ${g.color} 72%, #fff)`;
   const per = Math.max(3, Math.floor(((gala ? window.innerWidth - 20 : Math.min(window.innerWidth, 560) - 44)) / 66));
@@ -2291,23 +2287,14 @@ function _niche(g, sm, gala) {
       <span class="vn-g" title="Nível médio">${bottleSvg(bottleFor(sm, g.k), g.color, L, 24)}<b>${L}%</b></span>${btn}</div>
     ${body}</section>`;
 }
-function openGala() {
+function toggleAllShelves() {
   if (!_galaGroups) return;
-  let el = document.getElementById('gala');
-  if (!el) { el = document.createElement('div'); el.id = 'gala'; document.body.appendChild(el); }
-  const { groups, sm, total } = _galaGroups;
-  el.innerHTML = `<div class="gl-in"><div class="gl-t">Minha coleção</div><div class="gl-s">${total} frasco${total === 1 ? '' : 's'} · ${groups.length} ${sm === 'fam' ? (groups.length === 1 ? 'família' : 'famílias') : (groups.length === 1 ? 'nuance' : 'nuances')}</div>
-    <div class="vwall vwall-gala">${groups.map(g => _niche(g, sm, true)).join('')}</div></div>
-    <button class="gl-x" onclick="closeGala()" aria-label="Sair da galeria"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M10 14v-4h4M6 14v-4H2"/></svg></button>`;
-  el.classList.add('on'); document.documentElement.classList.add('gala-on');
-  history.pushState && history.pushState({ gala: 1 }, '');
+  const { groups, sm } = _galaGroups, ids = groups.map(g => sm + ':' + g.k);
+  const allOpen = ids.length && ids.every(id => _shelfOpenSet.has(id));
+  ids.forEach(id => allOpen ? _shelfOpenSet.delete(id) : _shelfOpenSet.add(id));
+  try { localStorage.setItem('parfum_shelf_open', JSON.stringify([..._shelfOpenSet])); } catch (e) {}
+  renderDashboard();
 }
-function closeGala(fromPop) {
-  const el = document.getElementById('gala'); if (!el || !el.classList.contains('on')) return;
-  el.classList.remove('on'); document.documentElement.classList.remove('gala-on');
-  if (!fromPop && history.state && history.state.gala) history.back();
-}
-window.addEventListener('popstate', () => closeGala(true));
 
 function renderDashboard() {
   const dash = document.getElementById('dashboard');
@@ -2366,11 +2353,11 @@ function renderDashboard() {
   const groups = sm === 'fam'
     ? [...Object.entries(CAT).map(([k, v]) => ({ k, label: v.label, color: v.color, emoji: v.emoji, list: items.filter(x => x.it.cat === k) })), { k: '_', label: 'Sem família', color: '#8a8aa0', list: items.filter(x => !CAT[x.it.cat]) }]
     : [...Object.entries(NUANCE).map(([k, v]) => ({ k, label: v.label, color: v.color, list: items.filter(x => x.it.cat2 === k) })), { k: '_', label: 'Sem nuance', color: '#8a8aa0', list: items.filter(x => !NUANCE[x.it.cat2]) }];
+  _galaGroups = { groups: groups.filter(g => g.list.length), sm, total: items.length };
   const shelves = groups.filter(g => g.list.length).map(g => _niche(g, sm, false)).join('')
     || `<div class="tp-empty" style="padding:14px 4px">Nenhum perfume com esses filtros.</div>`;
-  _galaGroups = { groups: groups.filter(g => g.list.length), sm, total: items.length };
   const IC = d => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="${d}"/></svg>`;
-  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && items.length ? `<button class="sm-ico sm-sq" onclick="openGala()" aria-label="Galeria em tela cheia">${IC('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4')}</button>` : ''}</div>`;
+  const shelfHead = `<div class="shelf-mode"><span>Prateleiras</span>${shelvesOpen ? `<button class="${sm === 'fam' ? 'on' : ''}" onclick="setShelfMode('fam')">Família</button><button class="${sm === 'nu' ? 'on' : ''}" onclick="setShelfMode('nu')">Nuance</button>` : ''}<button class="sm-ico" onclick="toggleShelves()" aria-label="${shelvesOpen ? 'Recolher prateleiras' : 'Mostrar prateleiras'}">${shelvesOpen ? IC('M4 10l4-4 4 4') + 'Recolher' : IC('M4 6l4 4 4-4') + 'Mostrar'}</button>${shelvesOpen && _galaGroups.groups.length > 1 ? (() => { const all = _galaGroups.groups.every(g => _shelfOpenSet.has(sm + ':' + g.k)); return `<button class="sm-ico sm-sq${all ? ' on' : ''}" onclick="toggleAllShelves()" aria-label="${all ? 'Recolher todas as prateleiras' : 'Expandir todas as prateleiras'}" title="${all ? 'Recolher todas' : 'Expandir todas'}">${all ? IC('M4 2.5l4 4 4-4M4 13.5l4-4 4 4') : IC('M4 6l4-4 4 4M4 10l4 4 4-4')}</button>`; })() : ''}</div>`;
 
   dyn.innerHTML = sugg + activeRow + tabs + summary + shelfHead + (shelvesOpen ? `<div class="vwall">${shelves}</div>` : '');
 }
