@@ -1304,6 +1304,19 @@ abeto: { n: 'Abeto / Bálsamo de abeto', f: 'amadeirado', s: `
   <path d="M46 48c-3 0-4-2-4-4 1-3 4-5 4-5s4 2 4 5c0 2-1 4-4 4z" fill="#e8c46a" stroke="#8a6a1a" stroke-width="1.1"/>` },
 });
 
+// ─── Amazônia ───
+Object.assign(NOTE_ICONS, {
+ishpink: { n: 'Ishpink (cálice amazônico)', f: 'especiado', s: `
+  ${_STEM('M8 12c8 2 13 8 16 22M17 17c8 4 20 10 27 24', '#5a3a1a', 2)}
+  ${_LEAF('M12 13c0-6 6-10 12-8-2 6-6 8-12 8z', '#3f8a32', '#1f4a14')}
+  ${[[24, 36, 11], [44, 44, 9.5]].map(([x, y, r]) => `
+  <path d="M${x - r} ${y}c0 ${r * .9} ${r * .45} ${r * 1.4} ${r} ${r * 1.4}s${r}-${r * .5} ${r}-${r * 1.4}z" fill="#8a4e24" stroke="#3a1a08" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#5a2e10" stroke-width="1.1" stroke-linecap="round"><path d="M${x - r * .55} ${y + 2}c0 ${r * .5} ${r * .2} ${r * .9} ${r * .4} ${r * 1.1}M${x} ${y + 2}v${r * 1.2}M${x + r * .55} ${y + 2}c0 ${r * .5}-${r * .2} ${r * .9}-${r * .4} ${r * 1.1}"/></g>
+  <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .32}" fill="#c8844a" stroke="#3a1a08" stroke-width="1.5"/>
+  <ellipse cx="${x}" cy="${y}" rx="${r * .62}" ry="${r * .18}" fill="#5a2e10"/>
+  ${_HL(x - r * .55, y + r * .5, r * .2, r * .1, -60)}`).join('')}` },
+});
+
 Object.assign(NOTE_ICONS, {
 gota: { n: 'Nota (genérica)', f: 'outros', s: `
   <path d="M32 6c-9 12-16 21-16 30a16 16 0 0032 0c0-9-7-18-16-30z" fill="#c9b27a" fill-opacity=".25" stroke="#c9b27a" stroke-width="1.8" stroke-linejoin="round"/>

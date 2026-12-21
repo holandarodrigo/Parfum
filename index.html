@@ -4064,6 +4064,11 @@ function _pyrRenderExtras() {
 
 // ─── Ícone de cada nota ──────────────────────────────────────
 const NOTE_ALIASES = [
+  ['ladano', 'labdano'], ['notas aquosas', 'marinho'], ['aquosas', 'marinho'], ['civeta', 'castoreo'], ['civet', 'castoreo'], ['anis', 'anis'], ['aniz', 'anis'], ['anise', 'anis'],
+  ['tamaras', 'tamara'], ['dates', 'tamara'], ['notas orientais', 'ambar'], ['oriental notes', 'ambar'], ['laurissilva', 'louro'], ['floresta laurissilva', 'louro'],
+  ['pepperwood', 'pimenta_rosa'], ['pimenta de sichuan', 'pimenta_rosa'], ['sichuan pepper', 'pimenta_rosa'], ['pomarose', 'rosa'],
+  ['ishpink', 'ishpink'], ['ishpingo', 'ishpink'], ['priprioca', 'cipriol'], ['breu branco', 'elemi'], ['breu', 'elemi'],
+  ['balsamo de gurjan', 'balsamo_tolu'], ['gurjan', 'balsamo_tolu'], ['gurjun', 'balsamo_tolu'],
   ['guaiac', 'guaiaco'], ['gaiac', 'guaiaco'], ['guaiaco', 'guaiaco'], ['agarwood', 'oud'], ['agar', 'oud'], ['ambrox', 'ambroxan'], ['ambrofix', 'ambroxan'], ['cetalox', 'ambroxan'],
   ['vanilla', 'baunilha'], ['bergamot', 'bergamota'], ['lemon', 'limao'], ['orange', 'laranja'], ['mandarin', 'mandarina'], ['tangerine', 'mandarina'], ['clementina', 'mandarina'], ['tangerina', 'mandarina'],
   ['grapefruit', 'toranja'], ['pomelo', 'toranja'], ['lime', 'lima'], ['citron', 'cidra'], ['orange blossom', 'neroli'], ['flor de laranjeira', 'neroli'], ['rose', 'rosa'], ['jasmine', 'jasmim'], ['sambac', 'jasmim'],
@@ -4103,7 +4108,7 @@ const _FAMILY_KW = [
   [/\b(resina|resins?|balsam|balsamo)/, 'olibano'], [/\b(fruta|frutas|fruit|frutad|baga|bagas|berry)/, 'frutas_vermelhas'], [/\b(especiari|spice|spices|spicy)/, 'canela'],
   [/\b(citric|citrus|citrica)/, 'limao'], [/\b(aquatic|marin|ocean|oceanic|agua|water)/, 'marinho'], [/\b(couro|leather)/, 'couro'], [/\b(tabaco|tobacco)/, 'tabaco'],
   [/\b(fumac|smok|defumad)/, 'fumaca'], [/\b(terra|earth|terros)/, 'terroso'], [/\b(lact|leite|milk|cream|cremos)/, 'leite'], [/\b(doce|doces|sweet|acucar|sugar|gourmand|confeit|candy)/, 'acucar'],
-  [/\b(flor|flores|floral|petala|blossom|flower|flowers)/, 'rosa'], [/\b(folha|folhas|leaf|leaves|verde|verdes|green|erva|ervas|herb|herbs|herbal)/, 'folhas_verdes'], [/\b(talc|atalcad|powder)/, 'atalcado'],
+  [/\b(flor(?!esta)|floral|petala|blossom|flower|flowers)/, 'rosa'], [/\b(folha|folhas|leaf|leaves|verde|verdes|green|erva|ervas|herb|herbs|herbal)/, 'folhas_verdes'], [/\b(talc|atalcad|powder)/, 'atalcado'],
 ];
 let _ICON_TERMS = null;
 function _buildIconTerms() {
