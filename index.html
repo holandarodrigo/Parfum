@@ -2320,27 +2320,26 @@ const GX_MAT = {
 // Cada frasco tem 3 camadas 300x420: _glass (vidro sobre fundo escuro), _cap (luz da tampa) e _cav (parte de dentro, onde entra o líquido).
 // top/bot: limites da parte de dentro, em px da camada. cap: material padrão. crys: tampa de cristal (fica no vidro). fix: tampa sempre como na foto.
 const GX_SHAPES = {
-  coluna:            { n: 'Coluna',              top: 109.8, bot: 345.7, cap: { m: 'titanium' } },
-  quadrado:          { n: 'Quadrado',            top: 205.9, bot: 344.9, cap: { m: 'titanium' } },
-  trapezio:          { n: 'Trapézio',            top: 170.4, bot: 347.6, cap: { m: 'titanium' } },
-  placa:             { n: 'Placa',               top: 243.9, bot: 353.9, cap: { m: 'titanium' } },
-  retangulo:         { n: 'Retângulo',           top: 144.5, bot: 336.2, cap: { m: 'titanium' } },
-  cilindro:          { n: 'Cilindro',            top: 126.3, bot: 336.9, cap: { m: 'titanium' } },
-  esmeralda:         { n: 'Esmeralda',           top: 158.2, bot: 342.6, cap: { m: 'titanium' } },
-  diamante:          { n: 'Diamante',            top: 195.9, bot: 345.6, cap: { m: 'titanium' } },
-  arredondado:       { n: 'Arredondado',         top: 139.2, bot: 342.9, cap: { m: 'titanium' } },
-  esmeralda_alto:    { n: 'Esmeralda alta',      top: 142.3, bot: 344.8, cap: { m: 'crystal' }, crys: 1 },
-  coroa:             { n: 'Coroa',               top: 175.1, bot: 340.1, cap: { m: 'crystal' }, crys: 1, fix: 1 },
-  coroa_real:        { n: 'Coroa real',          top: 228.5, bot: 349.9, cap: { m: 'crystal' }, crys: 1, fix: 1 },
-  cil_cromado:       { n: 'Cilindro cromado',    top: 132.5, bot: 332.1, cap: { m: 'silver' } },
-  diamante_cristal:  { n: 'Diamante cristal',    top: 201.8, bot: 337.9, cap: { m: 'crystal' }, crys: 1 },
-  esmeralda_cristal: { n: 'Esmeralda cristal',   top: 180.2, bot: 346.4, cap: { m: 'crystal' }, crys: 1 },
-  trapezio_cristal:  { n: 'Trapézio cristal',    top: 200.7, bot: 350.6, cap: { m: 'crystal' }, crys: 1 },
-  cil_serrilhado:    { n: 'Cilindro serrilhado', top: 159.3, bot: 327.8, cap: { m: 'silver' } },
-  pote:              { n: 'Pote facetado',       top: 200.3, bot: 342.4, cap: { m: 'gold' } },
+  coluna:            { n: 'Coluna',              top: 120.8, bot: 347.7, cap: { m: 'titanium' } },
+  quadrado:          { n: 'Quadrado',            top: 145.9, bot: 328.8, cap: { m: 'titanium' } },
+  trapezio:          { n: 'Trapézio',            top: 155.3, bot: 344.3, cap: { m: 'titanium' } },
+  retangulo:         { n: 'Retângulo',           top: 154.2, bot: 338.5, cap: { m: 'titanium' } },
+  cilindro:          { n: 'Cilindro',            top: 136.7, bot: 339.1, cap: { m: 'titanium' } },
+  esmeralda:         { n: 'Esmeralda',           top: 154.8, bot: 341.8, cap: { m: 'titanium' } },
+  diamante:          { n: 'Diamante',            top: 158.9, bot: 336.3, cap: { m: 'titanium' } },
+  arredondado:       { n: 'Arredondado',         top: 140.5, bot: 343.1, cap: { m: 'titanium' } },
+  esmeralda_alto:    { n: 'Esmeralda alta',      top: 152.1, bot: 346.8, cap: { m: 'crystal' }, crys: 1 },
+  coroa:             { n: 'Coroa',               top: 183.6, bot: 342.2, cap: { m: 'crystal' }, crys: 1, fix: 1 },
+  coroa_real:        { n: 'Coroa real',          top: 210.5, bot: 344.9, cap: { m: 'crystal' }, crys: 1, fix: 1 },
+  cil_cromado:       { n: 'Cilindro cromado',    top: 142.7, bot: 334.6, cap: { m: 'silver' } },
+  diamante_cristal:  { n: 'Diamante cristal',    top: 185.0, bot: 332.9, cap: { m: 'crystal' }, crys: 1 },
+  esmeralda_cristal: { n: 'Esmeralda cristal',   top: 168.2, bot: 343.6, cap: { m: 'crystal' }, crys: 1 },
+  trapezio_cristal:  { n: 'Trapézio cristal',    top: 170.8, bot: 343.6, cap: { m: 'crystal' }, crys: 1 },
+  cil_serrilhado:    { n: 'Cilindro serrilhado', top: 168.4, bot: 330.4, cap: { m: 'silver' } },
+  pote:              { n: 'Pote facetado',       top: 150.7, bot: 328.8, cap: { m: 'gold' } },
 };
 // frascos SVG antigos -> frasco de foto mais parecido (para quem já tinha um salvo)
-const GX_OLD = { classico: 'quadrado', alto: 'coluna', largo: 'placa', conico: 'trapezio', chanfrado: 'esmeralda', imperial: 'retangulo', cilindro: 'cilindro', lapidado: 'diamante', gota: 'arredondado', canelado: 'cil_serrilhado', realeza: 'coroa', torre: 'placa' };
+const GX_OLD = { classico: 'quadrado', alto: 'coluna', largo: 'quadrado', conico: 'trapezio', chanfrado: 'esmeralda', imperial: 'retangulo', cilindro: 'cilindro', lapidado: 'diamante', gota: 'arredondado', canelado: 'cil_serrilhado', realeza: 'coroa', torre: 'quadrado', placa: 'quadrado' };
 const GX_W = 300, GX_H = 420, GX_IMG = {}, _gxUrl = new Map(), _gxCapC = {};
 let _gxRerender = 0;
 function gxReady(k) {
