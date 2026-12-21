@@ -276,17 +276,6 @@ body::-webkit-scrollbar { display:none; }
 .card-top:active { transform:scale(0.99); }
 .card-top:hover { transform:translateY(-1px); }
 
-.card::before {
-  content:''; position:absolute; left:0; top:0; bottom:0;
-  width:3px; border-radius:14px 0 0 14px;
-}
-.card.cat-fresco::before { background:#38bdf8; }
-.card.cat-verde::before { background:#4ade80; }
-.card.cat-amadeirado::before { background:#d97706; }
-.card.cat-doce::before { background:#b91c1c; }
-.card.cat-especiado::before { background:#c084fc; }
-.card.cat-especiais::before { background:#f0f0f5; }
-.card.cat-floral::before { background:#f5c842; }
 
 .card.empty-card { border:1px solid rgba(248,113,113,0.3); background:rgba(248,113,113,0.04); }
 
@@ -685,17 +674,6 @@ body::-webkit-scrollbar { display:none; }
   gap:4px;
 }
 .card-mini:active { transform:scale(0.98); }
-.card-mini::before {
-  content:''; position:absolute; left:0; top:0; bottom:0;
-  width:3px; border-radius:12px 0 0 12px;
-}
-.card-mini.cat-fresco::before { background:#38bdf8; }
-.card-mini.cat-verde::before { background:#4ade80; }
-.card-mini.cat-amadeirado::before { background:#d97706; }
-.card-mini.cat-doce::before { background:#b91c1c; }
-.card-mini.cat-especiado::before { background:#c084fc; }
-.card-mini.cat-especiais::before { background:#f0f0f5; }
-.card-mini.cat-floral::before { background:#f5c842; }
 
 .card-mini-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; }
 .card-mini-rank { font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; color:#c0c0d8; }
@@ -2914,7 +2892,6 @@ function renderSection(key) {
         border-bottom:1px solid var(--border);cursor:pointer;
         transition:background 0.12s ease,border 0.12s ease;position:relative;
       ">
-        <div style="width:3px;height:100%;position:absolute;left:0;top:0;background:${cat?cat.color:'transparent'};border-radius:2px"></div>
         
         <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;min-width:22px">
           <span class="rank-tag-c ${rankTierClass(ri)}" style="position:static;border-radius:6px;font-size:8px;padding:2px 6px">${ri+1}°</span>
