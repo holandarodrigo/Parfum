@@ -2409,18 +2409,27 @@ function _gxDraw(cv, k, pct, col, capM, gl) {
   const v = document.createElement('canvas'); v.width = GX_W; v.height = GX_H; const vq = v.getContext('2d');
   vq.drawImage(I.glass, 0, 0);
   if (gl) { vq.globalCompositeOperation = 'source-atop'; vq.fillStyle = gl; vq.globalAlpha = .55; vq.fillRect(0, 0, GX_W, GX_H); }
-  x.drawImage(v, 0, 0);
   // tampa: metal troca de material; cristal continua vidro e ganha a cor; coroa fica como na foto
   const mat = capM && GX_MAT[capM] ? capM : S.cap.m;
+  if (S.crys && !S.fix && mat !== 'crystal') {   // tira a tampa do vidro; ela volta abaixo, já tingida
+    const vb = document.createElement('canvas'); vb.width = GX_W; vb.height = GX_H; const bq = vb.getContext('2d');
+    bq.drawImage(v, 0, 0); bq.globalCompositeOperation = 'destination-out'; bq.drawImage(I.cap, 0, 0);
+    x.drawImage(vb, 0, 0);
+  } else x.drawImage(v, 0, 0);
   if (S.fix) { x.drawImage(I.capo, 0, 0); return; }   // coroa: tampa exatamente como na foto, sem cor
   if (S.crys) {
     if (mat === 'crystal') return;
-    // cristal colorido: o vidro da tampa é multiplicado pela cor do material, mantendo facetas e brilhos
+    // cristal colorido: só a cor do vidro da tampa muda; a transparência e as facetas ficam como na foto
     const t = document.createElement('canvas'); t.width = GX_W; t.height = GX_H; const tq = t.getContext('2d');
     tq.drawImage(v, 0, 0); tq.globalCompositeOperation = 'destination-in'; tq.drawImage(I.cap, 0, 0);
-    tq.globalCompositeOperation = 'source-atop'; tq.fillStyle = GX_MAT[mat][3]; tq.globalAlpha = .32; tq.fillRect(0, 0, GX_W, GX_H);
-    tq.globalCompositeOperation = 'multiply'; tq.globalAlpha = .7; tq.fillRect(0, 0, GX_W, GX_H);
-    tq.globalCompositeOperation = 'destination-in'; tq.globalAlpha = 1; tq.drawImage(I.cap, 0, 0);
+    const d = tq.getImageData(0, 0, GX_W, GX_H), p = d.data, cc = _gxHex(GX_MAT[mat][3]).map(n => Math.max(n, 90));
+    const lum = (cc[0] * .299 + cc[1] * .587 + cc[2] * .114) / 255, add = .3 * (1 - lum);
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      p[i] = p[i] * cc[0] / 255; p[i + 1] = p[i + 1] * cc[1] / 255; p[i + 2] = p[i + 2] * cc[2] / 255;
+      p[i + 3] += (255 - p[i + 3]) * add;   // cristal escuro (fumê, preto) um pouco mais denso para continuar visível
+    }
+    tq.putImageData(d, 0, 0);
     x.drawImage(t, 0, 0);
   } else x.drawImage(_gxCap(k, mat), 0, 0);
 }
