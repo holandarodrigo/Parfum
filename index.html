@@ -4598,8 +4598,10 @@ function openSettings() {
   const _cst = document.getElementById('cfg-cloud-status');
   if (_cni) _cni.value = _cn;
   if (_cpi) _cpi.value = _cp;
+  const _cwi = document.getElementById('cfg-cloud-worker');
+  if (_cwi) _cwi.value = localStorage.getItem('parfum_cloud_worker') || '';
   if (_cst) {
-    _cst.textContent = (_cn && _cp) ? '✓ Cloudinary configurado — fotos vão para a nuvem' : 'Não configurado — fotos ficam só neste browser';
+    _cst.textContent = (_cn && _cp) ? '✓ Cloudinary configurado — fotos vão para a nuvem' + (localStorage.getItem('parfum_cloud_worker') ? ' · apagar ativado' : '') : 'Não configurado — fotos ficam só neste browser';
     _cst.style.color = (_cn && _cp) ? '#4ade80' : 'var(--text3)';
   }
 
@@ -4937,15 +4939,20 @@ function salvarCloudinary() {
   const cn = document.getElementById('cfg-cloud-name').value.trim();
   const cp = document.getElementById('cfg-cloud-preset').value.trim();
   if (!cn || !cp) { showToast('Preencha Cloud Name e Upload Preset', '#f87171'); return; }
+  const cw = (document.getElementById('cfg-cloud-worker')?.value || '').trim().replace(/\/+$/, '');
+  if (cw && !/^https:\/\/[^\s/]+(\/\S*)?$/.test(cw)) { showToast('Endereço do serviço deve começar com https://', '#f87171'); return; }
   localStorage.setItem('parfum_cloud_name',   cn);
   localStorage.setItem('parfum_cloud_preset', cp);
+  if (cw) localStorage.setItem('parfum_cloud_worker', cw); else localStorage.removeItem('parfum_cloud_worker');
   const st = document.getElementById('cfg-cloud-status');
-  if (st) { st.textContent = '✓ Cloudinary configurado — fotos vão para a nuvem'; st.style.color = '#4ade80'; }
+  if (st) { st.textContent = '✓ Cloudinary configurado — fotos vão para a nuvem' + (cw ? ' · apagar ativado' : ''); st.style.color = '#4ade80'; }
   showToast('✓ Cloudinary configurado!', '#4ade80');
 }
 function limparCloudinary() {
   localStorage.removeItem('parfum_cloud_name');
   localStorage.removeItem('parfum_cloud_preset');
+  localStorage.removeItem('parfum_cloud_worker');
+  const wi = document.getElementById('cfg-cloud-worker'); if (wi) wi.value = '';
   const st = document.getElementById('cfg-cloud-status');
   if (st) { st.textContent = 'Não configurado — fotos ficam só neste browser'; st.style.color = 'var(--text3)'; }
   showToast('Cloudinary desvinculado', '#f5c842');
@@ -5233,13 +5240,67 @@ const CLOUD_RECOVERY_PHOTOS = [
   'v1794851915/d2rxup4t2juh4q57lsg3','v1794852445/qqpor5wnvmmucskqtho2','v1794852505/ymzui5houlbbvjoiyqru'
 ].map(p => 'https://res.cloudinary.com/dyhakqdoo/image/upload/' + p + '.png');
 
+// Dono de cada foto da nuvem, pela identidade da foto no Cloudinary (public_id)
+function _cloudPid(url) {
+  const m = /\/image\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?(?:[?#].*)?$/i.exec(url || '');
+  return m ? decodeURIComponent(m[1]) : null;
+}
 function _photoOwners() {
   const own = {};
   ['estoque','comprar','experimentar','arquivo'].forEach(k => (lists[k]||[]).forEach(it => {
-    getPhotos(it).forEach(r => { if (/^https?:/.test(r)) (own[r] = own[r] || []).push(it.original || '?'); });
+    getPhotos(it).forEach(r => {
+      if (!/^https?:/.test(r)) return;
+      const key = _cloudPid(r) || r;
+      (own[key] = own[key] || []).push(it.original || '?');
+    });
   }));
   return own;
 }
+
+// ─── Serviço da Cloudflare: lista todas as fotos da conta e apaga as escolhidas ──
+// A chave secreta do Cloudinary fica só no serviço. O app manda o login do Google.
+const _rc = { list: null, loading: false, err: '', del: false, sel: new Set(), busy: false };
+function _workerUrl() { return (localStorage.getItem('parfum_cloud_worker') || '').trim().replace(/\/+$/, ''); }
+function _canCloudDelete() { return !!(_workerUrl() && window._fbUser && _rc.list); }
+async function _workerCall(path, opts = {}) {
+  const user = window._fbUser;
+  if (!user) throw new Error('Entre com sua conta Google');
+  const token = await user.getIdToken();
+  const r = await fetch(_workerUrl() + path, {
+    ...opts,
+    headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  let d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
+  return d || {};
+}
+async function _loadCloudList() {
+  if (!_workerUrl() || !window._fbUser || _rc.loading) return;
+  _rc.loading = true; _rc.err = '';
+  try {
+    const d = await _workerCall('/list');
+    _rc.list = (d.photos || []).filter(p => p && /^https:\/\//.test(p.url)).map(p => p.url);
+  } catch (e) {
+    _rc.err = e.message || 'erro';
+    console.warn('[Nuvem] lista falhou', e);
+  }
+  _rc.loading = false;
+  _renderRecover();
+}
+function _recoverUrls() { return _rc.list || CLOUD_RECOVERY_PHOTOS; }
+const _escA = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Barra e confirmação ficam fora da tela de fotos (que rola e tem desfoque), para ficarem sempre visíveis
+function _rcLayer() {
+  let l = document.getElementById('rc-layer');
+  if (!l) {
+    l = document.createElement('div');
+    l.id = 'rc-layer';
+    l.onclick = e => { const b = e.target.closest('[data-rc]'); if (b) _recoverAction(b.dataset.rc, +b.dataset.i); };
+    document.body.appendChild(l);
+  }
+  return l;
+}
+
 function openRecoverPhotos() {
   if (editKey === null || editIdx === null) return;
   const item = lists[editKey]?.[editIdx];
@@ -5248,34 +5309,136 @@ function openRecoverPhotos() {
   if (!ov) {
     ov = document.createElement('div');
     ov.id = 'recover-overlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 40px';
-    ov.onclick = e => { if (e.target === ov) closeRecoverPhotos(); };
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,10,0.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:16px 14px 110px';
+    ov.onclick = e => {
+      if (e.target === ov) { closeRecoverPhotos(); return; }
+      const b = e.target.closest('[data-rc]');
+      if (b) _recoverAction(b.dataset.rc, +b.dataset.i);
+    };
     document.body.appendChild(ov);
   }
+  _rc.del = false; _rc.sel.clear(); _rc.busy = false;
+  ov.style.display = 'block';
+  _renderRecover();
+  _loadCloudList();
+}
+function _renderRecover() {
+  const ov = document.getElementById('recover-overlay');
+  if (!ov || ov.style.display === 'none') return;
+  const item = lists[editKey]?.[editIdx];
+  if (!item) return;
+  const urls = _recoverUrls();
   const own = _photoOwners();
-  const mine = new Set(getPhotos(item));
-  const cards = CLOUD_RECOVERY_PHOTOS.map(url => {
-    const isMine = mine.has(url);
-    const others = (own[url] || []).filter(n => n !== item.original);
+  const mine = new Set(getPhotos(item).map(r => _cloudPid(r) || r));
+  const can = _canCloudDelete();
+  if (!can) _rc.del = false;
+  const lockSpan = `<span style="position:absolute;right:5px;top:5px;font-size:10px;background:rgba(0,0,0,0.7);border-radius:6px;padding:1px 5px">🔒</span>`;
+  const cards = urls.map((url, i) => {
+    const pid = _cloudPid(url) || url;
+    const isMine = mine.has(pid);
+    const others = (own[pid] || []).filter(n => n !== item.original);
+    const used = isMine || (own[pid] || []).length > 0;
+    const sel = _rc.del && _rc.sel.has(i);
     const tag = isMine ? `<span style="position:absolute;left:4px;top:4px;background:#4ade80;color:#04210f;font-size:9px;font-weight:800;border-radius:6px;padding:1px 5px">✓ deste</span>`
-              : others.length ? `<span style="position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,0.75);color:#f5c842;font-size:9px;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">em: ${others.join(', ')}</span>` : '';
-    return `<div onclick="pickRecoverPhoto('${url}')" style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,0.04);border:2px solid ${isMine ? '#4ade80' : 'rgba(255,255,255,0.1)'};${others.length && !isMine ? 'opacity:0.55;' : ''}">
-      <img src="${url}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block" alt="">${tag}</div>`;
+              : others.length ? `<span style="position:absolute;left:4px;right:4px;bottom:4px;background:rgba(0,0,0,0.75);color:#f5c842;font-size:9px;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">em: ${_escA(others.join(', '))}</span>` : '';
+    const mark = !_rc.del ? '' : used ? lockSpan
+      : `<span style="position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;border:2px solid ${sel ? '#f87171' : 'rgba(255,255,255,0.6)'};background:${sel ? '#f87171' : 'rgba(0,0,0,0.45)'};color:#2a0606;display:grid;place-items:center;font-size:13px;font-weight:800">${sel ? '✓' : ''}</span>`;
+    const border = sel ? '#f87171' : isMine ? '#4ade80' : 'rgba(255,255,255,0.1)';
+    return `<div data-rc="pick" data-i="${i}" style="position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,0.04);border:2px solid ${border};${others.length && !isMine ? 'opacity:0.55;' : ''}">
+      <img src="${_escA(url)}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block" alt="">${tag}${mark}</div>`;
   }).join('');
+  const btnS = 'padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer;font-family:inherit';
+  const delBtn = can ? `<button data-rc="mode" style="${btnS};color:#f87171;border-color:rgba(248,113,113,0.4);${_rc.del ? 'background:rgba(248,113,113,0.15);' : ''}">${_rc.del ? 'Cancelar' : '🗑 Apagar'}</button>` : '';
+  const status = _rc.loading ? 'Carregando todas as fotos da nuvem…'
+    : _rc.err ? `Não consegui listar as fotos da nuvem (${_escA(_rc.err)}). Mostrando as fotos recuperadas.`
+    : _rc.list ? `${urls.length} fotos na sua conta do Cloudinary.` : '';
+  const info = _rc.del
+    ? `<strong style="color:#e8e8f0">Marque as fotos que quer apagar da nuvem.</strong> Fotos com cadeado estão em algum perfume.`
+    : `Toque na foto de <strong style="color:#e8e8f0">${_escA(item.original || 'este perfume')}</strong> para adicioná-la. Fotos esmaecidas já estão em outro perfume.`;
+  const n = _rc.sel.size;
+  const bar = _rc.del ? `<div style="position:fixed;z-index:100000;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,5,10,0.95) 30%)"><div style="max-width:640px;margin:0 auto">
+      <button data-rc="ask" ${n ? '' : 'disabled'} style="width:100%;min-height:48px;border-radius:12px;border:0;background:#f87171;color:#2a0606;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;${n ? '' : 'opacity:0.35;'}">${n ? `Apagar ${n} ${n === 1 ? 'foto' : 'fotos'}` : 'Marque as fotos'}</button></div></div>` : '';
   ov.innerHTML = `
     <div style="max-width:640px;margin:0 auto">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
         <div style="flex:1;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">☁️ Fotos na nuvem</div>
-        <button onclick="closeRecoverPhotos()" style="padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+        ${delBtn}
+        <button data-rc="close" style="${btnS}">Fechar</button>
       </div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.5">Toque na foto de <strong style="color:#e8e8f0">${item.original || 'este perfume'}</strong> para adicioná-la. Fotos esmaecidas já estão em outro perfume.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:${status ? 4 : 14}px;line-height:1.5">${info}</div>
+      ${status ? `<div style="font-size:11px;color:var(--text3);margin-bottom:12px">${status}</div>` : ''}
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px">${cards}</div>
     </div>`;
-  ov.style.display = 'block';
+  _rcLayer().innerHTML = bar + '<div id="rc-sheet"></div>';
+}
+function _recoverAction(a, i) {
+  const urls = _recoverUrls();
+  if (a === 'close') return closeRecoverPhotos();
+  if (a === 'mode') { _rc.del = !_rc.del; _rc.sel.clear(); return _renderRecover(); }
+  if (a === 'pick') {
+    const url = urls[i]; if (!url) return;
+    if (!_rc.del) return pickRecoverPhoto(url);
+    const pid = _cloudPid(url) || url;
+    if ((_photoOwners()[pid] || []).length || getPhotos(lists[editKey]?.[editIdx] || {}).some(r => (_cloudPid(r) || r) === pid)) {
+      showToast('🔒 Essa foto está em uso', '#f5c842'); return;
+    }
+    _rc.sel.has(i) ? _rc.sel.delete(i) : _rc.sel.add(i);
+    return _renderRecover();
+  }
+  if (a === 'noop') return;
+  if (a === 'ask') return _askCloudDelete();
+  if (a === 'no') { const s = document.getElementById('rc-sheet'); if (s) s.innerHTML = ''; return; }
+  if (a === 'yes') return _doCloudDelete();
+}
+function _askCloudDelete() {
+  const urls = _recoverUrls();
+  const pick = [..._rc.sel].map(i => urls[i]).filter(Boolean);
+  const n = pick.length; if (!n) return;
+  const s = document.getElementById('rc-sheet'); if (!s) return;
+  const thumbs = pick.slice(0, 6).map(u => `<div style="width:52px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04)"><img src="${_escA(u)}" style="width:100%;height:100%;object-fit:contain;display:block" alt=""></div>`).join('')
+    + (n > 6 ? `<div style="align-self:center;font-size:12px;color:var(--text3)">+${n - 6}</div>` : '');
+  s.innerHTML = `<div data-rc="no" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100001;display:flex;align-items:flex-end;justify-content:center">
+    <div data-rc="noop" style="width:100%;max-width:520px;background:var(--surface2);border:1px solid var(--border2);border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))">
+      <div style="font-size:16px;font-weight:700;color:#e8e8f0;margin-bottom:6px">Apagar ${n === 1 ? 'esta foto' : n + ' fotos'} da nuvem?</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px">${n === 1 ? 'Ela some' : 'Elas somem'} do Cloudinary de vez e não dá para desfazer.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${thumbs}</div>
+      <div style="display:flex;gap:8px">
+        <button data-rc="no" style="flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit">Cancelar</button>
+        <button id="rc-yes" data-rc="yes" style="flex:1;min-height:46px;border-radius:12px;border:0;background:#f87171;color:#2a0606;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">Apagar</button>
+      </div></div></div>`;
+}
+async function _doCloudDelete() {
+  if (_rc.busy) return;
+  const urls = _recoverUrls();
+  const own = _photoOwners();
+  // Confere de novo: nunca apagar foto que esteja em algum perfume
+  const pick = [..._rc.sel].map(i => urls[i]).filter(u => u && !(own[_cloudPid(u) || u] || []).length);
+  const ids = pick.map(_cloudPid).filter(Boolean);
+  if (!ids.length) { _recoverAction('no'); return; }
+  _rc.busy = true;
+  const yes = document.getElementById('rc-yes'); if (yes) { yes.disabled = true; yes.textContent = 'Apagando…'; }
+  try {
+    const d = await _workerCall('/delete', { method: 'POST', body: JSON.stringify({ public_ids: ids }) });
+    const res = d.deleted || {};
+    const gone = new Set(ids.filter(id => res[id] === 'deleted' || res[id] === 'not_found'));
+    _rc.list = (_rc.list || []).filter(u => !gone.has(_cloudPid(u)));
+    _rc.sel.clear(); _rc.del = false; _rc.busy = false;
+    _renderRecover();
+    const fail = ids.length - gone.size;
+    if (fail) showToast(`⚠️ ${gone.size} apagada(s), ${fail} não`, '#f5c842');
+    else showToast(`🗑 ${gone.size === 1 ? 'Foto apagada' : gone.size + ' fotos apagadas'} da nuvem`, '#38bdf8');
+  } catch (e) {
+    _rc.busy = false;
+    console.warn('[Nuvem] apagar falhou', e);
+    if (yes) { yes.disabled = false; yes.textContent = 'Apagar'; }
+    showToast('⚠️ Não apagou: ' + (e.message || 'erro'), '#f87171');
+  }
 }
 function closeRecoverPhotos() {
   const ov = document.getElementById('recover-overlay');
   if (ov) ov.style.display = 'none';
+  _rc.del = false; _rc.sel.clear();
+  const l = document.getElementById('rc-layer'); if (l) l.innerHTML = '';
 }
 async function pickRecoverPhoto(url) {
   if (editKey === null || editIdx === null) return;
@@ -5372,6 +5535,7 @@ initBottleDB().then(() => renderAll());
       <div style="display:flex;flex-direction:column;gap:8px">
         <input id="cfg-cloud-name" class="sheet-input" placeholder="Cloud Name  (ex: minha-conta)" autocomplete="off" style="font-size:13px">
         <input id="cfg-cloud-preset" class="sheet-input" placeholder="Upload Preset  (ex: parfum_unsigned)" autocomplete="off" style="font-size:13px">
+        <input id="cfg-cloud-worker" class="sheet-input" placeholder="Serviço para apagar (opcional, endereço da Cloudflare)" autocomplete="off" inputmode="url" style="font-size:13px">
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button onclick="salvarCloudinary()" style="flex:2;padding:10px;border-radius:10px;background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer">Salvar</button>
