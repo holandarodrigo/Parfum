@@ -2868,15 +2868,6 @@ function updateHeaderCount() {
   const n = (lists.estoque || []).length;
   el.innerHTML = `<i>·</i><b>${n}</b><small>${n === 1 ? 'frasco' : 'frascos'}</small>`;
 }
-function duplicateFromDetail() {
-  const key = detailKey, i = detailIdx, src = lists[key]?.[i]; if (!src) return;
-  const copy = JSON.parse(JSON.stringify(src));
-  copy.id = uid(); setPct(copy, 100);
-  lists[key].splice(i + 1, 0, copy);
-  save(key, lists[key]); renderAll();
-  detailIdx = i + 1; renderDetailModal();
-  showToast('🧴 Novo frasco de ' + (src.original || 'perfume') + ' adicionado (100%)', '#4ade80');
-}
 function renderAll() { updateHeaderCount(); _migrateAllCats(); renderDashboard(); ['estoque','comprar','experimentar','arquivo'].forEach(k=>renderSection(k)); }
 
 // Badge helpers
@@ -3163,7 +3154,6 @@ function renderDetailModal() {
       ${allCts.length ? `<div class="detail-block"><div class="detail-block-title">Contratipo</div>${ctBlock}</div>` : ''}
       ${pyramidBlock}
     <div style="display:flex;gap:8px;margin-top:2px">
-      ${key === 'estoque' ? `<button onclick="duplicateFromDetail()" title="Adicionar outro frasco deste perfume" style="flex:1;padding:9px;border-radius:10px;background:rgba(124,106,247,0.1);border:1px solid rgba(124,106,247,0.3);color:#c4bcff;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">🧴 + Frasco</button>` : ''}
       ${archiveBtnHtml}
       <button onclick="promptDeleteFromDetail()" style="
         flex:1;padding:9px;border-radius:10px;
