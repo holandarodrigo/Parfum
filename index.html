@@ -2346,11 +2346,12 @@ let _gxRerender = 0;
 function gxReady(k) {
   let o = GX_IMG[k];
   if (!o) {
-    o = GX_IMG[k] = { n: 0 };
-    for (const part of ['glass', 'cap', 'cav']) {
+    const parts = GX_SHAPES[k].fix ? ['glass', 'cap', 'cav', 'capo'] : ['glass', 'cap', 'cav'];
+    o = GX_IMG[k] = { n: 0, t: parts.length };
+    for (const part of parts) {
       const im = new Image();
       im.onload = im.onerror = () => {
-        if (++o.n < 3) return;
+        if (++o.n < o.t) return;
         clearTimeout(_gxRerender);
         _gxRerender = setTimeout(() => { try { renderDashboard(); } catch (e) {} try { renderGeralPicker(); } catch (e) {} }, 30);
       };
@@ -2358,7 +2359,7 @@ function gxReady(k) {
       o[part] = im;
     }
   }
-  return o.n >= 3;
+  return o.n >= o.t;
 }
 const _gxHex = c => { const n = parseInt(String(c).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const _gxMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
@@ -2406,12 +2407,16 @@ function _gxDraw(cv, k, pct, col, capM, gl) {
   x.drawImage(v, 0, 0);
   // tampa: metal troca de material; cristal continua vidro e ganha a cor; coroa fica como na foto
   const mat = capM && GX_MAT[capM] ? capM : S.cap.m;
-  if (S.fix) return;
+  if (S.fix) { x.drawImage(I.capo, 0, 0); return; }   // coroa: tampa exatamente como na foto, sem cor
   if (S.crys) {
     if (mat === 'crystal') return;
+    // cristal colorido: o vidro da tampa é multiplicado pela cor do material, mantendo facetas e brilhos
     const t = document.createElement('canvas'); t.width = GX_W; t.height = GX_H; const tq = t.getContext('2d');
-    tq.drawImage(I.cap, 0, 0); tq.globalCompositeOperation = 'source-in'; tq.fillStyle = GX_MAT[mat][3]; tq.fillRect(0, 0, GX_W, GX_H);
-    x.save(); x.globalCompositeOperation = 'color'; x.drawImage(t, 0, 0); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .6; x.drawImage(t, 0, 0); x.restore();
+    tq.drawImage(v, 0, 0); tq.globalCompositeOperation = 'destination-in'; tq.drawImage(I.cap, 0, 0);
+    tq.globalCompositeOperation = 'source-atop'; tq.fillStyle = GX_MAT[mat][3]; tq.globalAlpha = .32; tq.fillRect(0, 0, GX_W, GX_H);
+    tq.globalCompositeOperation = 'multiply'; tq.globalAlpha = .7; tq.fillRect(0, 0, GX_W, GX_H);
+    tq.globalCompositeOperation = 'destination-in'; tq.globalAlpha = 1; tq.drawImage(I.cap, 0, 0);
+    x.drawImage(t, 0, 0);
   } else x.drawImage(_gxCap(k, mat), 0, 0);
 }
 // Mantém o nome antigo: devolve o HTML do frasco (uma <img> pronta) no tamanho pedido
