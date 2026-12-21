@@ -4178,7 +4178,7 @@ function loadPyramid(key, i) {
   const item = lists[key]?.[i];
   if (!el || !item) return;
   const btn = 'padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
-  const search = `<a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">🔎 Fragrantica</a>`;
+  const search = `<a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">🔎 Fragrantica</a>`;
   const hasP = _pyrHasData(item.pyramid), hasA = Array.isArray(item.accords) && item.accords.length;
   if (hasP || hasA) {
     renderPyramid(item.pyramid, item.accords);
@@ -4235,10 +4235,10 @@ function openPyramidEditor(key, i, autoPaste) {
         <button onclick="closePyramidEditor()" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
       </div>
       ${item.classSrc === 'provisorio' ? `<div id="pyr-warn" style="background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.35);color:#f5c842;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;margin:6px 0 10px">Falta o grupo olfativo. Na Fragrantica, copie a frase “… é um perfume …” e cole aqui.</div>` : ''}
-      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez.</div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez. <a href="javascript:void(0)" onclick="openFragSetup()" style="color:#a99cff;font-weight:700;text-decoration:none">⚡ Importar com 1 toque</a></div>
       <div style="display:flex;gap:8px;margin-bottom:6px">
         <button onclick="pastePyramidClipboard()" style="flex:1;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
-        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
+        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
       </div>
       <textarea id="pyr-raw" rows="3" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
       <div id="pyr-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--text3)"></div>
@@ -4394,6 +4394,199 @@ function savePyramidEditor(clear) {
   }
   showToast(clear ? 'Pirâmide apagada' : '✓ Salvo', clear ? '#f5c842' : '#4ade80');
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// IMPORTAR DA FRAGRANTICA COM 1 TOQUE (favorito "parfum" no Chrome)
+// O favorito roda na página da Fragrantica que você abriu, copia o texto da
+// página e o link "Buscar por acordes" e abre o Parfum com tudo no #fragrantica=…
+// O app acha o perfume pelo nome/casa (ou o que abriu a busca 🔎) e, se não
+// existir, pergunta em qual lista criar. Depois abre o editor já preenchido.
+// ═══════════════════════════════════════════════════════════════════════════
+function fragAppUrl() { return location.origin + location.pathname; }
+function fragBookmarkletCode() {
+  // Sem "#" nem "%" no código: o Chrome corta/decodifica esses caracteres em favoritos.
+  const app = JSON.stringify(fragAppUrl());
+  return 'javascript:(()=>{try{const A=' + app + ';'
+    + 'if(!/fragrantica\\./i.test(location.host)){alert("Parfum: abra a página de um perfume na Fragrantica e chame o favorito de novo.");return}'
+    + 'const t=(document.body.innerText||"").slice(0,60000);let a="";'
+    + 'for(const e of document.querySelectorAll("a[href*=\'?\']")){if(/acordes|accords/i.test(e.textContent||"")&&/=\\d/.test(e.href)){a=e.href;break}}'
+    + 'if(!a){const p=[];document.querySelectorAll(".accord-bar").forEach(b=>{const w=parseFloat(b.style.width),n=(b.textContent||"").trim();if(n&&w)p.push(encodeURIComponent(n)+"="+Math.round(w))});if(p.length)a="https://www.fragrantica.com/?"+p.join("&")}'
+    + 'const h=((document.querySelector("h1")||{}).innerText||"").trim();'
+    + 'location.href=A+String.fromCharCode(35)+"fragrantica="+encodeURIComponent(JSON.stringify({v:1,u:location.href,h:h,a:a,t:t}))'
+    + '}catch(e){alert("Parfum: "+e.message)}})()';
+}
+
+// Nome e casa pelo endereço: /perfume/Dior/Sauvage-31861.html
+function fragNameFromUrl(u) {
+  try {
+    const parts = new URL(u).pathname.split('/').filter(Boolean);
+    const i = parts.findIndex(p => /^(perfume|perfumes|parfum)$/i.test(p));
+    if (i < 0 || !parts[i + 2]) return null;
+    const clean = s => decodeURIComponent(s).replace(/\.html?$/i, '').replace(/-\d+$/, '').replace(/[-_]+/g, ' ').trim();
+    return { casa: clean(parts[i + 1]), original: clean(parts[i + 2]) };
+  } catch (e) { return null; }
+}
+const _FRAG_CONC_RE = /\b(eau de parfum|eau de toilette|eau de cologne|extrait de parfum|extrait|parfum|edp|edt|edc|intense)\b/g;
+function _fragKey(s) { return _norm(s).replace(_FRAG_CONC_RE, ' ').replace(/\s+/g, ' ').trim(); }
+function _fragSameCasa(a, b) {
+  const x = _norm(a), y = _norm(b);
+  if (!x || !y) return true;
+  return x === y || x.includes(y) || y.includes(x);
+}
+function fragFindMatches(name) {
+  const out = [];
+  if (!name) return out;
+  const full = _norm(name.original), key = _fragKey(name.original);
+  ['estoque', 'comprar', 'experimentar', 'arquivo'].forEach(k => (lists[k] || []).forEach((it, i) => {
+    if (!it || !_fragSameCasa(it.casa, name.casa)) return;
+    const o = _norm(it.original);
+    if (o && (o === full || (key && _fragKey(it.original) === key))) out.push({ key: k, i, exact: o === full });
+  }));
+  // Nome exato primeiro
+  return out.sort((a, b) => (b.exact ? 1 : 0) - (a.exact ? 1 : 0));
+}
+function _fragFindById(id) {
+  for (const k of ['estoque', 'comprar', 'experimentar', 'arquivo']) {
+    const i = (lists[k] || []).findIndex(it => it && it.id === id);
+    if (i >= 0) return { key: k, i };
+  }
+  return null;
+}
+// O 🔎 guarda qual perfume abriu a busca (vale 30 min)
+function fragSetPending(key, i) {
+  const it = lists[key]?.[i];
+  if (it && it.id) try { localStorage.setItem('parfum_frag_pending', JSON.stringify({ id: it.id, t: Date.now() })); } catch (e) {}
+}
+function _fragGetPending() {
+  try {
+    const p = JSON.parse(localStorage.getItem('parfum_frag_pending') || 'null');
+    if (!p || Date.now() - p.t > 30 * 60 * 1000) return null;
+    return _fragFindById(p.id);
+  } catch (e) { return null; }
+}
+
+function _fragReadHash() {
+  const h = location.hash || '';
+  if (!h.startsWith('#fragrantica=')) return null;
+  let data = null;
+  try { data = JSON.parse(decodeURIComponent(h.slice('#fragrantica='.length))); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  return data && typeof data === 'object' ? data : null;
+}
+// Espera a coleção da nuvem chegar (se estiver logado) antes de criar/alterar
+function _fragWaitData(ms) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    (function tick() {
+      const u = window._fbUser;
+      if (u === null || (u && window._cloudReady) || Date.now() - t0 > ms) return res();
+      setTimeout(tick, 200);
+    })();
+  });
+}
+async function fragImportFromHash() {
+  const data = _fragReadHash();
+  if (!data) return;
+  if (window._fbUser === undefined || (window._fbUser && !window._cloudReady)) {
+    showToast('Carregando sua coleção…', '#a99cff');
+    await _fragWaitData(10000);
+  }
+  const name = fragNameFromUrl(data.u || '') || { original: (data.h || '').trim(), casa: '' };
+  const text = [data.h || '', data.a || '', data.t || ''].filter(Boolean).join('\n');
+  if (!text.trim()) { showToast('Não veio nada da Fragrantica. Tente de novo na página do perfume.', '#f5c842'); return; }
+  const matches = fragFindMatches(name);
+  const pending = _fragGetPending();
+  try { localStorage.removeItem('parfum_frag_pending'); } catch (e) {}
+  // Só preenche direto quando há um único perfume com o mesmo nome exato; parecidos (outra concentração) vão para a escolha
+  const exact = matches.filter(m => m.exact);
+  if (exact.length === 1) return _fragOpenFilled(exact[0].key, exact[0].i, text);
+  _fragChooser(name, matches, pending, text);
+}
+function _fragOpenFilled(key, i, text) {
+  closeFragChooser();
+  openPyramidEditor(key, i);
+  const raw = document.getElementById('pyr-raw');
+  if (raw) raw.value = text.slice(0, 2000);
+  applyPyramidPaste(text);
+}
+const _FRAG_LIST_NAME = { estoque: 'Tenho', comprar: 'Quero comprar', experimentar: 'Quero experimentar', arquivo: 'Arquivo' };
+function _fragChooser(name, matches, pending, text) {
+  window._fragPendingText = text;
+  window._fragPendingName = name;
+  const ov = _pyrOv('frag-chooser');
+  ov.onclick = e => { if (e.target === ov) closeFragChooser(); };
+  const btn = 'width:100%;text-align:left;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px;';
+  const row = (m, extra) => {
+    const it = lists[m.key][m.i];
+    return `<button onclick="_fragOpenFilled('${m.key}',${m.i},window._fragPendingText)" style="${btn}background:rgba(124,106,247,0.14);border:1px solid rgba(124,106,247,0.4);color:#e8e8f0">${_esc(it.original || '')}<span style="color:var(--text3);font-weight:500"> · ${_esc(it.casa || '')} · ${_FRAG_LIST_NAME[m.key] || m.key}${extra || ''}</span></button>`;
+  };
+  const seen = new Set(matches.map(m => m.key + ':' + m.i));
+  const pend = pending && !seen.has(pending.key + ':' + pending.i) ? row(pending, ' · abriu a busca') : '';
+  const nm = `${_esc(name.original || 'Este perfume')}${name.casa ? ' · ' + _esc(name.casa) : ''}`;
+  ov.innerHTML = `
+    <div style="max-width:480px;margin:40px auto 0;font-family:Inter,sans-serif">
+      <div style="font-size:11px;font-weight:700;color:#4ade80;margin-bottom:6px">✓ Recebido da Fragrantica</div>
+      <div style="font-size:17px;font-weight:700;color:#e8e8f0;margin-bottom:14px">${nm}</div>
+      ${matches.length ? `<div style="font-size:12px;color:var(--text3);margin-bottom:8px">${matches.length > 1 ? 'Achei mais de um parecido' : 'Achei um parecido'}. Qual preencher?</div>${matches.map(m => row(m)).join('')}` : ''}
+      ${pend ? `<div style="font-size:12px;color:var(--text3);margin:6px 0 8px">Ou o perfume que abriu a busca:</div>${pend}` : ''}
+      <div style="font-size:12px;color:var(--text3);margin:${matches.length || pend ? '14px' : '0'} 0 8px">${matches.length || pend ? 'Ou criar um novo em:' : 'Não está no Parfum. Criar em:'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['estoque', 'comprar', 'experimentar'].map(k => `<button onclick="fragCreateAndFill('${k}')" style="flex:1;min-width:120px;padding:12px;border-radius:12px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">+ ${_FRAG_LIST_NAME[k]}</button>`).join('')}
+      </div>
+      <button onclick="closeFragChooser()" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text2);font-size:13px;cursor:pointer">Cancelar</button>
+    </div>`;
+  ov.style.display = 'block';
+}
+function closeFragChooser() { const ov = document.getElementById('frag-chooser'); if (ov) ov.style.display = 'none'; }
+function fragCreateAndFill(key) {
+  const name = window._fragPendingName || {};
+  const original = (name.original || '').trim() || 'Sem nome';
+  const it = { id: uid(), original, casa: (name.casa || '').trim(), ctCasa: '', ctNome: '', ct2Casa: '', ct2Nome: '', extraCts: [], badge: 'O', qty: key === 'estoque' ? 4 : 0, pct: key === 'estoque' ? 100 : 0, cat: '', cat2: '', catV: 2, classSrc: '', conc: '', dn: [] };
+  lists[key].push(it);
+  save(key, lists[key]);
+  renderAll();
+  showToast(`<strong>${_esc(original)}</strong> criado em ${_FRAG_LIST_NAME[key]}`, '#7c6af7', true);
+  _fragOpenFilled(key, lists[key].length - 1, window._fragPendingText || '');
+}
+
+// Tela de instalação do favorito
+function openFragSetup() {
+  const ov = _pyrOv('frag-setup');
+  ov.onclick = e => { if (e.target === ov) ov.style.display = 'none'; };
+  const step = (n, t) => `<div style="display:flex;gap:10px;margin-bottom:10px"><div style="flex:0 0 24px;height:24px;border-radius:50%;background:rgba(124,106,247,0.25);color:#e8e8f0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</div><div style="font-size:13px;color:#e8e8f0;line-height:1.5">${t}</div></div>`;
+  ov.innerHTML = `
+    <div style="max-width:520px;margin:0 auto;font-family:Inter,sans-serif">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="flex:1;font-size:16px;font-weight:700;color:#e8e8f0">⚡ Importar da Fragrantica com 1 toque</div>
+        <button onclick="document.getElementById('frag-setup').style.display='none'" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.55;margin-bottom:14px">Você cria uma vez um favorito chamado <b>parfum</b> no Chrome. Depois, na página de qualquer perfume da Fragrantica, é só chamar esse favorito e o Parfum abre com pirâmide, acordes e grupo olfativo preenchidos.</div>
+      <div style="font-size:11px;font-weight:700;color:#c9b27a;margin-bottom:8px">CRIAR O FAVORITO (uma vez só)</div>
+      ${step(1, 'Toque em <b>Copiar código</b> aqui embaixo.')}
+      <button id="frag-copy-btn" onclick="fragCopyBookmarklet()" style="width:100%;padding:12px;border-radius:12px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.4);color:#4ade80;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 12px">📋 Copiar código</button>
+      ${step(2, 'No Chrome, abra qualquer site e toque em <b>⋮</b> › <b>☆</b> (estrela) para salvar nos favoritos. Aparece "Favorito adicionado" com <b>Editar</b>: toque nele.')}
+      ${step(3, 'Em <b>Nome</b>, escreva <b>parfum</b>. Em <b>URL</b>, apague tudo e cole o código. Volte para salvar.')}
+      <div style="font-size:11px;font-weight:700;color:#c9b27a;margin:16px 0 8px">USAR</div>
+      ${step(1, 'Abra o perfume na Fragrantica (pelo 🔎 do Parfum ou direto).')}
+      ${step(2, 'Toque na barra de endereço, digite <b>parfum</b> e toque no favorito ☆ que aparece na lista.')}
+      ${step(3, 'O Parfum abre preenchido. Se o perfume não existir, ele pergunta em qual lista criar. Confira e toque em <b>Salvar</b>.')}
+      <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:10px">Tocar no favorito pela lista de favoritos não funciona no Android: chame pela barra de endereço.</div>
+      <details style="margin-top:14px"><summary style="font-size:12px;color:var(--text3);cursor:pointer">Ver o código</summary>
+        <textarea readonly rows="6" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:var(--text2);font-family:monospace;font-size:11px;padding:8px" onclick="this.select()">${_esc(fragBookmarkletCode())}</textarea>
+      </details>
+    </div>`;
+  ov.style.display = 'block';
+}
+function fragCopyBookmarklet() {
+  const code = fragBookmarkletCode();
+  const ok = () => { const b = document.getElementById('frag-copy-btn'); if (b) b.textContent = '✓ Código copiado'; showToast('Código copiado', '#4ade80'); };
+  (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(ok).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) { showToast('Não consegui copiar. Abra "Ver o código" e copie.', '#f5c842'); }
+    ta.remove();
+  });
+}
+window.addEventListener('hashchange', () => { if ((location.hash || '').startsWith('#fragrantica=')) fragImportFromHash(); });
 
 // ─── Notas sem ícone próprio (guia dos próximos lotes de desenho) ───────────
 function missingIconNotes() {
@@ -5488,6 +5681,7 @@ async function handleEditPhotoUpload(event) {
 
 // ─── Init on load ─────────────────────────────────────────────
 initBottleDB().then(() => renderAll());
+try { fragImportFromHash(); } catch (e) { console.warn('[Fragrantica] importação falhou', e); }
 
 </script>
 
@@ -5528,6 +5722,12 @@ initBottleDB().then(() => renderAll());
         ⬆️ Selecionar arquivo JSON
         <input type="file" accept=".json" onchange="importarDados(event);closeSettings()" style="display:none">
       </label>
+    </div>
+
+    <!-- Fragrantica com 1 toque -->
+    <div style="background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.9px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Fragrantica</div>
+      <button onclick="closeSettings();setTimeout(openFragSetup,200)" style="width:100%;padding:10px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#e8e8f0;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer">⚡ Importar com 1 toque (favorito do Chrome)</button>
     </div>
 
     <!-- Cores das categorias -->
