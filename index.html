@@ -1389,7 +1389,23 @@ html.pdf-on,html.pdf-on body{overflow:hidden}
 .gxp-prev b{display:block;font-size:34px;font-weight:300;color:#f4f2fa}
 .gxp-prev em{display:block;font-style:normal;font-size:11.5px;color:#c9b27a;margin-top:2px}
 .gxp-l{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a88a0;margin:12px 2px 8px}
-.gxp-shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gxp-lr{display:flex;align-items:center;gap:6px;margin:12px 0 4px 2px}
+.gxp-lr .gxp-l{margin:0}
+.gxp-lr i{flex:1;font-style:normal;font-size:12px;color:#d8d3e8;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxp-lr button{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:#cfcadf;font:16px/1 inherit;cursor:pointer}
+.gxp-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.gxp-grp{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;padding-right:8px;border-right:1px solid rgba(255,255,255,.09)}
+.gxp-grp:last-child{border-right:0}
+.gxp-grp>span{font-size:9.5px;color:#9b98ae;padding-left:3px;white-space:nowrap}
+.gxp-grp.on>span{color:#f2e2b8}
+.gxp-dots{display:flex;gap:4px}
+.gxp-d{width:36px;height:36px;border:none;border-radius:50%;padding:0;position:relative;cursor:pointer;background:var(--c),repeating-conic-gradient(#3a3a46 0 25%,#22222b 0 50%) 0 0/10px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.gxp-d::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.45),transparent 42%)}
+.gxp-d.on{box-shadow:0 0 0 2px #0f0f16,0 0 0 4px #c9b27a}
+.gxp-caps button{scroll-snap-align:start}
+.gxp-shapes{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.gxp-shapes::-webkit-scrollbar,.gxp-row::-webkit-scrollbar,.gxp-caps::-webkit-scrollbar{display:none}
+.gxp-shapes button{flex:none;width:68px;scroll-snap-align:start}
 .gxp-shapes button{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#b5b2c4;font-family:inherit;cursor:pointer}
 .gxp-shapes button span{font-size:9.5px;line-height:1.1;text-align:center}
 .gxp-shapes button.on{border-color:#c9b27a;background:rgba(201,178,122,.1);color:#f2e2b8;box-shadow:0 0 14px rgba(201,178,122,.25)}
@@ -2321,6 +2337,8 @@ const GX_SHAPES = {
   frisado:           { n: 'Frisado',             top: 138.2, bot: 356.9, cap: { m: 'gold' } },
   octogono:          { n: 'Octógono facetado',   top: 160.0, bot: 352.3, cap: { m: 'gold' } },
   prisma:            { n: 'Prisma facetado',     top: 122.1, bot: 350.2, cap: { m: 'gold' } },
+  quadrado_lapidado: { n: 'Quadrado lapidado',   top: 161.3, bot: 347.5, cap: { m: 'gold' } },
+  coluna_lapidada:   { n: 'Coluna lapidada',     top: 124.4, bot: 351.5, cap: { m: 'gold' } },
 };
 // frascos SVG antigos -> frasco de foto mais parecido (para quem já tinha um salvo)
 const GX_OLD = { classico: 'quadrado', alto: 'coluna', largo: 'quadrado', conico: 'trapezio', chanfrado: 'esmeralda', imperial: 'retangulo', cilindro: 'cilindro', lapidado: 'diamante', gota: 'arredondado', canelado: 'cil_serrilhado', realeza: 'coroa', torre: 'quadrado', placa: 'quadrado' };
@@ -2344,7 +2362,9 @@ function gxReady(k) {
   }
   return o.n >= o.t;
 }
-const _gxHex = c => { const n = parseInt(String(c).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const _gxHex = c => { const n = parseInt(String(c).slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+// cor com 8 dígitos (#rrggbbaa): os dois últimos dizem o quanto ela é transparente
+const _gxA = c => /^#[0-9a-f]{8}$/i.test(c) ? parseInt(c.slice(7), 16) / 255 : 1;
 const _gxMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const _gxRgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
 function _gxCap(k, mat) {
@@ -2367,7 +2387,7 @@ function _gxDraw(cv, k, pct, col, capM, gl) {
   const top = S.top + 4, bot = S.bot - 1, lv = bot - (bot - top) * pct / 100, c = _gxHex(col);
   // sombra e luz no chão
   x.save(); x.filter = 'blur(6px)'; x.fillStyle = 'rgba(0,0,0,.7)'; x.beginPath(); x.ellipse(GX_W / 2, 400, 120, 9, 0, 0, 7); x.fill();
-  if (pct) { x.fillStyle = col; x.globalAlpha = .35; x.beginPath(); x.ellipse(GX_W / 2, 398, 95, 10, 0, 0, 7); x.fill(); }
+  if (pct) { x.fillStyle = _gxRgb(c); x.globalAlpha = .35 * _gxA(col); x.beginPath(); x.ellipse(GX_W / 2, 398, 95, 10, 0, 0, 7); x.fill(); }
   x.restore();
   // líquido, cortado pela parte de dentro do frasco
   if (pct > 0) {
@@ -2381,7 +2401,7 @@ function _gxDraw(cv, k, pct, col, capM, gl) {
     q.fillStyle = 'rgba(255,255,255,.55)'; q.fillRect(0, lv, GX_W, 2.2);
     if (gl) { q.globalCompositeOperation = 'multiply'; q.fillStyle = gl; q.globalAlpha = .45; q.fillRect(0, 0, GX_W, GX_H); q.globalAlpha = 1; }
     q.globalCompositeOperation = 'destination-in'; q.drawImage(I.cav, 0, 0);
-    x.drawImage(o, 0, 0);
+    x.globalAlpha = _gxA(col); x.drawImage(o, 0, 0); x.globalAlpha = 1;
   }
   // vidro (com a cor do vidro, se houver)
   const v = document.createElement('canvas'); v.width = GX_W; v.height = GX_H; const vq = v.getContext('2d');
@@ -2436,8 +2456,67 @@ const GX_COLORS = [
 const GX_NAMES = Object.fromEntries(Object.entries(GX_SHAPES).map(([k, v]) => [k, v.n]));
 const GX_CAPS = [['black', 'Preto'], ['gunmetal', 'Chumbo'], ['titanium', 'Titânio'], ['silver', 'Prata'], ['white', 'Branco'], ['pearl', 'Pérola'], ['crystal', 'Vidro'], ['champ', 'Ouro claro'], ['gold', 'Ouro'], ['oldgold', 'Ouro velho'], ['bronze', 'Bronze'], ['copper', 'Cobre'], ['rosegold', 'Ouro rosé'], ['rose', 'Rosé'], ['burgundy', 'Bordô'], ['navy', 'Azul noite'], ['wood', 'Madeira']];
 const GX_GLASS = [['', 'Incolor'], ['#c08a4a', 'Bronze'], ['#e893ad', 'Rosa'], ['#6cc79a', 'Verde'], ['#6aa8e8', 'Azul'], ['#4fc4c0', 'Água-marinha'], ['#a98be0', 'Lilás'], ['#d9a23a', 'Âmbar'], ['#6b7180', 'Fumê']];
+// Paletas ampliadas do nível geral: cada família vai do quase transparente ao escuro.
+// Cor guardada como #rrggbb, ou #rrggbbaa quando é transparente.
+const _gxP = {
+  hex: a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''),
+  rgb: h => { const n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; },
+  mix: (a, b, t) => a.map((v, i) => v + (b[i] - v) * t),
+  tone(base, lv) {
+    let c = _gxP.rgb(base);
+    if (lv.w) c = _gxP.mix(c, [255, 255, 255], lv.w);
+    if (lv.k) c = _gxP.mix(c, [0, 0, 0], lv.k);
+    return _gxP.hex(c) + (lv.a < 1 ? _gxP.hex([lv.a * 255]).slice(1) : '');
+  },
+};
+// líquido: 6 tons por família
+const GX_LIQ_LV = [
+  { n: 'quase transparente', w: .66, a: .5 },
+  { n: 'translúcido', w: .38, a: .8 },
+  { n: 'claro', w: .3, a: 1 },
+  { n: 'médio', a: 1 },
+  { n: 'intenso', k: .32, a: 1 },
+  { n: 'escuro', k: .6, a: 1 },
+];
+const GX_LIQ_FAM = [
+  ['Cristal', '#cfe4ee'], ['Fumê', '#8b93a7'], ['Champagne', '#e9cf8e'], ['Amarelo', '#f2cf2a'], ['Mel', '#d9a21b'],
+  ['Âmbar', '#e8a33d'], ['Laranja', '#f28c28'], ['Conhaque', '#b5651d'], ['Coral', '#ff7f6b'], ['Vermelho', '#e0303f'],
+  ['Rosa', '#f08aa6'], ['Pink', '#ff4f9a'], ['Ametista', '#9b7bff'], ['Violeta', '#7a3fd0'], ['Safira', '#3b82f6'],
+  ['Marinho', '#2a4fb0'], ['Turquesa', '#1fd1c9'], ['Esmeralda', '#2fbf71'], ['Oliva', '#8a9a3b'],
+];
+// vidro: incolor + 5 tons por família
+const GX_GLASS_LV = [
+  { n: 'leve', a: .4 },
+  { n: 'suave', a: .7 },
+  { n: 'médio', a: 1 },
+  { n: 'forte', k: .35, a: 1 },
+  { n: 'escuro', k: .6, a: 1 },
+];
+const GX_GLASS_FAM = [
+  ['Fumê', '#6b7180'], ['Bronze', '#c08a4a'], ['Âmbar', '#d9a23a'], ['Rosa', '#e893ad'], ['Vermelho', '#d0404a'],
+  ['Lilás', '#a98be0'], ['Azul', '#6aa8e8'], ['Cobalto', '#2f5fd0'], ['Água-marinha', '#4fc4c0'], ['Verde', '#6cc79a'], ['Oliva', '#8a9a3b'],
+];
+// grupos prontos para o carrossel: [família, [[cor, nome], ...]]
+const GX_LIQ = GX_LIQ_FAM.map(([f, b]) => [f, GX_LIQ_LV.map(lv => [_gxP.tone(b, lv), `${f} ${lv.n}`])]);
+const GX_GLASS2 = [['Incolor', [['', 'Incolor']]]].concat(GX_GLASS_FAM.map(([f, b]) => [f, GX_GLASS_LV.map(lv => [_gxP.tone(b, lv), `${f} ${lv.n}`])]));
+const _gxOk = c => /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c || '');
+// nome da cor: paleta nova; cores antigas salvas continuam com o nome antigo
+function gxColorName(groups, old, v) { for (const [, l] of groups) for (const [c, n] of l) if (c === v) return n; const o = old.find(x => x[0] === v || x[1] === v); return o ? (o[0] === v ? o[1] : o[0]) : 'Personalizada'; }
+const _gxRgba = h => { if (!h) return 'transparent'; const c = _gxHex(h); return `rgba(${c[0]},${c[1]},${c[2]},${_gxA(h).toFixed(2)})`; };
+function gxGroupRow(id, groups, cur, key) {
+  return `<div class="gxp-row" id="${id}">${groups.map(([f, l]) => `<div class="gxp-grp${l.some(x => x[0] === cur) ? ' on' : ''}"><span>${f}</span><div class="gxp-dots">${l.map(([c, n]) =>
+    `<button class="gxp-d${c === cur ? ' on' : ''}" style="--c:${c ? `linear-gradient(${_gxRgba(c)},${_gxRgba(c)})` : 'linear-gradient(135deg,rgba(255,255,255,.35),rgba(207,227,238,.12))'}" onclick="gxSet('${key}','${c}')" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>`).join('')}</div>`;
+}
+function gxLab(t, info, id) { return `<div class="gxp-lr"><div class="gxp-l">${t}</div><i>${info}</i><button onclick="gxStep('${id}',-1)" aria-label="Voltar">‹</button><button onclick="gxStep('${id}',1)" aria-label="Avançar">›</button></div>`; }
+function gxStep(id, dir) {
+  const r = document.getElementById(id); if (!r) return; const kids = [...r.children], x = r.scrollLeft, pos = k => k.offsetLeft - r.offsetLeft;
+  let i = kids.findIndex(k => pos(k) >= x - 2); if (i < 0) i = kids.length - 1;
+  i = dir > 0 ? (pos(kids[i]) <= x + 2 ? i + 1 : i) : i - 1;
+  i = Math.min(kids.length - 1, Math.max(0, i)); r.scrollTo({ left: pos(kids[i]), behavior: 'smooth' });
+}
+function gxBringIn(id) { const r = document.getElementById(id), on = r && r.querySelector('.on'); if (on) r.scrollLeft = Math.max(0, on.offsetLeft - r.offsetLeft - 8); }
 function gxPref() {
-  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : (GX_OLD[p.shape] || 'quadrado'), color: p.color || '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '', glass: GX_GLASS.some(g => g[0] === p.glass) ? p.glass : '' }; }
+  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : (GX_OLD[p.shape] || 'quadrado'), color: _gxOk(p.color) ? p.color : '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '', glass: _gxOk(p.glass) ? p.glass : '' }; }
   catch (e) { return { shape: 'quadrado', color: '#1fd1c9', cap: '', glass: '' }; }
 }
 function gxSet(k, v) { const p = gxPref(); p[k] = v; try { localStorage.setItem('parfum_geral', JSON.stringify(p)); } catch (e) {} renderGeralPicker(); renderDashboard(); }
@@ -2445,24 +2524,30 @@ let _gxLevel = 0;
 function openGeralPicker() {
   let el = document.getElementById('gx-picker');
   if (!el) { el = document.createElement('div'); el.id = 'gx-picker'; document.body.appendChild(el); el.onclick = e => { if (e.target === el) closeGeralPicker(); }; }
-  el.classList.add('on'); renderGeralPicker();
+  el.innerHTML = ''; el.classList.add('on'); renderGeralPicker();
 }
 function closeGeralPicker() { document.getElementById('gx-picker')?.classList.remove('on'); }
 function renderGeralPicker() {
   const el = document.getElementById('gx-picker'); if (!el || !el.classList.contains('on')) return;
   const p = gxPref(), L = _gxLevel, fixCap = !!GX_SHAPES[p.shape].fix, capOn = fixCap ? '' : (p.cap || GX_SHAPES[p.shape].cap.m);
+  const box = el.querySelector('.gxp-box'), first = !box, keep = {}, top = box ? box.scrollTop : 0;
+  el.querySelectorAll('.gxp-row,.gxp-shapes,.gxp-caps').forEach(r => keep[r.id] = r.scrollLeft);
+  const nLiq = GX_LIQ.reduce((n, g) => n + g[1].length, 0), nGl = GX_GLASS2.reduce((n, g) => n + g[1].length, 0);
+  const liqN = gxColorName(GX_LIQ, GX_COLORS, p.color), glN = gxColorName(GX_GLASS2, GX_GLASS, p.glass), capN = (GX_CAPS.find(c => c[0] === capOn) || ['', ''])[1];
   el.innerHTML = `<div class="gxp-box">
     <div class="gxp-h"><span>Frasco do nível geral</span><button onclick="closeGeralPicker()" aria-label="Fechar">✕</button></div>
-    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap, p.glass)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${(GX_COLORS.find(c => c[1] === p.color) || ['Personalizada'])[0]} · vidro ${(GX_GLASS.find(g => g[0] === p.glass) || GX_GLASS[0])[1].toLowerCase()}${fixCap ? ' · tampa da foto' : ` · tampa ${((GX_CAPS.find(c => c[0] === capOn) || ['', ''])[1]).toLowerCase()}`}</em></div></div>
-    <div class="gxp-l">Frasco</div>
-    <div class="gxp-shapes">${Object.keys(GX_SHAPES).map(k => `<button class="${k === p.shape ? 'on' : ''}" onclick="gxSet('shape','${k}')">${geralSvg(k, 62, 52, p.color, p.cap, p.glass)}<span>${GX_NAMES[k]}</span></button>`).join('')}</div>
-    <div class="gxp-l">Cor do vidro</div>
-    <div class="gxp-caps gxp-glass">${GX_GLASS.map(([k, n]) => `<button class="${k === p.glass ? 'on' : ''}" onclick="gxSet('glass','${k}')"><i style="background:${k ? `linear-gradient(135deg,color-mix(in srgb,${k} 35%,#fff),${k})` : 'linear-gradient(135deg,#ffffff,#cfe3ee)'}"></i><span>${n}</span></button>`).join('')}</div>
-    <div class="gxp-l">${fixCap ? 'Cor da tampa · indisponível, esta tampa fica como na foto' : 'Cor da tampa'}</div>
-    <div class="gxp-caps${fixCap ? ' off' : ''}">${GX_CAPS.map(([k, n]) => `<button class="${k === capOn ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:linear-gradient(90deg,${GX_MAT[k].join(',')})"></i><span>${n}</span></button>`).join('')}</div>
-    <div class="gxp-l">Cor do líquido</div>
-    <div class="gxp-colors">${GX_COLORS.map(([n, c]) => `<button class="${c === p.color ? 'on' : ''}" style="--sw:${c}" onclick="gxSet('color','${c}')" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
+    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap, p.glass)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${liqN.toLowerCase()} · vidro ${glN.toLowerCase()}${fixCap ? ' · tampa da foto' : ` · tampa ${capN.toLowerCase()}`}</em></div></div>
+    ${gxLab('Frasco', GX_NAMES[p.shape], 'gxr-f')}
+    <div class="gxp-shapes" id="gxr-f">${Object.keys(GX_SHAPES).map(k => `<button class="${k === p.shape ? 'on' : ''}" onclick="gxSet('shape','${k}')">${geralSvg(k, 62, 52, p.color, p.cap, p.glass)}<span>${GX_NAMES[k]}</span></button>`).join('')}</div>
+    ${gxLab('Líquido', `${liqN} · ${nLiq} cores`, 'gxr-l')}
+    ${gxGroupRow('gxr-l', GX_LIQ, p.color, 'color')}
+    ${gxLab('Vidro', `${glN} · ${nGl} tons`, 'gxr-g')}
+    ${gxGroupRow('gxr-g', GX_GLASS2, p.glass, 'glass')}
+    ${gxLab('Tampa', fixCap ? 'como na foto' : capN, 'gxr-c')}
+    <div class="gxp-caps${fixCap ? ' off' : ''}" id="gxr-c">${GX_CAPS.map(([k, n]) => `<button class="${k === capOn ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:linear-gradient(90deg,${GX_MAT[k].join(',')})"></i><span>${n}</span></button>`).join('')}</div>
     <button class="gxp-ok" onclick="closeGeralPicker()">Pronto</button></div>`;
+  if (first) ['gxr-f', 'gxr-l', 'gxr-g', 'gxr-c'].forEach(gxBringIn);
+  else { el.querySelectorAll('.gxp-row,.gxp-shapes,.gxp-caps').forEach(r => { if (r.id in keep) r.scrollLeft = keep[r.id]; }); el.querySelector('.gxp-box').scrollTop = top; }
 }
 
 // ─── FRASCOS POR FAMÍLIA / NUANCE ───
