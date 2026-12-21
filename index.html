@@ -1423,6 +1423,8 @@ html.pdf-on,html.pdf-on body{overflow:hidden}
 .gxp-caps button.on i{box-shadow:0 0 0 2px #0f0f16,0 0 0 4px #c9b27a}
 .gxp-caps button.on span{color:#f2e2b8}
 .gxp-glass i{border-radius:50%}
+.gxp-caps.off{opacity:.3;pointer-events:none}
+.gx-btn img,.gxp-prev img,.gxp-shapes img,.tp-lvl img.bt{display:block;flex-shrink:0;-webkit-user-select:none;user-select:none}
 .tp-lvl>div{flex:1;min-width:0;text-align:center}
 .tp-lvl>div b{text-align:center}
 .gxp-colors button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:#b5b2c4;font-family:inherit;cursor:pointer;padding:2px}
@@ -2295,8 +2297,6 @@ function toggleDN(val) { setDNFilter(filterDN === val ? 'todos' : val); }
 let _flaskN = 0;
 // ─── FRASCO DO NÍVEL GERAL (vidro grosso) ───
 // Frasco do nível geral — vidro grosso realista (viewBox 100x130)
-let _gxN = 0;
-const _gxRR = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 const GX_MAT = {
   gold:   ['#3d2a06', '#a8842e', '#fff1bf', '#e2c165', '#8a6a1c', '#4e3a0c', '#d4b45a', '#6e5214'],
   black:  ['#020203', '#16171a', '#5b5e66', '#24252a', '#0d0e10', '#050506', '#3c3e45', '#111215'],
@@ -2316,186 +2316,118 @@ const GX_MAT = {
   wood:   ['#3a2412', '#7a5230', '#b8875a', '#8e6038', '#6a4424', '#4a2e16', '#9a6c42', '#5a3a1c'],
   crystal:['#7fa9c8', '#d6ecff', '#ffffff', '#eaf6ff', '#a9cbe6', '#8fb6d6', '#e2f1ff', '#9dc0dc'],
 };
-
-// escala horizontal em torno de x=50 (normaliza a largura do vidro para 12..88)
-const _gxSX = (p, k) => { let t = p.match(/[A-Za-z]|-?[\d.]+/g), o = [], c = '', n = 0; for (const s of t) { if (/[A-Za-z]/.test(s)) { c = s; n = 0; o.push(s); continue; } let v = +s; const isX = c === 'H' || ((c === 'M' || c === 'L' || c === 'Q' || c === 'C') && n % 2 === 0); if (isX) v = +(50 + (v - 50) * k).toFixed(2); o.push(v); n++; } return o.join(' ').replace(/ ([A-Za-z]) /g, '$1').replace(/ ([A-Za-z])$/, '$1'); };
-const _gxRR2 = (x, y, w, h, rt, rb) => `M${x + rt} ${y}H${x + w - rt}Q${x + w} ${y} ${x + w} ${y + rt}V${y + h - rb}Q${x + w} ${y + h} ${x + w - rb} ${y + h}H${x + rb}Q${x} ${y + h} ${x} ${y + h - rb}V${y + rt}Q${x} ${y} ${x + rt} ${y}Z`;
+// ─── FRASCO DO NÍVEL GERAL: fotos recortadas (camadas em frascos/) ───
+// Cada frasco tem 3 camadas 300x420: _glass (vidro sobre fundo escuro), _cap (luz da tampa) e _cav (parte de dentro, onde entra o líquido).
+// top/bot: limites da parte de dentro, em px da camada. cap: material padrão. crys: tampa de cristal (fica no vidro). fix: tampa sempre como na foto.
 const GX_SHAPES = {
-  classico: { out: _gxRR(12, 32, 76, 90, 16), inn: _gxRR2(18, 41, 64, 66, 8, 15), ib: [18, 41, 82, 107], ob: [12, 32, 88, 122], neck: [17, 6], cap: { t: 'ribbed', m: 'gold', w: 28, h: 19 } },
-  alto:     { out: _gxRR(12, 26, 76, 96, 7), inn: _gxRR2(17, 34, 66, 71, 3, 7), ib: [17, 34, 83, 105], ob: [12, 26, 88, 122], neck: [15, 6], cap: { t: 'cube', m: 'black', w: 34, h: 25 } },
-  largo:    { out: _gxRR(12, 44, 76, 78, 12), inn: _gxRR2(21.5, 50, 57, 59, 5, 11), ib: [21.5, 50, 78.5, 109], ob: [12, 44, 88, 122], neck: [18, 5], cap: { t: 'slab', m: 'gold', w: 44, h: 13 } },
-  conico:   { out: _gxSX('M15 40H85Q90 40 89.6 45L84.6 117Q84.2 122 79 122H21Q15.8 122 15.4 117L10.4 45Q10 40 15 40Z', .95),
-              inn: 'M23 46H77Q80.5 46 80.2 49.5L73.5 104.5Q73.1 108 69.6 108H30.4Q26.9 108 26.5 104.5L19.8 49.5Q19.5 46 23 46Z', ib: [19.8, 46, 80.2, 108], ob: [12, 40, 88, 122], neck: [15, 6], cap: { t: 'crystal', m: 'crystal', w: 26, h: 30 } },
-  chanfrado:{ out: _gxSX('M25 36H75L87 48V110L75 122H25L13 110V48Z', 76 / 74), inn: _gxRR2(21, 45, 58, 63, 3, 5), ib: [21, 45, 79, 108], ob: [12, 36, 88, 122], neck: [16, 6], cap: { t: 'ribbed', m: 'silver', w: 22, h: 24, band: 1 } },
-  // ── novos ──
-  imperial: { out: 'M26 43Q50 38 74 43Q88 45 88 58V107Q88 122 73 122H27Q12 122 12 107V58Q12 45 26 43Z',
-              inn: 'M29 53Q50 49.5 71 53Q81.5 55 81.5 63V100Q81.5 106 75 106H25Q18.5 106 18.5 100V63Q18.5 55 29 53Z', ib: [18.5, 51, 81.5, 106], ob: [12, 40.5, 88, 122], neck: [24, 3.5], cap: { t: 'tower', m: 'silver', w: 30, h: 34 } },
-  cilindro: { out: _gxRR(12, 40, 76, 82, 8), inn: _gxRR2(16, 44.5, 68, 60, 3, 3), ib: [16, 44.5, 84, 104.5], ob: [12, 40, 88, 122], neck: [30, 3.5], cap: { t: 'stack', m: 'black', w: 46, h: 33 } },
-  lapidado: { out: _gxRR(12, 36, 76, 86, 5), inn: 'M20 49H80V81L67.5 109H32.5L20 81Z', ib: [20, 49, 80, 109], ob: [12, 36, 88, 122], neck: [0, 0], cap: { t: 'collar', m: 'champ', w: 78, h: 16 },
-              deco: 'M50 49V109M37 98L50 105L63 98' },
-  gota:     { out: 'M50 34C79 34 88 60 88 80C88 106 78 122 50 122C22 122 12 106 12 80C12 60 21 34 50 34Z',
-              inn: 'M50 41C74 41 81.5 60 81.5 78C81.5 96 72 105 50 105C28 105 18.5 96 18.5 78C18.5 60 26 41 50 41Z', ib: [18.5, 41, 81.5, 105], ob: [12, 34, 88, 122], neck: [20, 6], cap: { t: 'orb', m: 'gold', w: 26, h: 8 },
-              deco: 'M23 56L50 78L77 56M23 104L50 84L77 104M50 42V50M50 110V116' },
-  canelado: { out: 'M16 44H84Q88 44 88 48V102Q88 122 68 122H32Q12 122 12 102V48Q12 44 16 44Z',
-              inn: 'M21 50H79Q81 50 81 52V90Q81 104 65 104H35Q19 104 19 90V52Q19 50 21 50Z', ib: [19, 50, 81, 104], ob: [12, 44, 88, 122], neck: [24, 10], cap: { t: 'fluted', m: 'gold', w: 44, h: 30 } },
-  realeza:  { out: 'M24 44Q50 36 76 44Q88 47.5 88 60V112Q88 122 78 122H22Q12 122 12 112V60Q12 47.5 24 44Z',
-              inn: 'M28 52Q50 46 72 52Q80 54.5 80 62V101Q80 109 72 109H28Q20 109 20 101V62Q20 54.5 28 52Z', ib: [20, 49, 80, 109], ob: [12, 40, 88, 122], neck: [24, 6], cap: { t: 'crown', m: 'gold', w: 40, h: 31 } },
-  torre:    { out: _gxRR(12, 58, 76, 64, 8), inn: _gxRR2(18.5, 62, 63, 45, 3, 5), ib: [18.5, 62, 81.5, 107], ob: [12, 58, 88, 122], neck: [72, 2], cap: { t: 'turret', m: 'black', w: 76, h: 40 } },
+  coluna:            { n: 'Coluna',              top: 109.8, bot: 345.7, cap: { m: 'titanium' } },
+  quadrado:          { n: 'Quadrado',            top: 205.9, bot: 344.9, cap: { m: 'titanium' } },
+  trapezio:          { n: 'Trapézio',            top: 170.4, bot: 347.6, cap: { m: 'titanium' } },
+  placa:             { n: 'Placa',               top: 243.9, bot: 353.9, cap: { m: 'titanium' } },
+  retangulo:         { n: 'Retângulo',           top: 144.5, bot: 336.2, cap: { m: 'titanium' } },
+  cilindro:          { n: 'Cilindro',            top: 126.3, bot: 336.9, cap: { m: 'titanium' } },
+  esmeralda:         { n: 'Esmeralda',           top: 158.2, bot: 342.6, cap: { m: 'titanium' } },
+  diamante:          { n: 'Diamante',            top: 195.9, bot: 345.6, cap: { m: 'titanium' } },
+  arredondado:       { n: 'Arredondado',         top: 139.2, bot: 342.9, cap: { m: 'titanium' } },
+  esmeralda_alto:    { n: 'Esmeralda alta',      top: 142.3, bot: 344.8, cap: { m: 'crystal' }, crys: 1 },
+  coroa:             { n: 'Coroa',               top: 175.1, bot: 340.1, cap: { m: 'crystal' }, crys: 1, fix: 1 },
+  coroa_real:        { n: 'Coroa real',          top: 228.5, bot: 349.9, cap: { m: 'crystal' }, crys: 1, fix: 1 },
+  cil_cromado:       { n: 'Cilindro cromado',    top: 132.5, bot: 332.1, cap: { m: 'silver' } },
+  diamante_cristal:  { n: 'Diamante cristal',    top: 201.8, bot: 337.9, cap: { m: 'crystal' }, crys: 1 },
+  esmeralda_cristal: { n: 'Esmeralda cristal',   top: 180.2, bot: 346.4, cap: { m: 'crystal' }, crys: 1 },
+  trapezio_cristal:  { n: 'Trapézio cristal',    top: 200.7, bot: 350.6, cap: { m: 'crystal' }, crys: 1 },
+  cil_serrilhado:    { n: 'Cilindro serrilhado', top: 159.3, bot: 327.8, cap: { m: 'silver' } },
+  pote:              { n: 'Pote facetado',       top: 209.8, bot: 334.8, cap: { m: 'gold' } },
 };
+// frascos SVG antigos -> frasco de foto mais parecido (para quem já tinha um salvo)
+const GX_OLD = { classico: 'quadrado', alto: 'coluna', largo: 'placa', conico: 'trapezio', chanfrado: 'esmeralda', imperial: 'retangulo', cilindro: 'cilindro', lapidado: 'diamante', gota: 'arredondado', canelado: 'cil_serrilhado', realeza: 'coroa', torre: 'placa' };
+const GX_W = 300, GX_H = 420, GX_IMG = {}, _gxUrl = new Map(), _gxCapC = {};
+let _gxRerender = 0;
+function gxReady(k) {
+  let o = GX_IMG[k];
+  if (!o) {
+    o = GX_IMG[k] = { n: 0 };
+    for (const part of ['glass', 'cap', 'cav']) {
+      const im = new Image();
+      im.onload = im.onerror = () => {
+        if (++o.n < 3) return;
+        clearTimeout(_gxRerender);
+        _gxRerender = setTimeout(() => { try { renderDashboard(); } catch (e) {} try { renderGeralPicker(); } catch (e) {} }, 30);
+      };
+      im.src = `frascos/${k}_${part}.webp`;
+      o[part] = im;
+    }
+  }
+  return o.n >= 3;
+}
+const _gxHex = c => { const n = parseInt(String(c).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const _gxMix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const _gxRgb = a => `rgb(${a[0]},${a[1]},${a[2]})`;
+function _gxCap(k, mat) {
+  const key = k + '|' + mat; if (_gxCapC[key]) return _gxCapC[key];
+  const m = GX_MAT[mat] || GX_MAT.silver, ramp = [m[0], m[5], m[1], m[3], m[2]].map(_gxHex);
+  const c = document.createElement('canvas'); c.width = GX_W; c.height = GX_H; const x = c.getContext('2d');
+  x.drawImage(GX_IMG[k].cap, 0, 0);
+  const d = x.getImageData(0, 0, GX_W, GX_H), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const t = p[i] / 255 * 4, j = Math.min(3, Math.floor(t)), v = _gxMix(ramp[j], ramp[j + 1], t - j);
+    p[i] = v[0]; p[i + 1] = v[1]; p[i + 2] = v[2]; if (mat === 'crystal') p[i + 3] *= .8;
+  }
+  x.putImageData(d, 0, 0);
+  return _gxCapC[key] = c;
+}
+function _gxDraw(cv, k, pct, col, capM, gl) {
+  const S = GX_SHAPES[k], I = GX_IMG[k], x = cv.getContext('2d');
+  x.setTransform(cv.width / GX_W, 0, 0, cv.height / GX_H, 0, 0);
+  const top = S.top + 4, bot = S.bot - 1, lv = bot - (bot - top) * pct / 100, c = _gxHex(col);
+  // sombra e luz no chão
+  x.save(); x.filter = 'blur(6px)'; x.fillStyle = 'rgba(0,0,0,.7)'; x.beginPath(); x.ellipse(GX_W / 2, 400, 120, 9, 0, 0, 7); x.fill();
+  if (pct) { x.fillStyle = col; x.globalAlpha = .35; x.beginPath(); x.ellipse(GX_W / 2, 398, 95, 10, 0, 0, 7); x.fill(); }
+  x.restore();
+  // líquido, cortado pela parte de dentro do frasco
+  if (pct > 0) {
+    const o = document.createElement('canvas'); o.width = GX_W; o.height = GX_H; const q = o.getContext('2d');
+    const g = q.createLinearGradient(0, lv, 0, bot);
+    g.addColorStop(0, _gxRgb(_gxMix(c, [255, 255, 255], .35))); g.addColorStop(.12, _gxRgb(c)); g.addColorStop(1, _gxRgb(_gxMix(c, [0, 8, 16], .45)));
+    q.fillStyle = g; q.fillRect(0, lv, GX_W, GX_H);
+    const e = q.createLinearGradient(40, 0, 260, 0);
+    e.addColorStop(0, 'rgba(0,10,20,.45)'); e.addColorStop(.2, 'rgba(0,10,20,0)'); e.addColorStop(.8, 'rgba(0,10,20,0)'); e.addColorStop(1, 'rgba(0,10,20,.5)');
+    q.fillStyle = e; q.fillRect(0, lv, GX_W, GX_H);
+    q.fillStyle = 'rgba(255,255,255,.55)'; q.fillRect(0, lv, GX_W, 2.2);
+    if (gl) { q.globalCompositeOperation = 'multiply'; q.fillStyle = gl; q.globalAlpha = .45; q.fillRect(0, 0, GX_W, GX_H); q.globalAlpha = 1; }
+    q.globalCompositeOperation = 'destination-in'; q.drawImage(I.cav, 0, 0);
+    x.drawImage(o, 0, 0);
+  }
+  // vidro (com a cor do vidro, se houver)
+  const v = document.createElement('canvas'); v.width = GX_W; v.height = GX_H; const vq = v.getContext('2d');
+  vq.drawImage(I.glass, 0, 0);
+  if (gl) { vq.globalCompositeOperation = 'source-atop'; vq.fillStyle = gl; vq.globalAlpha = .55; vq.fillRect(0, 0, GX_W, GX_H); }
+  x.drawImage(v, 0, 0);
+  // tampa: metal troca de material; cristal continua vidro e ganha a cor; coroa fica como na foto
+  const mat = capM && GX_MAT[capM] ? capM : S.cap.m;
+  if (S.fix) return;
+  if (S.crys) {
+    if (mat === 'crystal') return;
+    const t = document.createElement('canvas'); t.width = GX_W; t.height = GX_H; const tq = t.getContext('2d');
+    tq.drawImage(I.cap, 0, 0); tq.globalCompositeOperation = 'source-in'; tq.fillStyle = GX_MAT[mat][3]; tq.fillRect(0, 0, GX_W, GX_H);
+    x.save(); x.globalCompositeOperation = 'color'; x.drawImage(t, 0, 0); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .6; x.drawImage(t, 0, 0); x.restore();
+  } else x.drawImage(_gxCap(k, mat), 0, 0);
+}
+// Mantém o nome antigo: devolve o HTML do frasco (uma <img> pronta) no tamanho pedido
 function geralSvg(shape, pct, w, col, capM, gl) {
-  col = col || '#1fd1c9';
-  const S = GX_SHAPES[shape] || GX_SHAPES.classico, id = 'gx' + (++_gxN), h = Math.round(w * 1.4);
-  const [ox0, oy0, ox1, oy1] = S.ob, [ix0, iy0, ix1, iy1] = S.ib, OW = ox1 - ox0, IW = ix1 - ix0, cx = (ox0 + ox1) / 2;
-  pct = Math.max(0, Math.min(100, pct));
-  const top = iy0 + 3, bot = iy1 - .8, lvl = bot - (bot - top) * pct / 100;
-  const m = GX_MAT[capM] || GX_MAT[S.cap.m] || GX_MAT.gold;
-  const stops = arr => arr.map((c, i) => `<stop offset="${[0, .14, .28, .4, .58, .8, .92, 1][i]}" stop-color="${c}"/>`).join('');
-  const anim = (v, d) => `<animateTransform attributeName="transform" type="rotate" values="${-v} ${cx} ${lvl};${v} ${cx} ${lvl};${-v} ${cx} ${lvl}" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${d}s" repeatCount="indefinite"/>`;
-  let d = `<defs>
-  <clipPath id="${id}o"><path d="${S.out}"/></clipPath><clipPath id="${id}i"><path d="${S.inn}"/></clipPath>
-  <linearGradient id="${id}lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb, ${col} 45%, #fff)"/><stop offset=".08" stop-color="color-mix(in srgb, ${col} 85%, #fff)"/><stop offset=".35" stop-color="${col}"/><stop offset=".75" stop-color="color-mix(in srgb, ${col} 62%, #012)"/><stop offset="1" stop-color="color-mix(in srgb, ${col} 38%, #001)"/></linearGradient>
-  <linearGradient id="${id}le" x1="0" x2="1"><stop offset="0" stop-color="#001018" stop-opacity=".55"/><stop offset=".16" stop-color="#001018" stop-opacity="0"/><stop offset=".84" stop-color="#001018" stop-opacity="0"/><stop offset="1" stop-color="#001018" stop-opacity=".6"/></linearGradient>
-  <radialGradient id="${id}ca" cx=".45" cy="1" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".3" stop-color="color-mix(in srgb, ${col} 50%, #fff)" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
-  <linearGradient id="${id}gw" x1="0" x2="1"><stop offset="0" stop-color="#e8f6ff" stop-opacity=".42"/><stop offset=".08" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#d4ecff" stop-opacity=".035"/><stop offset=".92" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#e8f6ff" stop-opacity=".4"/></linearGradient>
-  <linearGradient id="${id}gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
-  <linearGradient id="${id}sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".45"/><stop offset=".9" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="${id}m" x1="0" x2="1">${stops(m)}</linearGradient>
-  <linearGradient id="${id}mv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
-  <filter id="${id}b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
-  <filter id="${id}b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
-  <filter id="${id}b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
-  </defs>`;
-  let g = '';
-  // chão: sombra + luz turquesa que atravessa o vidro
-  g += `<ellipse cx="${cx}" cy="${oy1 + 2.5}" rx="${OW * .52}" ry="3.2" fill="#000" opacity=".75" filter="url(#${id}b2)"/>`;
-  g += `<ellipse cx="${cx}" cy="${oy1 + 2}" rx="${OW * .42}" ry="3.6" fill="${col}" opacity="${pct ? .45 : .1}" filter="url(#${id}b4)"/>`;
-  // fundo do vidro (parede traseira)
-  g += `<path d="${S.out}" fill="#0b1418" opacity=".3"/><path d="${S.inn}" fill="url(#${id}gw)" opacity=".35"/>`;
-  // líquido
-  g += `<g clip-path="url(#${id}i)"><g class="slosh" data-cx="${cx}" data-cy="${lvl}"><g>${pct ? anim(2.6, 5.2) : ''}
-    <rect x="-20" y="${lvl}" width="140" height="${140 - lvl}" fill="url(#${id}lq)"/>
-    <rect x="${ix0}" y="${lvl}" width="${IW}" height="${140 - lvl}" fill="url(#${id}le)"/>
-    <ellipse cx="${cx - IW * .05}" cy="${iy1}" rx="${IW * .45}" ry="${(iy1 - lvl) * .55 + 2}" fill="url(#${id}ca)"/>
-    ${pct ? `<ellipse cx="${cx}" cy="${lvl}" rx="${IW * .62}" ry="2.2" fill="color-mix(in srgb, ${col} 60%, #fff)" opacity=".9"><animate attributeName="ry" values="2.4;1.3;2.4" dur="3.3s" repeatCount="indefinite"/></ellipse>
-    <ellipse cx="${cx - IW * .12}" cy="${lvl - .4}" rx="${IW * .3}" ry=".7" fill="#fff" opacity=".75"><animate attributeName="opacity" values=".75;.4;.75" dur="3.3s" repeatCount="indefinite"/></ellipse>
-    <path d="M${ix0 - 2} ${lvl - 2.6} Q${ix0 + 2.2} ${lvl - .2} ${ix0 + 6} ${lvl} M${ix1 - 6} ${lvl} Q${ix1 - 2.2} ${lvl - .2} ${ix1 + 2} ${lvl - 2.6}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
-    <rect x="-20" y="${lvl + 1.6}" width="140" height="1.6" fill="#003a3a" opacity=".22"/>
-    <path d="M${ix0 + IW * .18} ${lvl} L${ix0 + IW * .42} ${lvl} L${ix0 + IW * .3} ${iy1 + 2} L${ix0 + IW * .02} ${iy1 + 2}Z" fill="#fff" opacity=".1" filter="url(#${id}b2)"/>` : ''}
-  </g></g>
-  ${pct > 6 ? [[.68, .75, 1], [.74, .55, .7], [.3, .82, .55], [.62, .35, .5]].map(([fx, fy, r]) => { const yy = lvl + (iy1 - lvl) * fy; return `<circle cx="${ix0 + IW * fx}" cy="${yy}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".35"/><circle cx="${ix0 + IW * fx - r * .3}" cy="${yy - r * .3}" r="${r * .3}" fill="#fff" opacity=".8"/>`; }).join('') : ''}
-  </g>`;
-  // tubo do borrifador
-  g += `<g clip-path="url(#${id}i)"><path d="M${cx + .8} ${oy0} V${iy1 - 3} q0 2.2 2.4 2.4" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width=".8"/><path d="M${cx + .2} ${oy0} V${iy1 - 3.4}" stroke="#000" stroke-opacity=".2" stroke-width=".45"/></g>`;
-  // vidro colorido: o líquido é visto através da cor do vidro; as paredes grossas concentram a cor
-  if (gl) g += `<path d="${S.inn}" fill="${gl}" opacity=".34" style="mix-blend-mode:multiply"/><path d="${S.out}" fill="${gl}" opacity=".07"/>`;
-  // parede de vidro grosso: tingida pelo líquido abaixo do nível (refração)
-  g += `<path d="${S.out} ${S.inn}" fill-rule="evenodd" fill="url(#${id}gw)"/>`;
-  g += `<g clip-path="url(#${id}o)"><rect x="0" y="${lvl + 1}" width="100" height="${130 - lvl}" fill="${col}" opacity="${pct ? .22 : 0}" filter="url(#${id}b2)" style="mask:none"/></g>`;
-  g += `<path d="${S.inn}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2.2" transform="translate(.6 .9)" clip-path="url(#${id}o)" filter="url(#${id}b1)"/>`;
-  g += `<path d="${S.inn}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>`;
-  if (S.deco) g += `<path d="${S.deco}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".7" stroke-linejoin="round" clip-path="url(#${id}o)"/><path d="${S.deco}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".7" transform="translate(.7 .5)" clip-path="url(#${id}o)"/>`;
-  // base maciça: cáustica
-  g += `<ellipse cx="${cx}" cy="${(iy1 + oy1) / 2 + 1}" rx="${IW * .4}" ry="${(oy1 - iy1) * .3}" fill="${col}" opacity="${pct ? .35 : .08}" filter="url(#${id}b2)" clip-path="url(#${id}o)"/>`;
-  g += `<path d="M${ix0 + 3} ${iy1 + 1.2} H${ix1 - 3}" stroke="#fff" stroke-opacity=".5" stroke-width=".6" clip-path="url(#${id}o)"/>`;
-  if (gl) g += `<path d="${S.out} ${S.inn}" fill-rule="evenodd" fill="${gl}" opacity=".3"/><ellipse cx="${cx}" cy="${(iy1 + oy1) / 2 + 1}" rx="${IW * .46}" ry="${(oy1 - iy1) * .34}" fill="${gl}" opacity=".32" filter="url(#${id}b2)" clip-path="url(#${id}o)"/>`;
-  // volume geral do vidro
-  g += `<path d="${S.out}" fill="url(#${id}gv)"/>`;
-  // reflexos especulares (passam sobre o líquido)
-  g += `<g clip-path="url(#${id}o)">
-    <rect x="${ox0 + OW * .06}" y="${oy0 + 3}" width="${OW * .09}" height="${oy1 - oy0 - 6}" rx="3" fill="url(#${id}sp)" opacity=".55" filter="url(#${id}b2)"/>
-    <rect x="${ox0 + OW * .085}" y="${oy0 + 4}" width="${OW * .028}" height="${oy1 - oy0 - 8}" rx="1" fill="url(#${id}sp)"/>
-    <rect x="${ox0 + OW * .175}" y="${oy0 + 8}" width=".9" height="${(oy1 - oy0) * .62}" fill="#fff" opacity=".45"/>
-    <rect x="${ox1 - OW * .1}" y="${oy0 + 5}" width="${OW * .032}" height="${(oy1 - oy0) * .8}" rx="1" fill="url(#${id}sp)" opacity=".6" filter="url(#${id}b1)"/>
-    <path d="M${ox1 - OW * .34} ${oy0 + 4} L${ox1 - OW * .18} ${oy0 + 4} L${ox1 - OW * .27} ${oy1 - 8} L${ox1 - OW * .43} ${oy1 - 8}Z" fill="#fff" opacity=".045"/>
-    <path d="M${ox0 + 6} ${oy0 + 1.6} H${ox1 - 6}" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" filter="url(#${id}b1)"/>
-  </g>`;
-  g += `<path d="${S.out}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="3.2" clip-path="url(#${id}o)" filter="url(#${id}b1)"/>`;
-  g += `<path d="${S.out}" fill="none" stroke="${gl ? `color-mix(in srgb, ${gl} 45%, #fff)` : '#f2faff'}" stroke-opacity=".75" stroke-width=".8"/>`;
-  g += `<path d="${S.out}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".5" transform="translate(${cx} ${(oy0+oy1)/2}) scale(${(OW-3)/OW} ${(oy1-oy0-3)/(oy1-oy0)}) translate(${-cx} ${-(oy0+oy1)/2})"/>`;
-  // gargalo + tampa
-  const [nw, nh] = S.neck, ny = oy0 - nh, c = S.cap, capY = ny;
-  if (nw) g += `<rect x="${cx - nw / 2}" y="${ny}" width="${nw}" height="${nh + .8}" rx="1" fill="url(#${id}m)"/><rect x="${cx - nw / 2}" y="${ny}" width="${nw}" height="${nh + .8}" rx="1" fill="url(#${id}mv)"/>`;
-  let cap = '';
-  const x = cx - c.w / 2, y = capY - c.h;
-  if (c.t === 'ribbed') {
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2" fill="url(#${id}mv)"/>`;
-    for (let k = 1; k < c.w / 1.8; k++) cap += `<line x1="${x + k * 1.8}" y1="${y + 1}" x2="${x + k * 1.8}" y2="${y + c.h - 1}" stroke="#000" stroke-opacity=".2" stroke-width=".45"/>`;
-    if (c.band) cap += `<rect x="${x}" y="${y + c.h * .62}" width="${c.w}" height="${c.h * .14}" fill="#111" opacity=".85"/>`;
-  } else if (c.t === 'cube') {
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="1.4" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="1.4" fill="url(#${id}mv)"/><path d="M${x + 1} ${y + .7}H${x + c.w - 1}" stroke="#fff" stroke-opacity=".45" stroke-width=".6"/><rect x="${x + c.w * .14}" y="${y + 1.5}" width="1.4" height="${c.h - 3}" fill="#fff" opacity=".25"/>`;
-  } else if (c.t === 'slab') {
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2.5" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2.5" fill="url(#${id}mv)"/><path d="M${x + 3} ${y + c.h * .55}H${x + c.w - 3}" stroke="#5a420e" stroke-opacity=".6" stroke-width=".5"/><rect x="${x + c.w * .12}" y="${y + 1.5}" width="1.6" height="${c.h - 3}" fill="#fff" opacity=".45"/>`;
-  } else if (c.t === 'crystal') {
-    cap += `<rect x="${cx - 9}" y="${capY - 3}" width="18" height="3" fill="url(#${id}m)"/>`;
-    const cg = `${x} ${capY - 3} ${x + c.w} ${capY - 3}`;
-    cap += `<path d="M${x + 2} ${capY - 3} L${x} ${y + 6} L${x + 4} ${y} H${x + c.w - 4} L${x + c.w} ${y + 6} L${x + c.w - 2} ${capY - 3}Z" fill="url(#${id}m)" opacity=".85" stroke="#fff" stroke-opacity=".7" stroke-width=".5"/>
-      <path d="M${x} ${y + 6}H${x + c.w} M${x + c.w * .32} ${y}L${x + c.w * .26} ${capY - 3} M${x + c.w * .68} ${y}L${x + c.w * .74} ${capY - 3}" stroke="#fff" stroke-opacity=".55" stroke-width=".45" fill="none"/>
-      <rect x="${x + 3}" y="${y + 7}" width="1.5" height="${c.h - 12}" fill="#fff" opacity=".7"/>`;
+  const k = GX_SHAPES[shape] ? shape : 'quadrado', h = Math.round(w * 1.4);
+  pct = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  if (!gxReady(k)) return `<span class="bt gx gx-ph" style="display:block;width:${w}px;height:${h}px"></span>`;
+  const dpr = Math.min(3, window.devicePixelRatio || 1), key = [k, pct, w, col, capM || '', gl || '', dpr].join('|');
+  let url = _gxUrl.get(key);
+  if (!url) {
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    try { _gxDraw(cv, k, pct, col || '#1fd1c9', capM, gl); url = cv.toDataURL('image/png'); } catch (e) { url = ''; }
+    if (_gxUrl.size > 160) _gxUrl.delete(_gxUrl.keys().next().value);
+    _gxUrl.set(key, url);
   }
-  if (c.t === 'tower') {
-    // tampa alta levemente mais larga em cima, com fenda vertical
-    cap += `<path d="M${x} ${capY}L${x - 1.6} ${y + 2.5}Q${x - 1.6} ${y} ${x + 1.5} ${y}H${x + c.w - 1.5}Q${x + c.w + 1.6} ${y} ${x + c.w + 1.6} ${y + 2.5}L${x + c.w} ${capY}Z" fill="url(#${id}m)"/>
-      <path d="M${x} ${capY}L${x - 1.6} ${y + 2.5}Q${x - 1.6} ${y} ${x + 1.5} ${y}H${x + c.w - 1.5}Q${x + c.w + 1.6} ${y} ${x + c.w + 1.6} ${y + 2.5}L${x + c.w} ${capY}Z" fill="url(#${id}mv)"/>
-      <path d="M${cx} ${y + .6}V${capY}" stroke="#2a2e34" stroke-opacity=".55" stroke-width=".7"/><path d="M${cx + .8} ${y + .6}V${capY}" stroke="#fff" stroke-opacity=".7" stroke-width=".5"/>
-      <path d="M${x + 1} ${y + .8}H${x + c.w - 1}" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>
-      <rect x="${x + c.w * .14}" y="${y + 2}" width="1.6" height="${c.h - 4}" fill="#fff" opacity=".55"/>`;
-  } else if (c.t === 'stack') {
-    // cilindro preto com anéis horizontais
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2.2" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="2.2" fill="url(#${id}mv)"/>`;
-    for (let k = 1; k < 4; k++) { const yy = y + c.h * k / 4; cap += `<rect x="${x - .3}" y="${yy - 1}" width="${c.w + .6}" height="1.6" fill="#000" opacity=".85"/><path d="M${x + 1} ${yy + .9}H${x + c.w - 1}" stroke="#fff" stroke-opacity=".3" stroke-width=".45"/>`; }
-    cap += `<path d="M${x + 1.5} ${y + .7}H${x + c.w - 1.5}" stroke="#fff" stroke-opacity=".4" stroke-width=".6"/><rect x="${x + c.w * .12}" y="${y + 1.5}" width="1.8" height="${c.h - 3}" fill="#fff" opacity=".22"/><rect x="${x + c.w * .8}" y="${y + 1.5}" width="1" height="${c.h - 3}" fill="#fff" opacity=".12"/>`;
-  } else if (c.t === 'collar') {
-    // colar metálico sobre o vidro + tampa plana larga
-    const by = oy0 - 4, bh = c.h, bw = c.w, bx = cx - bw / 2, lw = bw * .92, lx = cx - lw / 2, ny2 = by - 5, ly = ny2 - 8;
-    cap += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="1.6" fill="url(#${id}m)"/><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="1.6" fill="url(#${id}mv)"/>
-      <path d="M${bx + 1} ${by + .7}H${bx + bw - 1}" stroke="#fff" stroke-opacity=".65" stroke-width=".6"/><path d="M${bx + 1} ${by + bh - .6}H${bx + bw - 1}" stroke="#3a2a10" stroke-opacity=".5" stroke-width=".6"/>
-      <rect x="${bx + bw * .1}" y="${by + 1.5}" width="2" height="${bh - 3}" fill="#fff" opacity=".45"/>
-      <rect x="${cx - bw * .33}" y="${ny2}" width="${bw * .66}" height="5.4" fill="url(#${id}m)"/>`;
-    for (let k = 1; k < bw * .66 / 1.6; k++) cap += `<line x1="${cx - bw * .33 + k * 1.6}" y1="${ny2 + .4}" x2="${cx - bw * .33 + k * 1.6}" y2="${ny2 + 5}" stroke="#000" stroke-opacity=".22" stroke-width=".4"/>`;
-    cap += `<rect x="${lx}" y="${ly}" width="${lw}" height="8" rx="2" fill="url(#${id}m)"/><rect x="${lx}" y="${ly}" width="${lw}" height="8" rx="2" fill="url(#${id}mv)"/><path d="M${lx + 1.5} ${ly + .7}H${lx + lw - 1.5}" stroke="#fff" stroke-opacity=".7" stroke-width=".6"/>`;
-  } else if (c.t === 'orb') {
-    // anel metálico + disco redondo
-    const ry = capY - c.h, r = 14.5, dy = ry - r + 2.5;
-    cap += `<rect x="${x}" y="${ry}" width="${c.w}" height="${c.h}" rx="1.4" fill="url(#${id}m)"/><rect x="${x}" y="${ry}" width="${c.w}" height="${c.h}" rx="1.4" fill="url(#${id}mv)"/>
-      <path d="M${x} ${ry + c.h * .45}H${x + c.w}" stroke="#5a420e" stroke-opacity=".55" stroke-width=".5"/>
-      <circle cx="${cx + 1.6}" cy="${dy}" r="${r}" fill="#6e5214"/>
-      <circle cx="${cx}" cy="${dy}" r="${r}" fill="url(#${id}m)"/><circle cx="${cx}" cy="${dy}" r="${r}" fill="url(#${id}mv)"/>
-      <path d="M${cx - r * .72} ${dy - r * .5}A${r} ${r} 0 0 1 ${cx + r * .1} ${dy - r * .99}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
-      <ellipse cx="${cx - r * .35}" cy="${dy - r * .25}" rx="${r * .35}" ry="${r * .5}" fill="#fff" opacity=".18"/>`;
-  } else if (c.t === 'fluted') {
-    // tampa cilíndrica: base lisa, faixa escura, topo canelado
-    const h1 = c.h * .32, h2 = c.h * .2, h3 = c.h * .12;
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="1.6" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="1.6" fill="url(#${id}mv)"/>
-      <rect x="${x}" y="${y + c.h - h1 - h2}" width="${c.w}" height="${h2}" fill="#1a1206" opacity=".9"/>`;
-    for (let k = 1; k < c.w / 1.4; k++) cap += `<line x1="${x + k * 1.4}" y1="${y + c.h - h1 - h2 + .5}" x2="${x + k * 1.4}" y2="${y + c.h - h1 - .5}" stroke="#a8842e" stroke-opacity=".35" stroke-width=".35"/>`;
-    const fh = c.h - h1 - h2 - h3;
-    for (let k = 1; k < c.w / 1.6; k++) cap += `<line x1="${x + k * 1.6}" y1="${y + .8}" x2="${x + k * 1.6}" y2="${y + fh}" stroke="#000" stroke-opacity=".28" stroke-width=".5"/>`;
-    cap += `<path d="M${x} ${y + fh}H${x + c.w}M${x} ${y + fh + h3}H${x + c.w}" stroke="#5a420e" stroke-opacity=".5" stroke-width=".5"/><rect x="${cx - 1.4}" y="${y + 1}" width="2.8" height="${c.h - 2}" fill="#fff" opacity=".45"/>`;
-  } else if (c.t === 'crown') {
-    // aro com rebites + cinco pontas arredondadas (sem medalhão nem letreiro)
-    const bh = 8, by = capY - bh, ph = c.h - bh;
-    let pr = '';
-    [[-.42, .62], [-.21, .85], [0, 1], [.21, .85], [.42, .62]].forEach(([dx, s]) => { const px = cx + c.w * dx, pw = 4.6, top = by - ph * s; pr += `M${px - pw / 2} ${by}V${top + pw / 2}Q${px - pw / 2} ${top} ${px} ${top}Q${px + pw / 2} ${top} ${px + pw / 2} ${top + pw / 2}V${by}Z`; });
-    cap += `<path d="${pr}" fill="url(#${id}m)"/><path d="${pr}" fill="url(#${id}mv)"/>
-      <path d="M${x + 2} ${by - ph * .3}Q${cx} ${by - ph * .55} ${x + c.w - 2} ${by - ph * .3}" fill="none" stroke="url(#${id}m)" stroke-width="2.2"/>
-      <rect x="${x}" y="${by}" width="${c.w}" height="${bh}" rx="1.2" fill="url(#${id}m)"/><rect x="${x}" y="${by}" width="${c.w}" height="${bh}" rx="1.2" fill="url(#${id}mv)"/>`;
-    [-.3, 0, .3].forEach(dx => { const sx = cx + c.w * dx, sy = by + bh / 2; cap += `<path d="M${sx} ${sy - 2.6}L${sx + 2.6} ${sy}L${sx} ${sy + 2.6}L${sx - 2.6} ${sy}Z" fill="#fff3c4" opacity=".85"/><path d="M${sx} ${sy - 2.6}L${sx + 2.6} ${sy}L${sx} ${sy + 2.6}Z" fill="#6e5214" opacity=".6"/>`; });
-  } else if (c.t === 'turret') {
-    // tampa grande preta: entalhes no topo, faixa serrilhada, pino central
-    const kh = c.h * .32, ky = y + c.h - kh - 1, pw = 32, ph = 15;
-    cap += `<rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="3" fill="url(#${id}m)"/><rect x="${x}" y="${y}" width="${c.w}" height="${c.h}" rx="3" fill="url(#${id}mv)"/>`;
-    [-.36, 0, .36].forEach(dx => { const nx = cx + c.w * dx; cap += `<path d="M${nx - 6} ${y}V${y + 7}Q${nx - 6} ${y + 13} ${nx} ${y + 13}Q${nx + 6} ${y + 13} ${nx + 6} ${y + 7}V${y}Z" fill="#000" opacity=".7"/><path d="M${nx - 5} ${y + 9}Q${nx} ${y + 13.5} ${nx + 5} ${y + 9}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/>`; });
-    cap += `<clipPath id="${id}kn"><rect x="${x}" y="${ky}" width="${c.w}" height="${kh}"/></clipPath><g clip-path="url(#${id}kn)">`;
-    for (let k = -8; k < c.w / 3 + 8; k++) cap += `<line x1="${x + k * 3}" y1="${ky}" x2="${x + k * 3 + kh}" y2="${ky + kh}" stroke="#000" stroke-opacity=".7" stroke-width=".6"/><line x1="${x + k * 3 + kh}" y1="${ky}" x2="${x + k * 3}" y2="${ky + kh}" stroke="#4a4c52" stroke-opacity=".6" stroke-width=".4"/>`;
-    cap += `</g><path d="M${x} ${ky}H${x + c.w}M${x} ${ky + kh}H${x + c.w}" stroke="#000" stroke-opacity=".8" stroke-width=".7"/>
-      <rect x="${cx - pw / 2}" y="${y - ph}" width="${pw}" height="${ph + 1}" rx="2" fill="url(#${id}m)"/><rect x="${cx - pw / 2}" y="${y - ph}" width="${pw}" height="${ph + 1}" rx="2" fill="url(#${id}mv)"/>
-      <path d="M${cx - pw / 2 + 1.5} ${y - ph + .7}H${cx + pw / 2 - 1.5}" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/><rect x="${x + c.w * .1}" y="${y + 2}" width="2" height="${c.h - 4}" fill="#fff" opacity=".14"/>`;
-  }
-  g += `<g${(capM || S.cap.m) === 'crystal' ? ' opacity=".82"' : ''}>${cap}</g>`;
-  // brilho que passa pela tampa (~10 s)
-  const capTop = y - 1;
-  g += `<mask id="${id}cm"><g class="mk">${cap}</g></mask><g mask="url(#${id}cm)"><g><animateTransform attributeName="transform" type="translate" values="-40 0;-40 0;40 0" keyTimes="0;.88;1" dur="${(9.4 + Math.random() * 1.2).toFixed(2)}s" begin="-${(Math.random() * 10).toFixed(2)}s" repeatCount="indefinite"/><rect x="${cx - 3}" y="${capTop - 2}" width="6" height="${capY - capTop + 4}" fill="#fff" opacity=".75" transform="skewX(-22)" style="transform-box:fill-box;transform-origin:center"/></g></g>`;
-  return `<svg class="bt gx" width="${w}" height="${h}" viewBox="0 -10 100 140" aria-hidden="true"><style>.mk *{fill:#fff!important;stroke:#fff!important;opacity:1!important;fill-opacity:1!important}</style>${d}${g}</svg>`;
+  return `<img class="bt gx" src="${url}" width="${w}" height="${h}" alt="" draggable="false">`;
 }
 
 const GX_COLORS = [
@@ -2504,12 +2436,12 @@ const GX_COLORS = [
   ['Rosé', '#f2a1b6'], ['Pink', '#ff5fa2'], ['Coral', '#ff7f6b'], ['Rubi', '#e0455f'], ['Vinho', '#9a2342'], ['Laranja', '#f28c28'],
   ['Champagne', '#efd9a6'], ['Mel', '#d9a21b'], ['Âmbar', '#e8a33d'], ['Conhaque', '#b5651d'], ['Cristal', '#dfeef4'], ['Fumê', '#8b93a7'],
 ];
-const GX_NAMES = { classico: 'Clássico', alto: 'Coluna alta', largo: 'Placa larga', conico: 'Trapézio', chanfrado: 'Chanfrado', imperial: 'Imperial', cilindro: 'Cilindro', lapidado: 'Lapidado', gota: 'Gota', canelado: 'Canelado', realeza: 'Realeza', torre: 'Torre' };
+const GX_NAMES = Object.fromEntries(Object.entries(GX_SHAPES).map(([k, v]) => [k, v.n]));
 const GX_CAPS = [['black', 'Preto'], ['gunmetal', 'Chumbo'], ['titanium', 'Titânio'], ['silver', 'Prata'], ['white', 'Branco'], ['pearl', 'Pérola'], ['crystal', 'Vidro'], ['champ', 'Ouro claro'], ['gold', 'Ouro'], ['oldgold', 'Ouro velho'], ['bronze', 'Bronze'], ['copper', 'Cobre'], ['rosegold', 'Ouro rosé'], ['rose', 'Rosé'], ['burgundy', 'Bordô'], ['navy', 'Azul noite'], ['wood', 'Madeira']];
 const GX_GLASS = [['', 'Incolor'], ['#c08a4a', 'Bronze'], ['#e893ad', 'Rosa'], ['#6cc79a', 'Verde'], ['#6aa8e8', 'Azul'], ['#4fc4c0', 'Água-marinha'], ['#a98be0', 'Lilás'], ['#d9a23a', 'Âmbar'], ['#6b7180', 'Fumê']];
 function gxPref() {
-  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : 'classico', color: p.color || '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '', glass: GX_GLASS.some(g => g[0] === p.glass) ? p.glass : '' }; }
-  catch (e) { return { shape: 'classico', color: '#1fd1c9', cap: '', glass: '' }; }
+  try { const p = JSON.parse(localStorage.getItem('parfum_geral') || '{}'); return { shape: GX_SHAPES[p.shape] ? p.shape : (GX_OLD[p.shape] || 'quadrado'), color: p.color || '#1fd1c9', cap: GX_MAT[p.cap] ? p.cap : '', glass: GX_GLASS.some(g => g[0] === p.glass) ? p.glass : '' }; }
+  catch (e) { return { shape: 'quadrado', color: '#1fd1c9', cap: '', glass: '' }; }
 }
 function gxSet(k, v) { const p = gxPref(); p[k] = v; try { localStorage.setItem('parfum_geral', JSON.stringify(p)); } catch (e) {} renderGeralPicker(); renderDashboard(); }
 let _gxLevel = 0;
@@ -2521,16 +2453,16 @@ function openGeralPicker() {
 function closeGeralPicker() { document.getElementById('gx-picker')?.classList.remove('on'); }
 function renderGeralPicker() {
   const el = document.getElementById('gx-picker'); if (!el || !el.classList.contains('on')) return;
-  const p = gxPref(), L = _gxLevel, capOn = p.cap || GX_SHAPES[p.shape].cap.m;
+  const p = gxPref(), L = _gxLevel, fixCap = !!GX_SHAPES[p.shape].fix, capOn = fixCap ? '' : (p.cap || GX_SHAPES[p.shape].cap.m);
   el.innerHTML = `<div class="gxp-box">
     <div class="gxp-h"><span>Frasco do nível geral</span><button onclick="closeGeralPicker()" aria-label="Fechar">✕</button></div>
-    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap, p.glass)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${(GX_COLORS.find(c => c[1] === p.color) || ['Personalizada'])[0]} · vidro ${(GX_GLASS.find(g => g[0] === p.glass) || GX_GLASS[0])[1].toLowerCase()} · tampa ${((GX_CAPS.find(c => c[0] === capOn) || ['', ''])[1]).toLowerCase()}</em></div></div>
+    <div class="gxp-prev">${geralSvg(p.shape, L, 150, p.color, p.cap, p.glass)}<div><small>NÍVEL GERAL</small><b>${L}%</b><em>${GX_NAMES[p.shape]} · ${(GX_COLORS.find(c => c[1] === p.color) || ['Personalizada'])[0]} · vidro ${(GX_GLASS.find(g => g[0] === p.glass) || GX_GLASS[0])[1].toLowerCase()}${fixCap ? ' · tampa da foto' : ` · tampa ${((GX_CAPS.find(c => c[0] === capOn) || ['', ''])[1]).toLowerCase()}`}</em></div></div>
     <div class="gxp-l">Frasco</div>
     <div class="gxp-shapes">${Object.keys(GX_SHAPES).map(k => `<button class="${k === p.shape ? 'on' : ''}" onclick="gxSet('shape','${k}')">${geralSvg(k, 62, 52, p.color, p.cap, p.glass)}<span>${GX_NAMES[k]}</span></button>`).join('')}</div>
     <div class="gxp-l">Cor do vidro</div>
     <div class="gxp-caps gxp-glass">${GX_GLASS.map(([k, n]) => `<button class="${k === p.glass ? 'on' : ''}" onclick="gxSet('glass','${k}')"><i style="background:${k ? `linear-gradient(135deg,color-mix(in srgb,${k} 35%,#fff),${k})` : 'linear-gradient(135deg,#ffffff,#cfe3ee)'}"></i><span>${n}</span></button>`).join('')}</div>
-    <div class="gxp-l">Cor da tampa</div>
-    <div class="gxp-caps">${GX_CAPS.map(([k, n]) => `<button class="${k === capOn ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:linear-gradient(90deg,${GX_MAT[k].join(',')})"></i><span>${n}</span></button>`).join('')}</div>
+    <div class="gxp-l">${fixCap ? 'Cor da tampa · indisponível, esta tampa fica como na foto' : 'Cor da tampa'}</div>
+    <div class="gxp-caps${fixCap ? ' off' : ''}">${GX_CAPS.map(([k, n]) => `<button class="${k === capOn ? 'on' : ''}" onclick="gxSet('cap','${k}')"><i style="background:linear-gradient(90deg,${GX_MAT[k].join(',')})"></i><span>${n}</span></button>`).join('')}</div>
     <div class="gxp-l">Cor do líquido</div>
     <div class="gxp-colors">${GX_COLORS.map(([n, c]) => `<button class="${c === p.color ? 'on' : ''}" style="--sw:${c}" onclick="gxSet('color','${c}')" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div>
     <button class="gxp-ok" onclick="closeGeralPicker()">Pronto</button></div>`;
