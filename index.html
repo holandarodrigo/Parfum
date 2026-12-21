@@ -3142,9 +3142,10 @@ function renderDetailModal() {
           <div class="detail-original">${item.original} ${concBadge}</div>
           ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
           <div class="detail-badges">
-            ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?'<span class="detail-cat-badge" style="color:#f5c842;background:rgba(245,200,66,0.1)" title="Classificação convertida das categorias antigas — cole a Fragrantica para a real">⚠️ provisório</span>':item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadgeX}
+            ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?`<button type="button" class="detail-cat-badge" onclick="openPyramidEditor('${key}',${i},true)" style="color:#f5c842;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.45);box-shadow:0 0 0 3px rgba(245,200,66,0.08);display:inline-flex;align-items:center;gap:5px;cursor:pointer;line-height:inherit" title="Toque para colar o grupo olfativo da Fragrantica" aria-label="Classificação provisória. Toque para colar o grupo da Fragrantica">⚠️ provisório ›</button>`:item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadgeX}
             ${qPct(item)===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
           </div>
+          ${item.classSrc==='provisorio'?'<div style="font-size:11px;color:#f5c842;margin-top:6px">Toque no selo para colar o grupo da Fragrantica</div>':''}
           ${qtyBlock}
         </div>
       </div>
@@ -3930,11 +3931,14 @@ const _NU_WORDS = { especiado: ['especiado', 'especiada', 'spicy'], fougere: ['f
 function parseFragranticaGroup(text) {
   const t = text || '';
   const m = /(?:^|\s)(?:e|é)\s+uma?\s+(?:perfume|fragr[aâ]ncia)\s+(?:do\s+grupo\s+(?:olfativo\s+)?)?(.{3,60}?)\s+(?:masculin|feminin|compartilh|unissex|para\s)/i.exec(t)
-         || /\bis\s+an?\s+(.{3,60}?)\s+fragrance/i.exec(t);
+         || /\bis\s+an?\s+(.{3,60}?)\s+fragrance/i.exec(t)
+         // Frase sem gênero no fim ("… é um perfume Âmbar Especiado." / "… lançado em …")
+         || /(?:^|\s)(?:e|é)\s+uma?\s+(?:perfume|fragr[aâ]ncia)\s+(?:do\s+grupo\s+(?:olfativo\s+)?)?([^.\n]{3,60}?)\s*(?:[.,;\n]|\s(?:lan[cç]ad|criad|de\s)|$)/i.exec(t);
   if (!m) return null;
   const words = _norm(m[1]).split(' ');
   let fam = '', nu = '', famIdx = -1;
   for (let i = 0; i < words.length && !fam; i++) for (const [k, ws] of Object.entries(_FAM_WORDS)) if (ws.includes(words[i])) { fam = k; famIdx = i; break; }
+  if (!fam && words.includes('fougere')) { fam = 'aromatico'; famIdx = words.indexOf('fougere'); }
   if (!fam) return null;
   for (let i = famIdx + 1; i < words.length && !nu; i++) for (const [k, ws] of Object.entries(_NU_WORDS)) if (ws.includes(words[i]) && k !== fam) { nu = k; break; }
   return { fam, nu, raw: m[1].trim() };
@@ -4155,6 +4159,7 @@ function openPyramidEditor(key, i, autoPaste) {
         <div style="flex:1;font-family:Inter,sans-serif;font-size:15px;font-weight:700;color:#e8e8f0">${_esc(item.original || '')}</div>
         <button onclick="closePyramidEditor()" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#e8e8f0;font-size:13px;cursor:pointer">Fechar</button>
       </div>
+      ${item.classSrc === 'provisorio' ? `<div id="pyr-warn" style="background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.35);color:#f5c842;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;margin:6px 0 10px">Falta o grupo olfativo. Na Fragrantica, copie a frase “… é um perfume …” e cole aqui.</div>` : ''}
       <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez.</div>
       <div style="display:flex;gap:8px;margin-bottom:6px">
         <button onclick="pastePyramidClipboard()" style="flex:1;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
@@ -4270,6 +4275,7 @@ function applyPyramidPaste(text) {
     document.getElementById('pyr-nu').value = g.nu || '';
     _pyrEdit.groupSrc = 'fragrantica'; _pyrEdit.groupRaw = g.raw;
     document.getElementById('pyr-apply-class').checked = true;
+    const w = document.getElementById('pyr-warn'); if (w) w.style.display = 'none';
     _pyrSyncApply(true);
     found.push(`grupo ${CAT[g.fam].label}${g.nu ? ' ' + NUANCE[g.nu].label : ''}`);
   }
@@ -4280,8 +4286,10 @@ function applyPyramidPaste(text) {
   if (_pyrEdit.dnSug) found.push('uso sugerido ' + _dnLabel(_pyrEdit.dnSug));
   if (!msg) return;
   if (!found.length) { msg.style.color = '#f5c842'; msg.textContent = text.trim() ? 'Não achei notas, acordes nem o link de acordes nesse texto.' : ''; return; }
-  msg.style.color = '#4ade80';
-  msg.textContent = '✓ ' + found.join(' · ') + (!_pyrEdit.accExact && _pyrEdit.accords.length ? ' — cole também o link de acordes para as larguras exatas' : '') + '. Confira e salve.';
+  const noGroup = !_pyrEdit.groupRaw && lists[_pyrEdit.key]?.[_pyrEdit.i]?.classSrc !== 'fragrantica';
+  msg.style.color = noGroup ? '#f5c842' : '#4ade80';
+  msg.textContent = '✓ ' + found.join(' · ') + (!_pyrEdit.accExact && _pyrEdit.accords.length ? ' — cole também o link de acordes para as larguras exatas' : '') + '. Confira e salve.'
+    + (noGroup ? ' A classificação continua provisória: não achei a frase "… é um perfume …" com o grupo olfativo. Copie também essa frase da Fragrantica.' : '');
 }
 function savePyramidEditor(clear) {
   if (!_pyrEdit) return;
@@ -4298,7 +4306,7 @@ function savePyramidEditor(clear) {
     else { delete item.accords; delete item.accordsSrc; }
     if (_pyrEdit.groupSrc === 'fragrantica' && _pyrEdit.groupRaw) {
       const fam = document.getElementById('pyr-fam').value, nu = document.getElementById('pyr-nu').value;
-      if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = 'fragrantica'; }
+      if (fam) { item.cat = fam; item.cat2 = nu === fam ? '' : nu; item.catV = 2; item.classSrc = 'fragrantica'; item.classRaw = _pyrEdit.groupRaw; }
     }
     if (_pyrEdit.conc) { item.conc = _pyrEdit.conc.conc; item.concSrc = 'fragrantica'; }
     if (_pyrEdit.dnSug && _pyrEdit.dnApply) { item.dn = _pyrEdit.dnSug.slice(); item.dnSrc = 'sugerido'; }
