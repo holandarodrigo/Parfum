@@ -1427,6 +1427,14 @@ html.pdf-on,html.pdf-on body{overflow:hidden}
 .gxp-colors span{font-size:9.5px}
 .gxp-colors button.on span{color:#f2e2b8}
 .gxp-ok{width:100%;height:46px;margin-top:16px;border-radius:13px;border:none;background:#c9b27a;color:#15110a;font-size:15px;font-weight:700;font-family:inherit}
+/* frasco do nível geral 30% maior (83 px): o cartão dele ganha espaço e os botões de dia, noite e repor ficam mais estreitos */
+.tp-sum{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr)!important}
+.tp-lvl{gap:4px;padding:2px 6px 2px 2px}
+.tp-lvl span{font-size:9.5px;letter-spacing:.08em}
+.tp-lvl b{font-size:33px}
+.tp-sum-c.tp-dn{gap:5px!important}
+.tp-dn .dn-b{gap:4px!important}
+.tp-dn .dn-b small{letter-spacing:.04em!important}
 </style>
 </head>
 <body>
@@ -2889,7 +2897,7 @@ function renderDashboard() {
   const repor = all.filter(x => passesFilter(x.it, 'repor') && qPct(x.it) === 0).length;
   const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
   const summary = `<div class="tp-sum">
-    <div class="tp-sum-c tp-lvl"><button class="gx-btn" onclick="_gxLevel=${tot};openGeralPicker()" aria-label="Escolher frasco e cor do nível geral">${(() => { const gp = gxPref(); return geralSvg(gp.shape, tot, 64, gp.color, gp.cap, gp.glass); })()}</button><div><span>Nível geral</span><b>${tot}%</b></div></div>
+    <div class="tp-sum-c tp-lvl"><button class="gx-btn" onclick="_gxLevel=${tot};openGeralPicker()" aria-label="Escolher frasco e cor do nível geral">${(() => { const gp = gxPref(); return geralSvg(gp.shape, tot, 83, gp.color, gp.cap, gp.glass); })()}</button><div><span>Nível geral</span><b>${tot}%</b></div></div>
     <div class="tp-sum-c tp-dn${repor || filterRepor ? ' has3' : ''}"><button class="dn-b${filterDN === 'dia' ? ' on' : ''}" style="--g:#fbbf24" onclick="toggleDN('dia')" aria-pressed="${filterDN === 'dia'}"><i>☀️</i><span><b style="color:#fbbf24">${dia}</b><small>dia</small></span></button><button class="dn-b${filterDN === 'noite' ? ' on' : ''}" style="--g:#93b4ff" onclick="toggleDN('noite')" aria-pressed="${filterDN === 'noite'}"><i>🌙</i><span><b style="color:#93b4ff">${noite}</b><small>noite</small></span></button>${repor || filterRepor ? `<button class="dn-b${filterRepor ? ' on' : ''}" style="--g:#f87171" onclick="toggleReporFilter()" aria-pressed="${filterRepor}"><i>🔴</i><span><b style="color:#fca5a5">${repor}</b><small>repor</small></span></button>` : ''}</div>
   </div>`;
 
