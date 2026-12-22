@@ -203,7 +203,6 @@ body::-webkit-scrollbar { display:none; }
   position:absolute; inset:0; display:flex; flex-direction:column;
   align-items:center; justify-content:center; pointer-events:none;
 }
-.dash-donut-label-num { font-size:24px; font-weight:800; font-family:'JetBrains Mono',monospace; }
 .dash-donut-label-txt { display:none; }
 .dash-cat-grid {
   display:grid; grid-template-columns:1fr 1fr; gap:8px;
@@ -442,8 +441,6 @@ body::-webkit-scrollbar { display:none; }
 .badge-selector { display:flex; gap:8px; }
 .badge-opt { flex:1; padding:10px 6px; border-radius:10px; background:var(--surface3); border:1.5px solid var(--border2); color:#a0a0c0; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; cursor:pointer; text-align:center; transition:0.15s ease; }
 .badge-opt.selected-gold { color:var(--gold); border-color:rgba(245,200,66,0.5); background:rgba(245,200,66,0.08); }
-.badge-opt.selected-silver { color:#dcdce8; border-color:rgba(192,192,208,0.5); background:rgba(192,192,208,0.1); }
-.badge-opt.selected-both { color:var(--gold); border-color:rgba(245,200,66,0.5); background:linear-gradient(135deg,rgba(245,200,66,0.09),rgba(192,192,208,0.07)); }
 
 /* category selector */
 .cat-selector { display:flex; gap:5px; flex-wrap:wrap; }
@@ -1093,6 +1090,18 @@ body::-webkit-scrollbar { display:none; }
 .pv2-sub { margin:10px 0 6px; }
 .pv2-bar { height:20px; font-size:11.5px; margin-bottom:2px; }
 .tp-search{display:flex;align-items:center;gap:8px;margin:8px 14px 0;background:#15151f;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 12px}
+.nome-row{display:flex;gap:8px;align-items:stretch}
+.nome-row .sheet-input{flex:1;min-width:0}
+.nome-lupa{flex:none;width:46px;border-radius:10px;background:rgba(124,106,247,.16);border:1px solid rgba(124,106,247,.45);color:#c7bdff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sugg-box{background:#1d1d2a;border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;margin:-2px 0 10px}
+.sugg-head{padding:8px 12px 4px;font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.04em}
+.sugg-opt{display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.06);padding:10px 12px;color:#e8e8f0;font-family:inherit;cursor:pointer}
+.sugg-opt b{color:#c7bdff;font-weight:700}
+.sugg-name{font-size:15px;font-weight:600}
+.sugg-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.sugg-lupa{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;padding:10px 12px;color:#c7bdff;font-size:13px;font-family:inherit;cursor:pointer;text-align:left}
+.add-dup{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.35);color:#f5c842;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;margin:-2px 0 10px;display:flex;align-items:center;gap:8px}
+.add-dup button{margin-left:auto;flex:none;padding:7px 11px;border-radius:9px;background:rgba(245,200,66,.14);border:1px solid rgba(245,200,66,.45);color:#f5c842;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
 .tp-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#e8e8f0;font-size:16px;padding:11px 0;font-family:inherit}
 .tp-row{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0}
 .tp-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c,#888) 45%,transparent);background:rgba(255,255,255,.03);color:color-mix(in srgb,var(--c,#ccc) 75%,#fff);cursor:pointer;font-family:inherit;line-height:1.2}
@@ -1141,9 +1150,6 @@ body::-webkit-scrollbar { display:none; }
 .shelf-wall{border-radius:12px 12px 0 0;background:radial-gradient(120% 100% at 50% 100%,color-mix(in srgb,var(--c) 34%,transparent),transparent 74%),linear-gradient(180deg,rgba(255,255,255,.015),color-mix(in srgb,var(--c) 7%,transparent));border:1px solid color-mix(in srgb,var(--c) 16%,transparent);border-bottom:none;padding:6px 6px 1px;overflow-x:auto;scrollbar-width:none}
 .shelf-wall::-webkit-scrollbar{display:none}
 .shelf-row{display:flex;gap:2px;align-items:flex-end;min-height:70px}
-.sh-bt{flex:none;width:54px;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
-.sh-bt img,.sh-bt svg{height:54px;width:44px;object-fit:contain;filter:drop-shadow(0 7px 6px rgba(0,0,0,.6))}
-.sh-bt span{font-size:9px;color:var(--text2);max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shelf-plank{height:8px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 50%,#4a3420),color-mix(in srgb,var(--c) 22%,#1a120a));box-shadow:0 8px 14px -6px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
 </style>
 <style id="pills-v2">
@@ -1647,13 +1653,18 @@ window.addEventListener('load', function() {
   <div class="input-row" style="margin-bottom:10px">
     <div class="sheet-field">
       <label class="sheet-label">Casa</label>
-      <input class="sheet-input" id="inp-casa" type="text" enterkeyhint="next" placeholder="ex: Dior" autocomplete="off">
+      <input class="sheet-input" id="inp-casa" type="text" enterkeyhint="next" placeholder="ex: Dior" autocomplete="off" oninput="renderAddSugg(true)">
     </div>
     <div class="sheet-field" style="flex:1.5">
-      <label class="sheet-label">Nome *</label>
-      <input class="sheet-input" id="inp-original" type="text" enterkeyhint="done" placeholder="ex: Sauvage" autocomplete="off">
+      <label class="sheet-label" for="inp-original">Nome *</label>
+      <div class="nome-row">
+        <input class="sheet-input" id="inp-original" type="text" enterkeyhint="done" placeholder="ex: Sauvage" autocomplete="off" oninput="renderAddSugg()" onfocus="renderAddSugg()" onblur="hideAddSuggSoon()">
+        <button type="button" class="nome-lupa" onclick="addLupa()" aria-label="Achar na Fragrantica" title="Achar na Fragrantica"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </div>
     </div>
   </div>
+  <div id="add-sugg" class="sugg-box" role="listbox" aria-label="Sugestões" style="display:none"></div>
+  <div id="add-dup" class="add-dup" style="display:none"></div>
 
   <div class="sheet-divider"></div>
   <div class="sheet-section-label">Contratipos</div>
@@ -1859,34 +1870,12 @@ let filterRepor = false;     // show only qty===0
 let gridView = false;
 let viewMode = 'list'; // 'line' | 'list' | 'grid'
 const lembretes = JSON.parse(localStorage.getItem('parfum_lembretes2') || '{}');
-let _longPressTimer = null;
-function _miniTouchStart(e, id, color) {
-  _longPressTimer = setTimeout(() => {
-    toggleLembrete(id, color);
-    if (navigator.vibrate) navigator.vibrate(30);
-    _longPressTimer = null;
-  }, 500);
-}
-function _miniTouchEnd(e) {
-  if (_longPressTimer) { clearTimeout(_longPressTimer); _longPressTimer = null; }
-}
 
 
 
 
 function toggleReporFilter() { filterRepor = !filterRepor; renderCatFilterCards(); renderFilters(); renderAll(); }
 
-function donutSliceClick(catKey, count) {
-  const label = document.getElementById('dash-donut-label');
-  if (!label) return;
-  label.innerHTML = `<span class="dash-donut-label-num" style="color:${CAT[catKey].color}">${count}</span>`;
-  clearTimeout(window._donutTimer);
-  window._donutTimer = setTimeout(() => {
-    const lbl = document.getElementById('dash-donut-label');
-    if (lbl) lbl.innerHTML = `<span class="dash-donut-label-num">${document.querySelectorAll('#section-estoque .card, #section-estoque .card-mini, #section-estoque .line-card').length || ''}</span>`;
-  }, 2000);
-  toggleCatFilter(catKey);
-}
 
 function toggleCatFilter(cat) {
   if (filterCats.has(cat)) filterCats.delete(cat);
@@ -1906,7 +1895,6 @@ function renderCatFilterCards() {
     if (it.cat  && CAT[it.cat])  counts[it.cat]++;
     
   });
-  const totalCount = items.length || 1;
   const hasCats = Object.values(counts).some(v => v > 0);
   if (!hasCats) { el.innerHTML = ''; return; }
 
@@ -2060,7 +2048,6 @@ function setView(v) {
   });
   renderAll();
 }
-function toggleView() { setView(viewMode === 'line' ? 'list' : 'line'); }
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 // ─── DATA ────────────────────────────────────────────────────────────────────
@@ -2136,13 +2123,6 @@ const lists = {
 });
 
 // qty levels: 0=vazio, 1=25%, 2=50%, 3=75%, 4=100%
-const QTY_MAP = {
-  0:{ w:0,   label:'Vazio', pct:0   },
-  1:{ w:25,  label:'25%',   pct:25  },
-  2:{ w:50,  label:'50%',   pct:50  },
-  3:{ w:75,  label:'75%',   pct:75  },
-  4:{ w:100, label:'100%',  pct:100 },
-};
 // Nível em % (passos de 5). item.pct é a fonte; item.qty (0–4) fica sincronizado
 // para compatibilidade. Se uma versão antiga mexeu só no qty, ele prevalece.
 function qPct(item) {
@@ -2197,33 +2177,7 @@ function dashboardLevelColor(pct) {
 
 function badgeClass(b) { return b==='O'?'gold':b==='C'?'silver':'both'; }
 function badgeLabel(b) { return b==='O'?'🥇 Original':b==='C'?'🥈 Contratipo':'🥇🥈 Ambos'; }
-function badgeShort(b) { return b==='O'?'🥇 O':b==='C'?'🥈 C':'🥇🥈'; }
-function cycleBadge(b) { return b==='O'?'C':b==='C'?'O+C':'O'; }
-function toggleBadge(key,i) {
-  const item = lists[key][i];
-  item.badge = cycleBadge(item.badge);
-  save(key, lists[key]);
-  renderSection(key);
-}
 
-function moveRank(key, i, dir) {
-  const arr = lists[key];
-  const j = i + dir;
-  if (j < 0 || j >= arr.length) return;
-  // Swap
-  [arr[i], arr[j]] = [arr[j], arr[i]];
-  save(key, arr);
-  renderSection(key);
-  // Flash the moved card
-  setTimeout(() => {
-    const card = document.getElementById('card-' + key + '-' + j);
-    if (card) {
-      card.style.transition = 'box-shadow 0.3s ease';
-      card.style.boxShadow = '0 0 0 2px rgba(124,106,247,0.5)';
-      setTimeout(() => card.style.boxShadow = '', 600);
-    }
-  }, 50);
-}
 
 function changeQty(key,i,dir) {
   if (!lists[key] || lists[key][i] === undefined) return;
@@ -2234,7 +2188,6 @@ function changeQty(key,i,dir) {
 }
 
 
-const BOTTLE_IMGS = {}
 
 const CONC_MAP = {
   edc:    { label:'EDC',    cls:'conc-edc'    },
@@ -2296,7 +2249,6 @@ function toggleDN(val) { setDNFilter(filterDN === val ? 'todos' : val); }
 // ─── DASHBOARD ───────────────────────────────────────────────────────────────
 
 // ─── Frasco de vidro realista (SVG em camadas) — medidor de nível ────────────
-let _flaskN = 0;
 // ─── FRASCO DO NÍVEL GERAL (vidro grosso) ───
 // Frasco do nível geral — vidro grosso realista (viewBox 100x130)
 const GX_MAT = {
@@ -2701,51 +2653,6 @@ function bottleFor(kind, key){ // kind: 'fam' | 'nu' | 'geral'
   return BT_SHAPES.geral;
 }
 
-function realFlaskSvg(col, pct, w) {
-  const id = 'fk' + (++_flaskN);
-  pct = Math.max(0, Math.min(100, pct || 0));
-  const top = 26, bot = 72.5, lvl = bot - (bot - top) * pct / 100, h = Math.round(w * 80 / 60);
-  return `<svg class="rflask" width="${w}" height="${h}" viewBox="0 0 60 80" aria-hidden="true">
-  <defs>
-    <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".34"/><stop offset=".08" stop-color="#fff" stop-opacity=".1"/><stop offset=".22" stop-color="#fff" stop-opacity=".03"/><stop offset=".62" stop-color="#fff" stop-opacity=".02"/><stop offset=".9" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#dff0ff" stop-opacity=".38"/></linearGradient>
-    <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${col}"/><stop offset=".14" stop-color="${col}" stop-opacity=".62"/><stop offset=".42" stop-color="${col}" stop-opacity=".78"/><stop offset=".78" stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="${col}"/></linearGradient>
-    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
-    <radialGradient id="${id}r" cx=".5" cy="1" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#4a3608"/><stop offset=".16" stop-color="#c9a648"/><stop offset=".3" stop-color="#fff3c4"/><stop offset=".42" stop-color="#e6c66a"/><stop offset=".6" stop-color="#8a6a1c"/><stop offset=".82" stop-color="#5a420e"/><stop offset=".93" stop-color="#d4b45a"/><stop offset="1" stop-color="#7a5c16"/></linearGradient>
-    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
-    <clipPath id="${id}k"><rect x="8.6" y="${top}" width="42.8" height="${bot - top}" rx="9"/></clipPath>
-    <filter id="${id}f" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
-    <filter id="${id}s" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".55"/></filter>
-  </defs>
-  <ellipse cx="30" cy="77.2" rx="23" ry="2.4" fill="#000" opacity=".65" filter="url(#${id}f)"/>
-  <ellipse cx="30" cy="76.4" rx="15" ry="2" fill="${col}" opacity="${pct ? .45 : 0}" filter="url(#${id}f)"/>
-  <g clip-path="url(#${id}k)">
-    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}l)"/>
-    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}d)"/>
-    <rect x="8" y="${lvl}" width="44" height="${80 - lvl}" fill="url(#${id}r)"/>
-    <path d="M8 ${lvl + 0.4} Q30 ${lvl + 2.6} 52 ${lvl + 0.4}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".7"/>
-    <ellipse cx="30" cy="${lvl}" rx="21.4" ry="1.9" fill="${col}"/>
-    <ellipse cx="30" cy="${lvl - 0.3}" rx="19" ry="1" fill="#fff" opacity=".4"/>
-    <ellipse cx="22" cy="${(lvl + bot) / 2}" rx="2.2" ry="${Math.max(0, (bot - lvl) / 2 - 3)}" fill="#fff" opacity=".12" filter="url(#${id}s)"/>
-    <circle cx="38" cy="${bot - 6}" r=".9" fill="#fff" opacity="${pct > 15 ? .45 : 0}"/><circle cx="41" cy="${bot - 11}" r=".6" fill="#fff" opacity="${pct > 25 ? .35 : 0}"/>
-  </g>
-  <rect x="6.4" y="22" width="47.2" height="54" rx="11" fill="url(#${id}g)" stroke="#eaf4ff" stroke-opacity=".42" stroke-width=".85"/>
-  <rect x="8.6" y="24.2" width="42.8" height="49.6" rx="9" fill="none" stroke="#000" stroke-opacity=".4" stroke-width=".7"/>
-  <rect x="8.2" y="${bot}" width="43.6" height="3.4" rx="1.6" fill="url(#${id}b)"/>
-  <rect x="9.8" y="27" width="2.8" height="44" rx="1.4" fill="#fff" opacity=".6" filter="url(#${id}s)"/>
-  <rect x="14.2" y="30" width=".9" height="26" rx=".45" fill="#fff" opacity=".45"/>
-  <rect x="47.6" y="29" width="1.5" height="40" rx=".75" fill="#fff" opacity=".32" filter="url(#${id}s)"/>
-  <rect x="43" y="33" width="3" height="9" rx="1.2" fill="#fff" opacity=".12"/>
-  <path d="M11.5 25.4c6-2.6 31-2.6 37 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/>
-  <path d="M10 70c5 3.4 35 3.4 40 0" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
-  <rect x="23.4" y="17" width="13.2" height="6" rx="1.4" fill="url(#${id}g)" stroke="#eaf4ff" stroke-opacity=".4" stroke-width=".7"/>
-  <rect x="25" y="17.6" width="1.2" height="4.6" rx=".6" fill="#fff" opacity=".55"/>
-  <rect x="18.6" y="3" width="22.8" height="15" rx="2.6" fill="url(#${id}c)" stroke="#2e2006" stroke-width=".6"/>
-  <rect x="19.2" y="3.5" width="21.6" height="2.2" rx="1" fill="#fff8dc" opacity=".6"/>
-  <rect x="18.6" y="15.2" width="22.8" height="2.8" fill="#000" opacity=".28"/>
-  <rect x="22" y="5" width="1" height="9.5" fill="#fff" opacity=".35"/>
-</svg>`;
-}
 
 // ─── TOPO: busca + filtros (família · nuance · notas) + prateleiras ───────────
 let filterNu = new Set(), filterNotes = new Set(), filterText = '', topTab = '', shelfMode = 'auto';
@@ -2770,7 +2677,6 @@ function noteCatalog() {
   }));
   return Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n, c]) => ({ n, c }));
 }
-function _filtersActive() { return filterCats.size || filterNu.size || filterNotes.size || filterText; }
 function toggleNuFilter(k) { filterNu.has(k) ? filterNu.delete(k) : filterNu.add(k); renderAll(); }
 function toggleNoteFilter(n) { filterNotes.has(n) ? filterNotes.delete(n) : filterNotes.add(n); renderAll(); }
 function setTopTab(t) { topTab = topTab === t ? '' : t; renderDashboard(); }
@@ -2792,14 +2698,6 @@ function pickNoteSuggestion(n) {
   renderAll();
 }
 
-function _shelfThumb(it, idx, col) {
-  const src = bottleSrc(it);
-  const name = _esc(it.original || '');
-  const inner = src
-    ? `<img src="${src}" alt="${name}" loading="lazy">`
-    : `<svg viewBox="0 0 40 56" aria-hidden="true"><rect x="15" y="2" width="10" height="7" rx="2" fill="${col}" opacity=".7"/><rect x="5" y="9" width="30" height="45" rx="9" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-opacity=".6"/><text x="20" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${_esc((it.original || '?').slice(0, 2).toUpperCase())}</text></svg>`;
-  return `<button class="sh-bt" onclick="openDetail('estoque',${idx})" title="${name}">${inner}<span>${name}</span></button>`;
-}
 
 // ─── VITRINE (prateleiras de vidro com LED) ───
 let _galaGroups = null;
@@ -2890,12 +2788,11 @@ function renderDashboard() {
 
   // resumo
   const lvl = arr => arr.length ? Math.round(arr.reduce((s, x) => s + qPct(x.it), 0) / arr.length) : 0;
-  const tot = lvl(items), totCol = dashboardLevelColor(tot);
+  const tot = lvl(items);
   const dnOf = it => Array.isArray(it.dn) ? it.dn : (it.dn ? [it.dn] : []);
   const baseDN = all.filter(x => passesFilter(x.it, true));
   const dia = baseDN.filter(x => dnOf(x.it).includes('dia')).length, noite = baseDN.filter(x => dnOf(x.it).includes('noite')).length;
   const repor = all.filter(x => passesFilter(x.it, 'repor') && qPct(x.it) === 0).length;
-  const dnT = dia + noite, diaP = dnT ? Math.round(dia / dnT * 100) : 0;
   const summary = `<div class="tp-sum">
     <div class="tp-sum-c tp-lvl"><button class="gx-btn" onclick="_gxLevel=${tot};openGeralPicker()" aria-label="Escolher frasco e cor do nível geral">${(() => { const gp = gxPref(); return geralSvg(gp.shape, tot, 83, gp.color, gp.cap, gp.glass); })()}</button><div><span>Nível geral</span><b>${tot}%</b></div></div>
     <div class="tp-sum-c tp-dn${repor || filterRepor ? ' has3' : ''}"><button class="dn-b${filterDN === 'dia' ? ' on' : ''}" style="--g:#fbbf24" onclick="toggleDN('dia')" aria-pressed="${filterDN === 'dia'}"><i>☀️</i><span><b style="color:#fbbf24">${dia}</b><small>dia</small></span></button><button class="dn-b${filterDN === 'noite' ? ' on' : ''}" style="--g:#93b4ff" onclick="toggleDN('noite')" aria-pressed="${filterDN === 'noite'}"><i>🌙</i><span><b style="color:#93b4ff">${noite}</b><small>noite</small></span></button>${repor || filterRepor ? `<button class="dn-b${filterRepor ? ' on' : ''}" style="--g:#f87171" onclick="toggleReporFilter()" aria-pressed="${filterRepor}"><i>🔴</i><span><b style="color:#fca5a5">${repor}</b><small>repor</small></span></button>` : ''}</div>
@@ -2957,7 +2854,6 @@ function renderSection(key) {
   const items = allItems.filter(it => passesFilter(it));
   const el=document.getElementById('section-'+key);
 
-  const listLabel = { estoque:'✓', comprar:'💸', experimentar:'🌀' };
 
   let html=`<div class="section">
     <div class="section-header">
@@ -3059,7 +2955,6 @@ function renderSection(key) {
       const cTag = concTag(item.conc);
 
       const _bottleUrl = bottleSrc(item);
-      const _tierCls = rankTierClass(ri);
       html+=`<div class="card ${catClass}${isEmpty?' empty-card':''}" id="card-${key}-${ri}" data-rk="${key}" data-rid="${item.id}" onclick="openDetail('${key}',${ri})">
         <div class="card-top">
           <div class="card-rank-wrap card-photo-col" style="width:62px">
@@ -3193,7 +3088,6 @@ function renderDetailModal() {
 
   const _dBottle = bottleSrc(item);
   const _nPhotos = getPhotos(item).length;
-  const _hasKey  = !!localStorage.getItem('parfum_openai_key');
 
   document.getElementById('detail-content').innerHTML=`
     ${catBar}
@@ -3210,7 +3104,7 @@ function renderDetailModal() {
         ${_dBottle ? `<div class="bottle-detail-wrap" style="flex-shrink:0;margin:0;padding:0"><img class="bottle-detail-img" src="${_dBottle}" alt="${item.original}"></div>` : ''}
         <div style="flex:1;min-width:0">
           <div class="detail-original">${item.original} ${concBadge}</div>
-          ${item.casa?`<div class="detail-casa">${item.casa}</div>`:''}
+          ${item.casa||item.year?`<div class="detail-casa">${[item.casa, item.year].filter(Boolean).map(_esc).join(' · ')}</div>`:''}
           <div class="detail-badges">
             ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?`<button type="button" class="detail-cat-badge" onclick="openPyramidEditor('${key}',${i},true)" style="color:#f5c842;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.45);box-shadow:0 0 0 3px rgba(245,200,66,0.08);display:inline-flex;align-items:center;gap:5px;cursor:pointer;line-height:inherit" title="Toque para colar o grupo olfativo da Fragrantica" aria-label="Classificação provisória. Toque para colar o grupo da Fragrantica">⚠️ provisório ›</button>`:item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadgeX}
             ${qPct(item)===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
@@ -3243,13 +3137,6 @@ function renderDetailModal() {
 }
 
 function changeQtyDetail(key,i,dir) { setPct(lists[key][i], stepPct(qPct(lists[key][i]), dir)); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
-function setQtyDetail(key,i,v) { setPct(lists[key][i], v); save(key,lists[key]); renderDetailModal(); renderSection(key); renderDashboard(); }
-function previewQtyDetail(el) {
-  const v = Math.round(+el.value/5)*5, w = el.closest('.dq-wrap'); if (!w) return;
-  const f = w.querySelector('.flask-detail-fill'), l = w.querySelector('.flask-detail-label');
-  if (f) { f.style.width = v + '%'; const c = qtyColor(v); f.style.background = c || 'transparent'; }
-  if (l) { l.textContent = v === 0 ? 'Vazio' : v + '%'; l.style.color = dashboardLevelColor(v); }
-}
 
 // ─── DETAIL ACTION PROMPTS ────────────────────────────────────────────────────
 function promptDeleteFromDetail() {
@@ -3326,6 +3213,7 @@ function openSheet(key) {
   });
   document.getElementById('sheet-title').textContent='Adicionar perfume';
   ['inp-original','inp-casa'].forEach(id=>document.getElementById(id).value='');
+  hideAddSugg(); _setAddDup(null);
   clearCtRows();
   document.getElementById('qty-field').style.display=key==='estoque'?'block':'none';
   document.querySelectorAll('#add-conc-sel .badge-opt').forEach(el=>el.className='badge-opt');
@@ -3407,18 +3295,108 @@ function selectAddLista(el) {
 function closeSheet() {
   document.getElementById('overlay').classList.remove('active');
   document.getElementById('sheet').classList.remove('active');
+  hideAddSugg();
   activeSheetKey=null;
 }
 
-// ─── TOGGLE SELECTORS (1 toque seleciona, 1 desmarca) ────────────────────────
-function toggleBadgeSel(el, selId) {
-  const wasSelected = el.className.includes('selected');
-  document.querySelectorAll('#'+selId+' .badge-opt').forEach(e=>e.className='badge-opt');
-  if (!wasSelected) {
-    const v=el.dataset.val;
-    el.className='badge-opt '+(v==='O'?'selected-gold':v==='C'?'selected-silver':'selected-both');
-  }
+// ─── NOME EXATO: sugestões dos perfumes já cadastrados + lupa da Fragrantica ───
+const _ADD_LIST_NAME = { estoque: 'Tenho', comprar: 'Comprar', experimentar: 'Experimentar', arquivo: 'Arquivo' };
+let _addSugg = [], _addSuggT = null;
+function _addSuggFind(q, casa) {
+  const nq = _norm(q), nc = _norm(casa);
+  if (nq.length < 2) return [];
+  const out = [], seen = new Set();
+  ['estoque', 'comprar', 'experimentar', 'arquivo'].forEach(k => (lists[k] || []).forEach((it, i) => {
+    if (!it || !it.original) return;
+    const o = _norm(it.original);
+    if (nc && !_fragSameCasa(it.casa, casa)) return;
+    let score = -1;
+    if (o.startsWith(nq)) score = 3;
+    else if ((' ' + o).includes(' ' + nq)) score = 2;
+    else if (o.includes(nq) || _norm((it.casa || '') + ' ' + it.original).includes(nq)) score = 1;
+    if (score < 0) return;
+    const dk = o + '|' + _norm(it.casa) + '|' + (it.conc || '');
+    if (seen.has(dk)) return;
+    seen.add(dk);
+    out.push({ key: k, i, score });
+  }));
+  return out.sort((a, b) => b.score - a.score || (lists[a.key][a.i].original || '').localeCompare(lists[b.key][b.i].original || '')).slice(0, 5);
 }
+function _hl(text, q) {
+  const t = String(text || ''), nq = _norm(q);
+  // Realça o trecho digitado quando o texto não tem acento antes dele (caso comum)
+  const at = t.toLowerCase().indexOf(String(q || '').trim().toLowerCase());
+  if (!nq || at < 0) return _esc(t);
+  const len = String(q).trim().length;
+  return _esc(t.slice(0, at)) + '<b>' + _esc(t.slice(at, at + len)) + '</b>' + _esc(t.slice(at + len));
+}
+function renderAddSugg(fromCasa) {
+  const box = document.getElementById('add-sugg');
+  if (!box) return;
+  const q = document.getElementById('inp-original').value;
+  const casa = document.getElementById('inp-casa').value;
+  if (!fromCasa) _setAddDup(null);
+  if (fromCasa && document.activeElement !== document.getElementById('inp-original') && box.style.display === 'none') return;
+  _addSugg = _addSuggFind(q, casa);
+  if (!_addSugg.length) {
+    box.innerHTML = _norm(q).length >= 2 ? `<button type="button" class="sugg-lupa" onmousedown="event.preventDefault()" onclick="addLupa()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Não está na sua coleção. Toque para achar na Fragrantica</button>` : '';
+    box.style.display = box.innerHTML ? 'block' : 'none';
+    return;
+  }
+  box.innerHTML = `<div class="sugg-head">JÁ NA SUA COLEÇÃO</div>` + _addSugg.map((m, n) => {
+    const it = lists[m.key][m.i];
+    const conc = it.conc && CONC_MAP[it.conc] ? CONC_MAP[it.conc].label : '';
+    const sub = [it.casa, conc, 'está em ' + (_ADD_LIST_NAME[m.key] || m.key)].filter(Boolean).map(_esc).join(' · ');
+    return `<button type="button" role="option" class="sugg-opt" onmousedown="event.preventDefault()" onclick="pickAddSugg(${n})"><div class="sugg-name">${_hl(it.original, q)}</div><div class="sugg-sub">${sub}</div></button>`;
+  }).join('') + `<button type="button" class="sugg-lupa" onmousedown="event.preventDefault()" onclick="addLupa()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Não é nenhum desses? Achar na Fragrantica</button>`;
+  box.style.display = 'block';
+}
+function hideAddSugg() { clearTimeout(_addSuggT); const b = document.getElementById('add-sugg'); if (b) { b.style.display = 'none'; b.innerHTML = ''; } }
+function hideAddSuggSoon() { clearTimeout(_addSuggT); _addSuggT = setTimeout(hideAddSugg, 200); }
+function _setAddDup(m) {
+  const el = document.getElementById('add-dup');
+  if (!el) return;
+  if (!m) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = `<span>Esse já está em <b>${_esc(_ADD_LIST_NAME[m.key] || m.key)}</b>. Para não duplicar, abra o que já existe.</span><button type="button" onclick="openAddDup('${m.key}',${m.i})">Abrir</button>`;
+  el.style.display = 'flex';
+}
+function pickAddSugg(n) {
+  const m = _addSugg[n];
+  const it = m && lists[m.key]?.[m.i];
+  if (!it) return;
+  document.getElementById('inp-original').value = it.original || '';
+  document.getElementById('inp-casa').value = it.casa || '';
+  if (it.conc) {
+    const el = document.querySelector(`#add-conc-sel .badge-opt[data-val="${it.conc}"]`);
+    if (el && !el.classList.contains('selected-gold')) toggleConc(el, 'add-conc-sel');
+  }
+  hideAddSugg();
+  _setAddDup(m);
+}
+function openAddDup(key, i) { closeSheet(); setTimeout(() => openDetail(key, i), 250); }
+// A lupa abre a busca da própria Fragrantica e guarda o que já foi preenchido (vale 30 min)
+function addLupa() {
+  const original = document.getElementById('inp-original').value.trim();
+  const casa = document.getElementById('inp-casa').value.trim();
+  if (!original && !casa) { const inp = document.getElementById('inp-original'); inp.focus(); inp.style.borderColor = '#f87171'; setTimeout(() => inp.style.borderColor = '', 1200); return; }
+  const cts = getCtData('ct-rows-container');
+  const concEl = document.querySelector('#add-conc-sel .badge-opt.selected-gold');
+  const dn = Array.from(document.querySelectorAll('#add-dn-sel .dn-opt[class*="sel-"]')).map(e => e.dataset.val);
+  const r = document.getElementById('qty-range');
+  const draft = { t: Date.now(), lista: activeSheetKey, cts, conc: concEl ? concEl.dataset.val : '', dn, pct: r ? Math.round(+r.value / 10) * 10 : 100 };
+  try { localStorage.setItem('parfum_frag_draft', JSON.stringify(draft)); } catch (e) {}
+  window.open(fragranticaSearchUrl({ original, casa }), '_blank', 'noopener');
+  closeSheet();
+  showToast('Toque no perfume certo na Fragrantica e chame o favorito <b>parfum</b>. O que você já preencheu fica guardado.', '#7c6af7', true);
+}
+function _fragGetDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem('parfum_frag_draft') || 'null');
+    return d && Date.now() - d.t <= 30 * 60 * 1000 ? d : null;
+  } catch (e) { return null; }
+}
+
+// ─── TOGGLE SELECTORS (1 toque seleciona, 1 desmarca) ────────────────────────
 
 function toggleConc(el, selId) {
   const already = el.classList.contains('selected-gold');
@@ -3445,9 +3423,6 @@ function toggleConc(el, selId) {
   }
 }
 
-function selectBadge(el) { toggleBadgeSel(el, 'add-badge-sel'); }
-function editSelectBadge(el) { toggleBadgeSel(el, 'edit-badge-sel'); }
-function selectConc(el, selId) { toggleConc(el, selId); }
 
 function selectCat(el, selId) {
   const already = el.classList.contains('sel-'+el.dataset.val);
@@ -3802,9 +3777,6 @@ function archiveItem() {
   showToast(`📦 <strong>${item.original}</strong> arquivado`, '#f5c842', true);
 }
 
-function restoreItem(i) {
-  restoreItemTo(i, 'estoque');
-}
 
 
 // ─── CONFIRM DELETE ──────────────────────────────────────────────────────────
@@ -4148,10 +4120,14 @@ function noteIconSvg(name, size) {
 function _pyrHasData(p) {
   return p && ['topo', 'coracao', 'base', 'flat'].some(k => Array.isArray(p[k]) && p[k].length);
 }
+// Busca da própria Fragrantica (foto, ano e flankers); com a página exata guardada, abre ela
 function fragranticaSearchUrl(item) {
-  const q = `site:fragrantica.com.br ${item.original || ''} ${item.casa || ''}`.trim();
-  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  const q = `${item.casa || ''} ${item.original || ''}`.replace(/\s+/g, ' ').trim();
+  return 'https://www.fragrantica.com.br/busca/?query=' + encodeURIComponent(q);
 }
+function _fragValidUrl(u) { return typeof u === 'string' && /^https:\/\/(www\.)?fragrantica\.[a-z.]{2,8}\/(perfume|perfumes|parfum)\/[^\s"'<>]+$/i.test(u) ? u : ''; }
+function fragranticaLink(item) { return _fragValidUrl(item.fragUrl) || fragranticaSearchUrl(item); }
+function fragranticaLinkLabel(item) { return _fragValidUrl(item.fragUrl) ? '🔗 Fragrantica' : '🔎 Fragrantica'; }
 function renderAccordBars(accords) {
   if (!Array.isArray(accords) || !accords.length) return '';
   const max = Math.max(...accords.map(a => a.v || 0)) || 100;
@@ -4178,7 +4154,7 @@ function loadPyramid(key, i) {
   const item = lists[key]?.[i];
   if (!el || !item) return;
   const btn = 'padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
-  const search = `<a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">🔎 Fragrantica</a>`;
+  const search = `<a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">${fragranticaLinkLabel(item)}</a>`;
   const hasP = _pyrHasData(item.pyramid), hasA = Array.isArray(item.accords) && item.accords.length;
   if (hasP || hasA) {
     renderPyramid(item.pyramid, item.accords);
@@ -4238,7 +4214,7 @@ function openPyramidEditor(key, i, autoPaste) {
       <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez. <a href="javascript:void(0)" onclick="openFragSetup()" style="color:#a99cff;font-weight:700;text-decoration:none">⚡ Importar com 1 toque</a></div>
       <div style="display:flex;gap:8px;margin-bottom:6px">
         <button onclick="pastePyramidClipboard()" style="flex:1;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
-        <a href="${fragranticaSearchUrl(item)}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
+        <a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" aria-label="Abrir na Fragrantica" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
       </div>
       <textarea id="pyr-raw" rows="3" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
       <div id="pyr-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--text3)"></div>
@@ -4494,6 +4470,7 @@ async function fragImportFromHash() {
   const name = fragNameFromUrl(data.u || '') || { original: (data.h || '').trim(), casa: '' };
   const text = [data.h || '', data.a || '', data.t || ''].filter(Boolean).join('\n');
   if (!text.trim()) { showToast('Não veio nada da Fragrantica. Tente de novo na página do perfume.', '#f5c842'); return; }
+  window._fragPendingUrl = _fragValidUrl(data.u || '');
   const matches = fragFindMatches(name);
   const pending = _fragGetPending();
   try { localStorage.removeItem('parfum_frag_pending'); } catch (e) {}
@@ -4502,8 +4479,18 @@ async function fragImportFromHash() {
   if (exact.length === 1) return _fragOpenFilled(exact[0].key, exact[0].i, text);
   _fragChooser(name, matches, pending, text);
 }
+function fragYearFromText(text) {
+  const m = /lan[cç]ad[oa]\s+em\s+((?:19|20)\d{2})\b/i.exec(text || '') || /\blaunched\s+in\s+((?:19|20)\d{2})\b/i.exec(text || '');
+  return m ? m[1] : '';
+}
 function _fragOpenFilled(key, i, text) {
   closeFragChooser();
+  const it = lists[key]?.[i];
+  if (it) {
+    const u = window._fragPendingUrl, y = fragYearFromText(text);
+    if (u || y) { if (u) it.fragUrl = u; if (y) it.year = y; save(key, lists[key]); }
+  }
+  try { localStorage.removeItem('parfum_frag_draft'); } catch (e) {}
   openPyramidEditor(key, i);
   const raw = document.getElementById('pyr-raw');
   if (raw) raw.value = text.slice(0, 2000);
@@ -4531,17 +4518,27 @@ function _fragChooser(name, matches, pending, text) {
       ${pend ? `<div style="font-size:12px;color:var(--text3);margin:6px 0 8px">Ou o perfume que abriu a busca:</div>${pend}` : ''}
       <div style="font-size:12px;color:var(--text3);margin:${matches.length || pend ? '14px' : '0'} 0 8px">${matches.length || pend ? 'Ou criar um novo em:' : 'Não está no Parfum. Criar em:'}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${['estoque', 'comprar', 'experimentar'].map(k => `<button onclick="fragCreateAndFill('${k}')" style="flex:1;min-width:120px;padding:12px;border-radius:12px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">+ ${_FRAG_LIST_NAME[k]}</button>`).join('')}
+        ${['estoque', 'comprar', 'experimentar'].map(k => `<button onclick="fragCreateAndFill('${k}')" style="flex:1;min-width:120px;padding:12px;border-radius:12px;background:${_fragDraftList() === k ? 'rgba(74,222,128,0.22)' : 'rgba(74,222,128,0.1)'};border:${_fragDraftList() === k ? '2px solid #4ade80' : '1px solid rgba(74,222,128,0.35)'};color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">+ ${_FRAG_LIST_NAME[k]}</button>`).join('')}
       </div>
       <button onclick="closeFragChooser()" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text2);font-size:13px;cursor:pointer">Cancelar</button>
     </div>`;
   ov.style.display = 'block';
 }
+function _fragDraftList() { const d = _fragGetDraft(); return d ? d.lista : ''; }
 function closeFragChooser() { const ov = document.getElementById('frag-chooser'); if (ov) ov.style.display = 'none'; }
 function fragCreateAndFill(key) {
   const name = window._fragPendingName || {};
   const original = (name.original || '').trim() || 'Sem nome';
   const it = { id: uid(), original, casa: (name.casa || '').trim(), ctCasa: '', ctNome: '', ct2Casa: '', ct2Nome: '', extraCts: [], badge: 'O', qty: key === 'estoque' ? 4 : 0, pct: key === 'estoque' ? 100 : 0, cat: '', cat2: '', catV: 2, classSrc: '', conc: '', dn: [] };
+  // O que foi preenchido antes da lupa (contratipos, uso, quantidade, concentração)
+  const d = _fragGetDraft();
+  if (d) {
+    const cts = Array.isArray(d.cts) ? d.cts.filter(c => c && (c.casa || c.nome)) : [];
+    it.ctCasa = cts[0]?.casa || ''; it.ctNome = cts[0]?.nome || ''; it.ct2Casa = cts[1]?.casa || ''; it.ct2Nome = cts[1]?.nome || ''; it.extraCts = cts.slice(2);
+    if (Array.isArray(d.dn)) it.dn = d.dn.filter(v => v === 'dia' || v === 'noite');
+    if (d.conc && CONC_MAP[d.conc]) it.conc = d.conc;
+    if (key === 'estoque' && typeof d.pct === 'number') { it.pct = Math.max(0, Math.min(100, d.pct)); it.qty = Math.round(it.pct / 25); }
+  }
   lists[key].push(it);
   save(key, lists[key]);
   renderAll();
@@ -4618,55 +4615,6 @@ function openMissingIcons() {
 
 // Limpa os caches antigos da pirâmide gerada por IA (não são mais usados)
 try { Object.keys(localStorage).filter(k => k.startsWith('parfum_pyramid_')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
-
-// ─── MERGE DEFAULTS ──────────────────────────────────────────────────────────
-// ─── MERGE DEFAULTS ──────────────────────────────────────────────────────────
-const MERGE_MAP = {
-  'Imagination LV':         { cat:'fresco',     cat2:'verde',      conc:'edp'    },
-  'Haltane':                { cat:'especiado',  cat2:'verde',      conc:'edp'    },
-  'Althair':                { cat:'doce',       cat2:'especiais',  conc:'edp'    },
-  '212 VIP Black':          { cat:'verde',      cat2:'doce',       conc:'edp'    },
-  'One Million Parfum':     { cat:'doce',       cat2:'especiais',  conc:'parfum' },
-  'Bleu de Chanel':         { cat:'verde',      cat2:'amadeirado', conc:'edp'    },
-  'Layton Exclusif':        { cat:'amadeirado', cat2:'',           conc:'parfum' },
-  'Sauvage Elixir':         { cat:'especiado',  cat2:'amadeirado', conc:'elixir' },
-  'Arbo Intenso':           { cat:'verde',      cat2:'amadeirado', conc:'edp'    },
-  'Herod':                  { cat:'doce',       cat2:'especiais',  conc:'edp'    },
-  'Pegasus Exclusif':       { cat:'amadeirado', cat2:'',           conc:'edp'    },
-  'Greenly':                { cat:'verde',      cat2:'fresco',     conc:''       },
-  'Invictus Victory':       { cat:'doce',       cat2:'verde',      conc:'edt'    },
-  'Phebo Santalum':         { cat:'amadeirado', cat2:'verde',      conc:''       },
-  'Essencial Oud Pimenta':  { cat:'especiado',  cat2:'amadeirado', conc:''       },
-  'Tom Ford Ombré Leather': { cat:'amadeirado', cat2:'',           conc:'edp'    },
-  'Versace Pour Homme':     { cat:'fresco',     cat2:'verde',      conc:'edt'    },
-  'Invictus Victory Elixir':{ cat:'doce',       cat2:'especiado',  conc:'elixir' },
-  'Carlisle':               { cat:'doce',       cat2:'especiado',  conc:'edp'    },
-  'Le Male Le Parfum':      { cat:'doce',       cat2:'verde',      conc:'parfum' },
-  'Aventus':                { cat:'fresco',     cat2:'floral',     conc:'edp'    },
-};
-
-function mergeDefaults() {
-  let count = 0;
-  ['estoque','comprar','experimentar'].forEach(k => {
-    lists[k].forEach(item => {
-      const d = MERGE_MAP[item.original];
-      if (!d) return;
-      if (!item.cat   && d.cat && _OLD_FAM[d.cat])  { item.cat  = _OLD_FAM[d.cat]; item.catV=2; item.classSrc='provisorio'; count++; }
-      if (!item.cat2  && d.cat2 && _OLD_NU[d.cat2] && _OLD_NU[d.cat2]!==item.cat) { item.cat2 = _OLD_NU[d.cat2]; count++; }
-      if (!item.conc  && d.conc) { item.conc = d.conc; count++; }
-    });
-    save(k, lists[k]);
-  });
-  renderAll();
-  // show brief toast
-  const t = document.createElement('div');
-  t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a26;border:1px solid #7c6af7;color:#c4bcff;padding:11px 24px;border-radius:40px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.5)';
-  t.textContent = count > 0 ? `✓ ${count} campos preenchidos` : '✓ Tudo já estava atualizado';
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2800);
-  closeEditSheet();
-}
-
 
 // ─── KEYBOARD ────────────────────────────────────────────────────────────────
 document.addEventListener('keydown',e=>{
@@ -5104,33 +5052,6 @@ async function deleteBottleImage(id) {
   });
 }
 
-// ─── Background removal via canvas ────────────────────────────
-function removeBottleBackground(dataUrl) {
-  return new Promise(res => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width; canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const px = data.data;
-      for (let i = 0; i < px.length; i += 4) {
-        const r = px[i], g = px[i+1], b = px[i+2];
-        const brightness = (r * 0.299 + g * 0.587 + b * 0.114);
-        if (brightness < 22) {
-          px[i+3] = 0;
-        } else if (brightness < 65) {
-          px[i+3] = Math.round((brightness - 22) / 43 * 180);
-        }
-      }
-      ctx.putImageData(data, 0, 0);
-      res(canvas.toDataURL('image/png'));
-    };
-    img.src = dataUrl;
-  });
-}
-
 // ─── Resize image ─────────────────────────────────────────────
 function resizeBottle(dataUrl, maxPx = 512) {
   return new Promise(res => {
@@ -5320,11 +5241,6 @@ function selectPhoto(key, idx, pi) {
   save(key, lists[key]);
   renderAll();
   renderEditPhotos();
-}
-async function removeBottleForItem(key, idx) {
-  const item = lists[key]?.[idx];
-  if (!item) return;
-  await removePhotoAt(key, idx, item.photoIdx || 0, 'detail');
 }
 
 // ─── Fotos no sheet de edição ─────────────────────────────────
