@@ -4299,7 +4299,7 @@ async function pastePyramidClipboard(silent) {
     document.getElementById('pyr-raw')?.focus();
   }
 }
-function applyPyramidPaste(text) {
+function applyPyramidPaste(text, fromImport) {
   if (!_pyrEdit) return;
   const msg = document.getElementById('pyr-msg');
   const found = [];
@@ -4307,9 +4307,12 @@ function applyPyramidPaste(text) {
   const accUrl = parseAccordsFromUrl(text);
   if (accUrl.length) { _pyrEdit.accords = accUrl; _pyrEdit.accSrc = 'fragrantica'; _pyrEdit.accExact = true; found.push(`${accUrl.length} acordes com as larguras exatas`); }
   // 2) Notas
-  const r = parseFragranticaNotes(text);
+  // Sem os links, para que o link de acordes não vire "nota"
+  const r = parseFragranticaNotes(String(text || '').replace(/https?:\/\/\S+/g, ' '));
+  // Na importação vem a página inteira: a lista única (sem topo/coração/fundo) pegaria texto do menu
+  if (fromImport) r.flat = [];
   const n = r.topo.length + r.coracao.length + r.base.length + r.flat.length;
-  if (n && !accUrl.length) {
+  if (n) {
     ['topo', 'coracao', 'base', 'flat'].forEach(k => { document.getElementById('pyr-' + k).value = r[k].join(', '); });
     _pyrEdit.src = 'fragrantica';
     found.push(`${n} notas`);
@@ -4388,7 +4391,13 @@ function fragBookmarkletCode() {
     + 'for(const e of document.querySelectorAll("a[href*=\'?\']")){if(/acordes|accords/i.test(e.textContent||"")&&/=\\d/.test(e.href)){a=e.href;break}}'
     + 'if(!a){const p=[];document.querySelectorAll(".accord-bar").forEach(b=>{const w=parseFloat(b.style.width),n=(b.textContent||"").trim();if(n&&w)p.push(encodeURIComponent(n)+"="+Math.round(w))});if(p.length)a="https://www.fragrantica.com/?"+p.join("&")}'
     + 'const h=((document.querySelector("h1")||{}).innerText||"").trim();'
-    + 'location.href=A+String.fromCharCode(35)+"fragrantica="+encodeURIComponent(JSON.stringify({v:1,u:location.href,h:h,a:a,t:t}))'
+    + 'let P=null;const L=[...document.querySelectorAll(".pyramid-level-container")];'
+    + 'if(L.length){P={t:[],m:[],b:[],f:[]};const O=L.length===1?["f"]:L.length===2?["t","b"]:["t","m","b"];'
+    + 'L.forEach((c,i)=>{let x=[...c.querySelectorAll("[class*=pyramid-note-label]")].map(e=>(e.innerText||e.textContent||"").trim()).filter(Boolean);'
+    + 'if(!x.length)x=[...c.querySelectorAll("a")].map(e=>(e.innerText||e.textContent||"").trim()).filter(Boolean);'
+    + 'const s=(((c.previousElementSibling||{}).innerText||(c.previousElementSibling||{}).textContent||"")+" "+(c.innerText||c.textContent||"").trim().split(String.fromCharCode(10))[0]).toLowerCase();'
+    + 'const K=/topo|top note|sa.da|cabe.a/.test(s)?"t":/cora..o|meio|middle|heart/.test(s)?"m":/fundo|base note/.test(s)?"b":(O[i]||"b");P[K]=P[K].concat(x)})}'
+    + 'location.href=A+String.fromCharCode(35)+"fragrantica="+encodeURIComponent(JSON.stringify({v:2,u:location.href,h:h,a:a,t:t,p:P}))'
     + '}catch(e){alert("Parfum: "+e.message)}})()';
 }
 
@@ -4471,6 +4480,7 @@ async function fragImportFromHash() {
   const text = [data.h || '', data.a || '', data.t || ''].filter(Boolean).join('\n');
   if (!text.trim()) { showToast('Não veio nada da Fragrantica. Tente de novo na página do perfume.', '#f5c842'); return; }
   window._fragPendingUrl = _fragValidUrl(data.u || '');
+  window._fragPendingP = _fragCleanP(data.p);
   const matches = fragFindMatches(name);
   const pending = _fragGetPending();
   try { localStorage.removeItem('parfum_frag_pending'); } catch (e) {}
@@ -4494,7 +4504,25 @@ function _fragOpenFilled(key, i, text) {
   openPyramidEditor(key, i);
   const raw = document.getElementById('pyr-raw');
   if (raw) raw.value = text.slice(0, 2000);
-  applyPyramidPaste(text);
+  applyPyramidPaste(text, true);
+  _fragApplyDomPyramid(window._fragPendingP);
+}
+// Pirâmide lida direto da página pelo favorito: { t:[], m:[], b:[], f:[] }
+function _fragCleanP(p) {
+  if (!p || typeof p !== 'object') return null;
+  const clean = a => (Array.isArray(a) ? a : []).map(x => String(x || '').replace(/\s+/g, ' ').trim()).filter(x => x && x.length <= 40).slice(0, 25);
+  const out = { topo: clean(p.t), coracao: clean(p.m), base: clean(p.b), flat: clean(p.f) };
+  return out.topo.length + out.coracao.length + out.base.length + out.flat.length ? out : null;
+}
+function _fragApplyDomPyramid(p) {
+  if (!p || !_pyrEdit) return;
+  ['topo', 'coracao', 'base', 'flat'].forEach(k => { const el = document.getElementById('pyr-' + k); if (el) el.value = p[k].join(', '); });
+  _pyrEdit.src = 'fragrantica';
+  const msg = document.getElementById('pyr-msg');
+  const n = p.topo.length + p.coracao.length + p.base.length + p.flat.length;
+  if (!msg || /\d+ notas/.test(msg.textContent)) return;
+  if (msg.textContent.includes('. Confira e salve.')) msg.textContent = msg.textContent.replace('. Confira e salve.', ` · ${n} notas. Confira e salve.`);
+  else { msg.style.color = '#4ade80'; msg.textContent = `✓ ${n} notas. Confira e salve.`; }
 }
 const _FRAG_LIST_NAME = { estoque: 'Tenho', comprar: 'Quero comprar', experimentar: 'Quero experimentar', arquivo: 'Arquivo' };
 function _fragChooser(name, matches, pending, text) {
