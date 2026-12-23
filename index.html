@@ -463,6 +463,13 @@ body::-webkit-scrollbar { display:none; }
 
 /* dia/noite selector */
 .dn-selector { display:flex; gap:8px; }
+.ef-fam { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.ef-car { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent); mask-image:linear-gradient(90deg,#000 85%,transparent); padding-bottom:2px; }
+.ef-car::-webkit-scrollbar { display:none; }
+.ef-opt { padding:9px 4px; border-radius:9px; background:var(--surface3); border:1.5px solid var(--border2); color:#bdbdd4; font-family:'Inter',sans-serif; font-size:11px; font-weight:700; cursor:pointer; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:0.15s ease; }
+.ef-car .ef-opt { flex:none; padding:9px 11px; }
+.ef-prov { text-transform:none; letter-spacing:0; font-weight:600; color:var(--gold); font-size:10.5px; margin-left:4px; }
+.ef-hint { text-transform:none; letter-spacing:0; font-weight:500; color:var(--text3); font-size:10.5px; margin-left:4px; }
 .dn-opt { flex:1; padding:11px; border-radius:10px; background:var(--surface3); border:1.5px solid var(--border2); color:#bdbdd4; font-size:13px; font-weight:600; cursor:pointer; text-align:center; transition:0.15s ease; display:flex; align-items:center; justify-content:center; gap:6px; }
 .dn-opt.sel-dia { color:#fde68a; border-color:rgba(251,191,36,0.55); background:rgba(251,191,36,0.1); }
 .dn-opt.sel-noite { color:#c7d2fe; border-color:rgba(129,140,248,0.55); background:rgba(129,140,248,0.1); }
@@ -760,6 +767,8 @@ body::-webkit-scrollbar { display:none; }
   display:flex; align-items:center; justify-content:center; gap:6px; transition:0.15s ease;
 }
 .btn-ct-add:hover { background:rgba(74,222,128,0.2); }
+.ct-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.btn-ct-add.sm { width:auto; margin:0; padding:6px 12px; font-size:12px; gap:5px; }
 
 /* ─── DETAIL MODAL COMPACT ─── */
 .detail-top-bar {
@@ -1675,11 +1684,11 @@ window.addEventListener('load', function() {
   <div id="add-dup" class="add-dup" style="display:none"></div>
 
   <div class="sheet-divider"></div>
-  <div class="sheet-section-label">Contratipos</div>
+  <div class="ct-head">
+    <div class="sheet-section-label" style="margin-bottom:0">Contratipos</div>
+    <button class="btn-ct-add sm" onclick="addCtRow()"><span style="font-size:16px;line-height:1">+</span> Adicionar</button>
+  </div>
   <div id="ct-rows-container"></div>
-  <button class="btn-ct-add" onclick="addCtRow()">
-    <span style="font-size:18px;line-height:1">+</span> Adicionar contratipo
-  </button>
 
   <div class="sheet-divider"></div>
   <div class="sheet-field">
@@ -1757,11 +1766,11 @@ window.addEventListener('load', function() {
   <input type="file" id="edit-photo-input" accept="image/*" multiple style="display:none" onchange="handleEditPhotoUpload(event)">
 
   <div class="sheet-divider"></div>
-  <div class="sheet-section-label">Contratipos</div>
+  <div class="ct-head">
+    <div class="sheet-section-label" style="margin-bottom:0">Contratipos</div>
+    <button class="btn-ct-add sm" onclick="addEditCtRow()"><span style="font-size:16px;line-height:1">+</span> Adicionar</button>
+  </div>
   <div id="edit-ct-rows-container"></div>
-  <button class="btn-ct-add" onclick="addEditCtRow()">
-    <span style="font-size:18px;line-height:1">+</span> Adicionar contratipo
-  </button>
 
   <div class="sheet-divider"></div>
   <div class="sheet-field">
@@ -1781,6 +1790,16 @@ window.addEventListener('load', function() {
       <div class="dn-opt" data-val="dia" onclick="selectDN(this,'edit-dn-sel')">☀️ Dia</div>
       <div class="dn-opt" data-val="noite" onclick="selectDN(this,'edit-dn-sel')">🌙 Noite</div>
     </div>
+  </div>
+
+  <div class="sheet-field">
+    <label class="sheet-label">Família <span id="edit-fam-prov" class="ef-prov"></span></label>
+    <div class="ef-fam" id="edit-fam-sel"></div>
+  </div>
+
+  <div class="sheet-field">
+    <label class="sheet-label">Nuance <span class="ef-hint">deslize →</span></label>
+    <div class="ef-car" id="edit-nu-sel"></div>
   </div>
 
   <div class="sheet-actions">
@@ -3550,6 +3569,44 @@ function selectEditLista(el) {
 // ─── EDIT SHEET ──────────────────────────────────────────────────────────────
 let editKey=null, editIdx=null;
 
+// ─── Família e nuance no editor ─────────────────────────────────────────────
+// Tocar numa família (mesmo a já marcada) confirma a escolha e tira o "provisório".
+let _editClass = null;
+function _efSelStyle(c, dashed) { return `color:${c};border-color:${c}99;background:${c}1f${dashed ? ';border-style:dashed' : ''}`; }
+function renderEditClass(scrollNu) {
+  const ec = _editClass; if (!ec) return;
+  const famEl = document.getElementById('edit-fam-sel'), nuEl = document.getElementById('edit-nu-sel');
+  if (!famEl || !nuEl) return;
+  famEl.innerHTML = Object.entries(CAT).map(([k, c]) => {
+    const on = ec.cat === k;
+    return `<button type="button" class="ef-opt" onclick="pickEditFam('${k}')" style="${on ? _efSelStyle(c.color, ec.prov) : ''}" aria-pressed="${on}">${_esc(c.label)}</button>`;
+  }).join('');
+  const nus = [['', { label: 'Nenhuma', color: '#9a9ab4' }], ...Object.entries(NUANCE)];
+  nuEl.innerHTML = nus.map(([k, n]) => {
+    const on = (ec.cat2 || '') === k;
+    return `<button type="button" class="ef-opt" data-k="${k}" onclick="pickEditNu('${k}')" style="${on ? _efSelStyle(n.color) : ''}" aria-pressed="${on}">${_esc(n.label)}</button>`;
+  }).join('');
+  document.getElementById('edit-fam-prov').textContent = ec.prov && ec.cat ? 'provisória: toque para confirmar' : '';
+  if (scrollNu) {
+    const sel = nuEl.querySelector(`[data-k="${ec.cat2 || ''}"]`);
+    nuEl.scrollLeft = sel ? Math.max(0, sel.offsetLeft - nuEl.offsetLeft - 8) : 0;
+  }
+}
+function pickEditFam(k) {
+  const ec = _editClass; if (!ec) return;
+  if (ec.cat === k && !ec.prov) ec.cat = '';   // 2º toque numa família confirmada desmarca
+  else ec.cat = k;
+  ec.prov = false; ec.famTouched = true;
+  renderEditClass();
+}
+function pickEditNu(k) {
+  const ec = _editClass; if (!ec) return;
+  ec.cat2 = k; ec.nuTouched = true;
+  const x = document.getElementById('edit-nu-sel').scrollLeft;
+  renderEditClass();
+  document.getElementById('edit-nu-sel').scrollLeft = x;
+}
+
 function openEditSheet(key,i) {
   editKey=key; editIdx=i;
   targetEditLista=key;
@@ -3580,16 +3637,9 @@ function openEditSheet(key,i) {
       if(s){el.style.background=s.bg;el.style.color=s.color;el.style.borderColor='transparent';}
     }
   });
-  // cat
-  document.querySelectorAll('#edit-cat-sel .cat-opt').forEach(el=>{
-    el.className='cat-opt';
-    if(item.cat&&el.dataset.val===item.cat)el.classList.add('sel-'+item.cat);
-  });
-  // cat2
-  document.querySelectorAll('#edit-cat2-sel .cat-opt').forEach(el=>{
-    el.className='cat-opt';
-    if(item.cat2&&el.dataset.val===item.cat2)el.classList.add('sel-'+item.cat2);
-  });
+  // família e nuance
+  _editClass = { cat: item.cat || '', cat2: item.cat2 || '', prov: item.classSrc === 'provisorio', famTouched: false, nuTouched: false };
+  renderEditClass(true);
   // dn
   document.querySelectorAll('#edit-dn-sel .dn-opt').forEach(el=>{
     el.className='dn-opt';
@@ -3626,8 +3676,15 @@ function confirmEdit() {
 
   const concEl2=document.querySelector('#edit-conc-sel .badge-opt.selected-gold');
   item.conc=concEl2?concEl2.dataset.val:'';
-  const catEl=document.querySelector('#edit-cat-sel .cat-opt[class*="sel-"]');
-  // Classificação (família/nuance) vem só da Fragrantica, pelo editor da pirâmide
+  // Família e nuance escolhidas à mão (o grupo colado da Fragrantica continua valendo por cima depois)
+  if (_editClass && (_editClass.famTouched || _editClass.nuTouched)) {
+    const changed = (item.cat || '') !== _editClass.cat || (item.cat2 || '') !== _editClass.cat2;
+    const confirmed = _editClass.famTouched && item.classSrc === 'provisorio';
+    if (changed || confirmed) {
+      item.cat = _editClass.cat; item.cat2 = _editClass.cat2; item.catV = 2;
+      item.classSrc = item.cat || item.cat2 ? 'manual' : '';
+    }
+  }
   const dnEls2 = document.querySelectorAll('#edit-dn-sel .dn-opt[class*="sel-"]');
   { const _ndn = Array.from(dnEls2).map(e => e.dataset.val); if (JSON.stringify(_ndn) !== JSON.stringify(item.dn || [])) delete item.dnSrc; item.dn = _ndn; }
 
@@ -3640,7 +3697,7 @@ function confirmEdit() {
     removed.ct2Casa = item.ct2Casa; removed.ct2Nome = item.ct2Nome;
     removed.extraCts = item.extraCts;
     removed.badge = item.badge; removed.conc = item.conc;
-    removed.cat = item.cat; removed.cat2 = item.cat2; removed.dn = item.dn;
+    removed.cat = item.cat; removed.cat2 = item.cat2; removed.dn = item.dn; removed.classSrc = item.classSrc; removed.catV = item.catV;
     lists[targetEditLista].push(removed);
     save(editKey, lists[editKey]);
     save(targetEditLista, lists[targetEditLista]);
