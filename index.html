@@ -3421,8 +3421,8 @@ function addLupa() {
   const r = document.getElementById('qty-range');
   const draft = { t: Date.now(), lista: activeSheetKey, cts, conc: concEl ? concEl.dataset.val : '', dn, pct: r ? Math.round(+r.value / 10) * 10 : 100 };
   try { localStorage.setItem('parfum_frag_draft', JSON.stringify(draft)); } catch (e) {}
-  window.open(fragranticaSearchUrl({ original, casa }), '_blank', 'noopener');
   closeSheet();
+  openFragrantica(fragranticaSearchUrl({ original, casa }));
   showToast('Toque no perfume certo na Fragrantica e chame o favorito <b>parfum</b>. O que você já preencheu fica guardado.', '#7c6af7', true);
 }
 function _fragGetDraft() {
@@ -4162,6 +4162,22 @@ function fragranticaSearchUrl(item) {
   return 'https://www.fragrantica.com.br/busca/?query=' + encodeURIComponent(q);
 }
 function _fragValidUrl(u) { return typeof u === 'string' && /^https:\/\/(www\.)?fragrantica\.[a-z.]{2,8}\/(perfume|perfumes|parfum)\/[^\s"'<>]+$/i.test(u) ? u : ''; }
+// No Android abre no Chrome (onde fica o favorito "parfum"), não na aba interna do app
+function _isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
+function chromeIntentUrl(url) {
+  const u = new URL(url);
+  return 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=' + u.protocol.replace(':', '') + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+}
+function openFragrantica(url) {
+  if (_isAndroid()) { location.href = chromeIntentUrl(url); return; }
+  window.open(url, '_blank', 'noopener');
+}
+function openFragLink(ev, url) {
+  if (!_isAndroid()) return true;
+  if (ev) ev.preventDefault();
+  openFragrantica(url);
+  return false;
+}
 function fragranticaLink(item) { return _fragValidUrl(item.fragUrl) || fragranticaSearchUrl(item); }
 function fragranticaLinkLabel(item) { return _fragValidUrl(item.fragUrl) ? '🔗 Fragrantica' : '🔎 Fragrantica'; }
 function renderAccordBars(accords) {
@@ -4190,7 +4206,7 @@ function loadPyramid(key, i) {
   const item = lists[key]?.[i];
   if (!el || !item) return;
   const btn = 'padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
-  const search = `<a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">${fragranticaLinkLabel(item)}</a>`;
+  const search = `<a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i});return openFragLink(event,this.href)" style="${btn}text-decoration:none;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff">${fragranticaLinkLabel(item)}</a>`;
   const hasP = _pyrHasData(item.pyramid), hasA = Array.isArray(item.accords) && item.accords.length;
   if (hasP || hasA) {
     renderPyramid(item.pyramid, item.accords);
@@ -4250,7 +4266,7 @@ function openPyramidEditor(key, i, autoPaste) {
       <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:8px">Cole o texto da página da Fragrantica (notas e acordes) e, se quiser as barras exatas, o link do botão <b>Buscar por acordes</b> (segure o botão › Copiar endereço do link). Pode colar um de cada vez. <a href="javascript:void(0)" onclick="openFragSetup()" style="color:#a99cff;font-weight:700;text-decoration:none">⚡ Importar com 1 toque</a></div>
       <div style="display:flex;gap:8px;margin-bottom:6px">
         <button onclick="pastePyramidClipboard()" style="flex:1;padding:11px;border-radius:10px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.35);color:#4ade80;font-size:13px;font-weight:700;cursor:pointer">📋 Colar da área de transferência</button>
-        <a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i})" aria-label="Abrir na Fragrantica" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
+        <a href="${_esc(fragranticaLink(item))}" target="_blank" rel="noopener" onclick="fragSetPending('${key}',${i});return openFragLink(event,this.href)" aria-label="Abrir na Fragrantica" style="padding:11px 13px;border-radius:10px;background:rgba(124,106,247,0.12);border:1px solid rgba(124,106,247,0.35);color:#a99cff;font-size:13px;font-weight:700;text-decoration:none">🔎</a>
       </div>
       <textarea id="pyr-raw" rows="3" placeholder="…ou cole aqui manualmente" style="${ta}" oninput="applyPyramidPaste(this.value)"></textarea>
       <div id="pyr-msg" style="font-size:12px;min-height:16px;margin-top:6px;color:var(--text3)"></div>
