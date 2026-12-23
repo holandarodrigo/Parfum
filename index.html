@@ -337,6 +337,14 @@ body::-webkit-scrollbar { display:none; }
   font-family:'JetBrains Mono',monospace;
 }
 .dn-dia { color:#fbbf24; background:rgba(251,191,36,0.1); }
+.miss-pill { display:inline-flex; align-items:center; gap:3px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#f5c842; background:rgba(245,200,66,0.1); border:1px solid rgba(245,200,66,0.45); padding:1px 6px; border-radius:4px; line-height:1.35; flex-shrink:0; }
+.miss-pill.sm { font-size:9px; padding:0 4px; }
+.detail-block.miss-box { background:rgba(245,200,66,0.07); border:1px solid rgba(245,200,66,0.3); border-radius:12px; padding:12px; }
+.miss-box-title { font-size:13px; color:#f5c842; font-weight:700; margin-bottom:8px; }
+.miss-box-list { display:flex; flex-wrap:wrap; gap:6px; }
+.miss-box-list span { font-size:12.5px; color:var(--text2); background:rgba(255,255,255,0.04); border:1px solid var(--border2); border-radius:8px; padding:3px 9px; }
+.miss-box-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+.miss-box-acts button { padding:8px 12px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:inline-flex; align-items:center; gap:6px; }
 .dn-noite { color:#818cf8; background:rgba(129,140,248,0.1); }
 
 .card-right { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; }
@@ -2197,6 +2205,24 @@ const CONC_MAP = {
   elixir: { label:'Elixir', cls:'conc-elixir' },
 };
 
+// Informação que falta no perfume (aviso ⚠ no card e quadro no detalhe)
+function _missingInfo(it) {
+  const m = [];
+  if (!String(it.casa || '').trim()) m.push('Casa');
+  if (!CONC_MAP[it.conc]) m.push('Concentração');
+  const dn = Array.isArray(it.dn) ? it.dn : (it.dn ? [it.dn] : []);
+  if (!dn.length) m.push('Dia / noite');
+  if (!it.cat) m.push('Família');
+  else if (it.classSrc === 'provisorio') m.push('Família (provisória)');
+  if (!_pyrHasData(it.pyramid)) m.push('Pirâmide');
+  if (!(Array.isArray(it.accords) && it.accords.length)) m.push('Acordes');
+  return m;
+}
+function missPill(it, small) {
+  const n = _missingInfo(it).length;
+  return n ? `<span class="miss-pill${small ? ' sm' : ''}" title="Falta: ${_esc(_missingInfo(it).join(', '))}" aria-label="${n} ${n === 1 ? 'informação faltando' : 'informações faltando'}">⚠ ${n}</span>` : '';
+}
+
 function concTag(conc) {
   const c = CONC_MAP[conc];
   if (!c) return '';
@@ -2893,6 +2919,7 @@ function renderSection(key) {
           <div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)">${item.original}</div>
           ${item.casa?`<div style="font-size:11px;color:#bdbdd4;text-transform:uppercase;letter-spacing:0.6px;margin-top:1px">${item.casa}</div>`:''}
         </div>
+        ${missPill(item)}
         ${item.conc?`<span class="conc-tag conc-${item.conc}" style="flex-shrink:0">${item.conc.toUpperCase()}</span>`:'<span style="width:38px;flex-shrink:0"></span>'}
         <div style="width:72px;flex-shrink:0">
           ${key==='estoque'?`<div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.06);overflow:hidden"><div style="height:100%;width:${q.w}%;background:${fillColor};border-radius:999px;box-shadow:0 0 4px ${fillColor}88"></div></div>`:''}
@@ -2920,7 +2947,7 @@ function renderSection(key) {
         style="${_isLem ? `--cat-color:${_lemColor}` : ''}"
         onclick="openDetail('${key}',${ri})">
         <div class="card-mini-header">
-          <span class="card-mini-rank">${ri+1}°</span>
+          <span class="card-mini-rank">${ri+1}°</span>${missPill(item, true)}
         </div>
         <div class="card-mini-name">${item.original}</div>
         ${item.casa?`<div class="card-mini-casa">${item.casa}</div>`:''}
@@ -2966,7 +2993,7 @@ function renderSection(key) {
           <div class="card-names">
             <div class="card-original">${item.original} ${cTag}</div>
             ${item.casa?`<div class="card-casa-line">${item.casa}</div>`:''}
-            <div class="card-tags">${catTag}${cat2Tag}${dnTag}</div>
+            <div class="card-tags">${catTag}${cat2Tag}${dnTag}${missPill(item)}</div>
             ${key==='estoque'?`<div class="card-qty-row" style="display:flex;align-items:center;gap:8px;margin-top:5px">
               <div class="flask" style="${flaskBorderStyle(item)}"><div class="flask-fill" style="width:${q.w}%;${flaskFill(item)}"></div></div>
               <span class="flask-label" style="min-width:36px;flex-shrink:0">${q.label}</span>
@@ -3020,7 +3047,16 @@ function renderDetailModal() {
   const cat2Badge=cat2?`<span class="detail-cat-badge" style="color:${cat2.color};background:${cat2.bg};opacity:0.75">${cat2.label}</span>`:'';
   const dnArr2 = Array.isArray(item.dn) ? item.dn : (item.dn ? [item.dn] : []);
   const dnBadge = dnArr2.map(d => `<span class="detail-dn-badge ${d==='dia'?'dn-dia':'dn-noite'}">${d==='dia'?'☀️ Dia':'🌙 Noite'}</span>`).join('');
-  const dnBadgeX = dnBadge + (dnArr2.length && item.dnSrc==='sugerido' ? '<span class="detail-dn-badge" style="color:#f5c842;background:rgba(245,200,66,0.08)" title="Sugerido pelo perfil olfativo — troque em Editar">sugerido</span>' : '');
+  const dnBadgeX = dnBadge;
+  const _miss = _missingInfo(item);
+  const missBlock = _miss.length ? `<div class="detail-block miss-box">
+    <div class="miss-box-title">⚠ Falta completar</div>
+    <div class="miss-box-list">${_miss.map(m => `<span>${m}</span>`).join('')}</div>
+    <div class="miss-box-acts">
+      <button type="button" onclick="openPyramidEditor('${key}',${i},true)" style="background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:#4ade80">📋 Colar da Fragrantica</button>
+      <button type="button" onclick="openEditFromDetail()" style="background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--text2)">✎ Editar</button>
+    </div>
+  </div>` : '';
   const concBadge = concTag(item.conc);
 
   const hasCt1 = item.ctNome || item.ctCasa;
@@ -3109,13 +3145,13 @@ function renderDetailModal() {
             ${catBadge}${cat2Badge}${item.classSrc==='provisorio'?`<button type="button" class="detail-cat-badge" onclick="openPyramidEditor('${key}',${i},true)" style="color:#f5c842;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.45);box-shadow:0 0 0 3px rgba(245,200,66,0.08);display:inline-flex;align-items:center;gap:5px;cursor:pointer;line-height:inherit" title="Toque para colar o grupo olfativo da Fragrantica" aria-label="Classificação provisória. Toque para colar o grupo da Fragrantica">⚠️ provisório ›</button>`:item.classSrc==='fragrantica'?'<span class="detail-cat-badge" style="color:#4ade80;background:rgba(74,222,128,0.1)">✓ Fragrantica</span>':''}${dnBadgeX}
             ${qPct(item)===0&&key==='estoque'?'<span class="badge-esgotado" style="font-size:10px;padding:3px 7px">Esgotado</span>':''}
           </div>
-          ${item.classSrc==='provisorio'?'<div style="font-size:11px;color:#f5c842;margin-top:6px">Toque no selo para colar o grupo da Fragrantica</div>':''}
           ${qtyBlock}
         </div>
       </div>
       <input type="file" id="bottle-file-input" accept="image/*" style="display:none" onchange="handleBottleUpload(event)">
     </div>
     <div class="detail-body" style="flex:1;overflow-y:auto;min-height:0">
+      ${missBlock}
       ${allCts.length ? `<div class="detail-block"><div class="detail-block-title">Contratipo</div>${ctBlock}</div>` : ''}
       ${pyramidBlock}
     <div style="display:flex;gap:8px;margin-top:2px">
