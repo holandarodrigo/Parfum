@@ -767,6 +767,8 @@ body::-webkit-scrollbar { display:none; }
   display:flex; align-items:center; justify-content:center; gap:6px; transition:0.15s ease;
 }
 .btn-ct-add:hover { background:rgba(74,222,128,0.2); }
+.ct-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.btn-ct-add.sm { width:auto; margin:0; padding:6px 12px; font-size:12px; gap:5px; }
 
 /* ─── DETAIL MODAL COMPACT ─── */
 .detail-top-bar {
@@ -1682,11 +1684,11 @@ window.addEventListener('load', function() {
   <div id="add-dup" class="add-dup" style="display:none"></div>
 
   <div class="sheet-divider"></div>
-  <div class="sheet-section-label">Contratipos</div>
+  <div class="ct-head">
+    <div class="sheet-section-label" style="margin-bottom:0">Contratipos</div>
+    <button class="btn-ct-add sm" onclick="addCtRow()"><span style="font-size:16px;line-height:1">+</span> Adicionar</button>
+  </div>
   <div id="ct-rows-container"></div>
-  <button class="btn-ct-add" onclick="addCtRow()">
-    <span style="font-size:18px;line-height:1">+</span> Adicionar contratipo
-  </button>
 
   <div class="sheet-divider"></div>
   <div class="sheet-field">
@@ -1764,11 +1766,11 @@ window.addEventListener('load', function() {
   <input type="file" id="edit-photo-input" accept="image/*" multiple style="display:none" onchange="handleEditPhotoUpload(event)">
 
   <div class="sheet-divider"></div>
-  <div class="sheet-section-label">Contratipos</div>
+  <div class="ct-head">
+    <div class="sheet-section-label" style="margin-bottom:0">Contratipos</div>
+    <button class="btn-ct-add sm" onclick="addEditCtRow()"><span style="font-size:16px;line-height:1">+</span> Adicionar</button>
+  </div>
   <div id="edit-ct-rows-container"></div>
-  <button class="btn-ct-add" onclick="addEditCtRow()">
-    <span style="font-size:18px;line-height:1">+</span> Adicionar contratipo
-  </button>
 
   <div class="sheet-divider"></div>
   <div class="sheet-field">
